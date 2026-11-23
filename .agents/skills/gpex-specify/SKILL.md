@@ -227,9 +227,9 @@ Related points left out of the change scope, not mentioned in the rest of the sp
 Ordered PRs implementing the change, only when it needs several PRs (example abridged):
 
 1. **Support `@` on scalars**: <Major functional aspect of the change> (scalars),
-   Architecture (lexer, parser), Testing (missing argument)
+   Architecture (lexer, parser), Testing (`@` on scalars)
 2. **Support `@` on arrays**: <Major functional aspect of the change> (arrays), Architecture
-   (codegen), Testing (extra argument)
+   (codegen), Testing (`@` on arrays)
 ````
 
 Design sections are written in an easy-to-read and visual way (short bullet points, Mermaid
