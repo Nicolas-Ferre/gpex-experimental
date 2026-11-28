@@ -63,17 +63,20 @@ Run these steps in order:
 7. Once all sub-agents are done, write in the accepted file only the found issues, following the
    finding format.
 8. Run the judgment step (not in a sub-agent).
-9. `changes`: based on accepted findings, append in `./tmp/review-changes-improvements-delayed.md`
-   all missing deterministic checkers that could have prevented the found issues (if not already
-   present in the file). These checkers must:
-    - be fully deterministic and not rely on AI.
-    - generalize well (they are not put in place for specific edge cases).
+9. `changes`: append in `./tmp/review-changes-improvements-delayed.md` (if not already present):
+    - all missing deterministic checkers that could have prevented the accepted issues. These
+      checkers must:
+        - be fully deterministic and not rely on AI.
+        - generalize well (they are not put in place for specific edge cases).
+    - the remedies of findings refused in step 8 because their only form is a new test runner,
+      linter, or dependency.
 10. If no accepted finding is left, inform the user that the reviewed changes or specifications
     look good and stop.
 11. If the accepted file has `QUESTION` findings, run confirmation step 1 on them only.
-12. If the review cycle can stop (see cycle rule), list the remaining findings and ask the user
-    whether to stop or confirm them. Recommend stopping. If the user stops, point them to the kept
-    accepted file and stop.
+12. If no finding is left in the accepted file, inform the user that the review cycle can stop,
+    and stop. If the review cycle can stop (see cycle rule), list the remaining findings and ask
+    the user whether to stop or confirm them. Recommend stopping. If the user stops, point them
+    to the kept accepted file and stop.
 13. Run the confirmation (not in a sub-agent). Its step 1 skips the findings handled in step 11.
 14. If no finding is left in the accepted file, inform the user that the review cycle can stop,
     and stop.
@@ -88,11 +91,11 @@ Run these steps in order:
       `gpex-specify`.
 17. Tell the user whether the review cycle can stop (see cycle rule). If it cannot, ask them to run
     `/gpex-review <type> <arguments>` again. `<arguments>` holds the inputs resolved by this run:
-    the specs path (`specs`), or the request, scope and covered steps resolved in step 5
-    (`changes`). Each input is stated once.
+    the specs path (`specs`), or the covered steps and the request or scope given by the user in
+    step 5, never content read from the GitHub issue (`changes`). Each input is stated once.
 
-When a `specs` run on `./tmp/specs.md` stops after step 10, also tell the user that they can
-refine the specifications with `/gpex-specify`.
+When a `specs` run on `./tmp/specs.md` stops at a step after step 10, also tell the user that
+they can refine the specifications with `/gpex-specify`.
 
 ## Review sub-agents
 
@@ -288,8 +291,7 @@ It refuses a finding when it is:
   a reader get something wrong, or miss something.
 - A comment that restates the code. A comment that records a non-obvious constraint can be kept.
 - An edit to code the change does not need to touch.
-- A remedy whose only form is a new test runner, linter, or dependency. For `changes`, append this
-  remedy to `./tmp/review-changes-improvements-delayed.md` if not already there.
+- A remedy whose only form is a new test runner, linter, or dependency.
 
 For `specs`, code-only refusal criteria are ignored.
 
