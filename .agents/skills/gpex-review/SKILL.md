@@ -68,18 +68,22 @@ Run these steps in order:
     - generalize well (they are not put in place for specific edge cases).
 10. If no accepted finding is left, inform the user that the reviewed changes or specifications
     look good and stop.
-11. Run the confirmation (not in a sub-agent).
-12. If no finding is left in the accepted file, inform the user that the review cycle can stop,
+11. If the accepted file has `QUESTION` findings, run confirmation step 2 on them only.
+12. If the review cycle can stop (see cycle rule), list the remaining findings and ask the user
+    whether to stop or confirm them. Recommend stopping. If the user stops, point them to the kept
+    accepted file and stop.
+13. Run the confirmation (not in a sub-agent).
+14. If no finding is left in the accepted file, inform the user that the review cycle can stop,
     and stop.
-13. Ask the user whether to apply the accepted findings. Recommend applying, unless the review
+15. Ask the user whether to apply the accepted findings. Recommend applying, unless the review
     cycle can stop (see cycle rule). If the user declines, stop and point them to the kept
     accepted file.
-14. Apply the accepted findings:
+16. Apply the accepted findings:
     - `changes`: run `gpex-implement` with `findings in ./tmp/review-changes-findings-accepted.md`
       as the change, and the specifications as constraints only.
     - `specs`: edit the reviewed file directly, following the template and self-check of
       `gpex-specify`.
-15. Tell the user whether the review cycle can stop (see cycle rule). If it cannot, ask them to run
+17. Tell the user whether the review cycle can stop (see cycle rule). If it cannot, ask them to run
     `/gpex-review <type> <remaining arguments>` again. If the specs path is `./tmp/specs.md`, let
     the user know that they can refine the specifications with `/gpex-specify`.
 
