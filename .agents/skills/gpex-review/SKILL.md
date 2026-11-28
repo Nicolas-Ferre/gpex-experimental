@@ -29,6 +29,7 @@ Definitions:
   `./tmp/specs.md`.
 - Specs path (`specs`): the reviewed file path relative to the repository root, prefixed with `./`
   (e.g. `./tmp/specs.md`).
+- Specifications: those of workflow step 5 (`changes`, if any) or the reviewed file (`specs`).
 - Accepted file: `./tmp/review-<type>-findings-accepted.md`.
 - Refused file: `./tmp/review-<type>-findings-refused.md`. When creating it, start it with its
   header line followed by an empty line:
@@ -69,11 +70,11 @@ Run these steps in order:
     - generalize well (they are not put in place for specific edge cases).
 10. If no accepted finding is left, inform the user that the reviewed changes or specifications
     look good and stop.
-11. If the accepted file has `QUESTION` findings, run confirmation step 2 on them only.
+11. If the accepted file has `QUESTION` findings, run confirmation step 1 on them only.
 12. If the review cycle can stop (see cycle rule), list the remaining findings and ask the user
     whether to stop or confirm them. Recommend stopping. If the user stops, point them to the kept
     accepted file and stop.
-13. Run the confirmation (not in a sub-agent), skipping the findings handled in step 11.
+13. Run the confirmation (not in a sub-agent). Its step 1 skips the findings handled in step 11.
 14. If no finding is left in the accepted file, inform the user that the review cycle can stop,
     and stop.
 15. Ask the user whether to apply the accepted findings. Recommend applying, unless the review
@@ -81,16 +82,17 @@ Run these steps in order:
     accepted file.
 16. Apply the accepted findings:
     - `changes`: run `gpex-implement` with `findings in ./tmp/review-changes-findings-accepted.md`
-      as the change, and the specifications of workflow step 5 (if any) as constraints only. Then
-      continue with step 17.
+      as the change, and the specifications (if any) as constraints only. Then continue with
+      step 17.
     - `specs`: edit the reviewed file directly, following the template and self-check of
       `gpex-specify`.
 17. Tell the user whether the review cycle can stop (see cycle rule). If it cannot, ask them to run
-    `/gpex-review <type> <arguments>` again, where `<arguments>` holds the inputs resolved by this
-    run: the specs path (`specs`), or the remaining arguments plus the covered steps (`changes`).
+    `/gpex-review <type> <arguments>` again. `<arguments>` holds the inputs resolved by this run:
+    the specs path (`specs`), or the request, scope and covered steps resolved in step 5
+    (`changes`). Each input is stated once.
 
-For `specs`, when stopping after step 11, if the specs path is `./tmp/specs.md`, let the user know
-that they can refine the specifications with `/gpex-specify`.
+When a `specs` run on `./tmp/specs.md` stops after step 10, also tell the user that they can
+refine the specifications with `/gpex-specify`.
 
 ## Review sub-agents
 
@@ -293,11 +295,7 @@ For `specs`, code-only refusal criteria are ignored.
 
 ## Confirmation
 
-The specifications are those of workflow step 5 (`changes`, if any) or the reviewed file (`specs`).
-
-1. If the review cycle can stop (see cycle rule), inform the user that this is the last review
-   cycle.
-2. For each finding in the accepted file:
+1. For each finding in the accepted file:
     1. Read the finding location and the related content.
     2. If the finding is a `QUESTION`, ask the user, with the most likely answer as recommended
        option, then replace the entry with the resulting finding (following the finding format and
@@ -317,21 +315,21 @@ The specifications are those of workflow step 5 (`changes`, if any) or the revie
         - Keep it without asking when its fix is the only way to apply a settled section entry as
           written, even if it changes behavior or design.
 
-       If no rule above kept it and it is a `NITPICK`, leave it to confirmation step 3.
+       If no rule above kept it and it is a `NITPICK`, leave it to confirmation step 2.
        In any other case, display its details and ask user which solution to apply: the finding
        solution, viable alternatives, refusing the finding, or a solution they write themselves.
         1. If the finding is refused, ask for the reason required by its finding class unless
            the user already gave it, then move it to the refused file as a refused entry.
         2. If the finding is accepted, replace its `Fix:` and snippet in the accepted file with the
            selected solution.
-    4. For `specs`, when the user's refusal, answer or selected solution settles a point a
+    4. `specs` only: when the user's refusal, answer or selected solution settles a point a
        reviewer could raise again, ask for its reason if not given. Then record it in the matching
        settled section (see `gpex-specify`) of the reviewed file.
-3. Ask which `NITPICK` findings left by confirmation step 2 to keep, in one go with multi-select
+2. Ask which `NITPICK` findings left by confirmation step 1 to keep, in one go with multi-select
    questions (split if needed). Use one option per finding: number, title and fix summary.
-   Recommend keeping all, or none if the review cycle can now stop (see confirmation step 1). Move
+   Recommend keeping all, or none if the review cycle can now stop (see cycle rule). Move
    unselected ones to the refused file with refusal reason `Not selected by user`.
-4. List the findings kept without asking, with the reason or category applied, so the user can
+3. List the findings kept without asking, with the reason or category applied, so the user can
    still review them.
 
 ## Rules
@@ -351,7 +349,7 @@ The specifications are those of workflow step 5 (`changes`, if any) or the revie
       into one multi-select question, one option per finding, then ask the reasons of all
       unselected ones in a single question. Never group unrelated findings.
     - Never merge when it hides a finding's details, alternatives or recommended option.
-    - Confirmation step 3 is exempt from these merge rules.
+    - Confirmation step 2 is exempt from these merge rules.
 - Take earlier decisions into account, and flag findings they make obsolete or conflicting.
 - During review, judgment and confirmation, other skills are only referenced for their
   definitions: never run them.
