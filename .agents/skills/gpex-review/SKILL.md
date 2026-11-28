@@ -1,6 +1,7 @@
 ---
 name: gpex-review
 description: Review branch changes or a specifications file, confirm and apply findings.
+argument-hint: <changes|specs> [arguments]
 ---
 
 ## Preconditions
@@ -72,7 +73,7 @@ Run these steps in order:
 12. If the review cycle can stop (see cycle rule), list the remaining findings and ask the user
     whether to stop or confirm them. Recommend stopping. If the user stops, point them to the kept
     accepted file and stop.
-13. Run the confirmation (not in a sub-agent).
+13. Run the confirmation (not in a sub-agent), skipping the findings handled in step 11.
 14. If no finding is left in the accepted file, inform the user that the review cycle can stop,
     and stop.
 15. Ask the user whether to apply the accepted findings. Recommend applying, unless the review
@@ -80,12 +81,16 @@ Run these steps in order:
     accepted file.
 16. Apply the accepted findings:
     - `changes`: run `gpex-implement` with `findings in ./tmp/review-changes-findings-accepted.md`
-      as the change, and the specifications as constraints only.
+      as the change, and the specifications of workflow step 5 (if any) as constraints only. Then
+      continue with step 17.
     - `specs`: edit the reviewed file directly, following the template and self-check of
       `gpex-specify`.
 17. Tell the user whether the review cycle can stop (see cycle rule). If it cannot, ask them to run
-    `/gpex-review <type> <remaining arguments>` again. If the specs path is `./tmp/specs.md`, let
-    the user know that they can refine the specifications with `/gpex-specify`.
+    `/gpex-review <type> <arguments>` again, where `<arguments>` holds the inputs resolved by this
+    run: the specs path (`specs`), or the remaining arguments plus the covered steps (`changes`).
+
+For `specs`, when stopping after step 11, if the specs path is `./tmp/specs.md`, let the user know
+that they can refine the specifications with `/gpex-specify`.
 
 ## Review sub-agents
 
