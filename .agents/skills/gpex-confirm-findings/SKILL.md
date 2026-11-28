@@ -73,6 +73,12 @@ The finding classes are those of `gpex-review-specs` for `specs`, else those of
 ## Rules
 
 - Always provide enough information, consider the user has not read the code nor the findings.
+  Each question:
+    - starts with the finding numbers and classes (e.g. `#3 [SUGGESTION]`).
+    - gives the location, the current code and the problem in a few short lines.
+    - uses simple terms and short, simple sentences.
+    - shows the code each option leads to (e.g. the finding snippet) as option preview when
+      possible.
 - Each question includes a recommended option.
 - Merge questions when possible:
     - Ask closely related findings (same root cause, location or decision) as one question
