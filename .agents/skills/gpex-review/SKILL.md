@@ -162,13 +162,27 @@ characteristics:
 - Maintainability at the level of the code.
 - Interaction capability.
 
+#### Simplification
+
+Find simplifications of the changes, checking each changed comment (doc comments included) one by
+one. A simplification:
+
+- doesn't change behavior.
+- doesn't negatively impact maintainability and understandability.
+- either:
+    - makes the code significantly shorter to perform the same operation.
+    - removes the parts of a comment that restate the code (names included), keeping the rest
+      (e.g. the reason).
+    - replaces parts of a comment with code (naming, types, structure) carrying the same
+      information.
+
 ### `specs`
 
 A single sub-agent reads the specifications, explores the codebase and reviews the specifications
 against all the criteria below, without starting other sub-agents.
 
-Apply all the `changes` sub-agent definitions to the specifications instead of code changes,
-ignoring code-only checks. Also check that:
+Apply all the `changes` sub-agent definitions except `Simplification` to the specifications
+instead of code changes, ignoring code-only checks. Also check that:
 
 - No statement is ambiguous or contradicts another.
 - `### Testing` lists only automated tests, and covers every automatable case of the functional
@@ -289,7 +303,8 @@ It refuses a finding when it is:
 - Wording that does not change meaning, unless it is a clear simplification or deduplication.
 - A rename that is a preference between two clear names. Keep a rename when the current name makes
   a reader get something wrong, or miss something.
-- A comment that restates the code. A comment that records a non-obvious constraint can be kept.
+- A finding adding a comment that restates the code. A comment that records a non-obvious
+  constraint can be kept.
 - An edit to code the change does not need to touch.
 - A remedy whose only form is a new test runner, linter, or dependency.
 

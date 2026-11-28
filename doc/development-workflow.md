@@ -40,8 +40,6 @@ For the moment, the implementation workflow is flexible, but always uses the fol
     - To implement from specification file: `/gpex-implement specifications from <file path>`
     - To implement simple change: `/gpex-implement <description of the changes>`
     - To implement given steps of the issue: `/gpex-implement step 2`
-- `gpex-simplify` skill that doesn't require any argument. To be ideally run after
-  implementation, and once the review cycle can stop.
 - `gpex-review` skill, invoked as `/gpex-review changes` (covered steps can be given, e.g.
   `/gpex-review changes step 2`). To be run after any change until the skill reports that the
   review cycle can stop (same cycle as for specifications).
@@ -49,11 +47,11 @@ For the moment, the implementation workflow is flexible, but always uses the fol
 In addition to generated code, several files must be manually reviewed after each skill run to
 improve development workflow, skills and quality checks:
 
-| File                                           | Description                                                                             | Producer skill                                              |
-|------------------------------------------------|-----------------------------------------------------------------------------------------|-------------------------------------------------------------|
-| `./tmp/implement-decisions.md`                 | Decisions taken by AI during an implementation                                          | `gpex-implement`, `gpex-simplify` and `gpex-review changes` |
-| `./tmp/review-specs-findings-refused.md`       | Any specification review finding rejected for the specs file in its header              | `gpex-review specs`                                         |
-| `./tmp/review-specs-findings-accepted.md`      | Any specification review finding accepted by the AI, then by the developer if confirmed | `gpex-review specs`                                         |
-| `./tmp/review-changes-improvements-delayed.md` | Any deterministic check that could be enforced in the CI workflow                       | `gpex-review changes`                                       |
-| `./tmp/review-changes-findings-refused.md`     | Any review finding rejected on the branch named in its header                           | `gpex-review changes`                                       |
-| `./tmp/review-changes-findings-accepted.md`    | Any review finding accepted by the AI, then by the developer if confirmed               | `gpex-review changes`                                       |
+| File                                           | Description                                                                             | Producer skill                             |
+|------------------------------------------------|-----------------------------------------------------------------------------------------|--------------------------------------------|
+| `./tmp/implement-decisions.md`                 | Decisions taken by AI during an implementation                                          | `gpex-implement` and `gpex-review changes` |
+| `./tmp/review-specs-findings-refused.md`       | Any specification review finding rejected for the specs file in its header              | `gpex-review specs`                        |
+| `./tmp/review-specs-findings-accepted.md`      | Any specification review finding accepted by the AI, then by the developer if confirmed | `gpex-review specs`                        |
+| `./tmp/review-changes-improvements-delayed.md` | Any deterministic check that could be enforced in the CI workflow                       | `gpex-review changes`                      |
+| `./tmp/review-changes-findings-refused.md`     | Any review finding rejected on the branch named in its header                           | `gpex-review changes`                      |
+| `./tmp/review-changes-findings-accepted.md`    | Any review finding accepted by the AI, then by the developer if confirmed               | `gpex-review changes`                      |
