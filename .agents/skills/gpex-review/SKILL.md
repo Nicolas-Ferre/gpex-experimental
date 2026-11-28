@@ -18,8 +18,8 @@ Run one review cycle of a given type:
 ## Workflow
 
 `<type>` is the first skill argument. Remaining arguments are the ones after it. If `<type>` is
-missing or is neither `changes` nor `specs`, ask the user which type to review, and keep all
-arguments as remaining arguments.
+missing or is neither `changes` nor `specs`, ask the user which type to review. All arguments
+are then remaining arguments.
 
 Definitions:
 
@@ -38,12 +38,12 @@ Run these steps in order:
 
 1. `changes`: run `git fetch origin main`.
 2. If existing, delete the accepted file without reading it to avoid bias.
-3. If the refused file exists, read only its first line (`head -n 1`). If that line is not the
-   refused file header, or (`changes`) the branch label is `(detached HEAD)`, delete the file
-   without reading the rest.
-4. Stop when there is nothing to review:
+3. Stop and inform the user when there is nothing to review:
     - `changes`: no change in the current branch (uncommitted and untracked changes included).
-    - `specs`: the reviewed file does not exist. Inform the user.
+    - `specs`: the reviewed file does not exist.
+4. If the refused file exists, read only its first line (`head -n 1`). If the branch label is
+   `(detached HEAD)` (`changes`) or that line is not the refused file header, delete the file
+   without reading the rest.
 5. `changes`: step references (e.g. `step 2`) are not a request: text given with them only refines
    it. Get the user request from the remaining arguments or conversation, else from the GitHub
    issue matching the branch number prefix (`gh issue view <id> --json title,body`). If the request
@@ -80,12 +80,13 @@ Run these steps in order:
     - `specs`: edit the reviewed file directly, following the template and self-check of
       `gpex-specify`.
 15. Tell the user whether the review cycle can stop (see cycle rule). If it cannot, ask them to run
-    `/gpex-review <type>` again. For `specs`, if the specs path is `./tmp/specs.md`, let the user
-    know that they can refine the specifications with `/gpex-specify`.
+    `/gpex-review <type> <remaining arguments>` again. If the specs path is `./tmp/specs.md`, let
+    the user know that they can refine the specifications with `/gpex-specify`.
 
 ## Review sub-agents
 
-The sub-agents must not modify any file or read `./tmp/review-<type>-findings-*.md`.
+The sub-agents must not modify any file, run other skills or read
+`./tmp/review-<type>-findings-*.md`.
 They return the full list of findings, following the finding format and finding classes.
 They check each claim against the files and report all possible findings, even minor or uncertain
 ones: the judgment step refuses the invalid ones.
@@ -283,7 +284,7 @@ For `specs`, code-only refusal criteria are ignored.
 
 ## Confirmation
 
-For `changes`, the specifications are those of workflow step 5, if any.
+The specifications are those of workflow step 5 (`changes`, if any) or the reviewed file (`specs`).
 
 1. If the review cycle can stop (see cycle rule), inform the user that this is the last review
    cycle.
@@ -315,8 +316,8 @@ For `changes`, the specifications are those of workflow step 5, if any.
         2. If the finding is accepted, replace its `Fix:` and snippet in the accepted file with the
            selected solution.
     4. For `specs`, when the user's refusal, answer or selected solution settles a point a
-       reviewer could raise again, ask for its reason if not given, then record it in the reviewed
-       file, in the matching settled section (see `gpex-specify`).
+       reviewer could raise again, ask for its reason if not given. Then record it in the matching
+       settled section (see `gpex-specify`) of the reviewed file.
 3. Ask which `NITPICK` findings left by confirmation step 2 to keep, in one go with multi-select
    questions (split if needed). Use one option per finding: number, title and fix summary.
    Recommend keeping all, or none if the review cycle can now stop (see confirmation step 1). Move
@@ -326,8 +327,8 @@ For `changes`, the specifications are those of workflow step 5, if any.
 
 ## Rules
 
-- During confirmation, always provide enough information, consider the user has not read the code
-  nor the findings. Each question:
+- During confirmation, always provide enough information. Consider the user has not read the code
+  or the findings. Each question:
     - starts with the finding numbers and classes (e.g. `#3 [SUGGESTION]`).
     - gives the location, the current code and the problem in a few short lines.
     - uses simple terms and short, simple sentences.

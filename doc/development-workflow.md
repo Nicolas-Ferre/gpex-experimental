@@ -11,7 +11,7 @@ implemented directly (see "Implementation").
     - Developer is interviewed by AI to obtain full functional and technical specifications.
     - If the change needs several PRs, the specifications end with a `## Steps` section.
 2. Create a single GitHub issue with the full specifications in description, and update it after
-   each specifications change (including entries recorded by `/gpex-review specs`).
+   each specifications change (including edits by `/gpex-review specs`).
 3. Add a warning on top of the description as long as specifications are not fully reviewed:
    ```markdown
    > [!WARNING]
@@ -44,17 +44,16 @@ For the moment, the implementation workflow is flexible, but always uses the fol
   implementation, and once the review cycle can stop.
 - `gpex-review` skill, invoked as `/gpex-review changes` (covered steps can be given, e.g.
   `/gpex-review changes step 2`). To be run after any change, until the skill reports that the
-  review cycle can stop. Each run reviews the changes, confirms findings with the developer and
-  can apply them.
+  review cycle can stop, like for specifications.
 
 In addition to generated code, several files must be manually reviewed after each skill run to
 improve development workflow, skills and quality checks:
 
-| File                                           | Description                                                                | Producer skill                        |
-|------------------------------------------------|----------------------------------------------------------------------------|---------------------------------------|
-| `./tmp/implement-decisions.md`                 | Decisions taken by AI during an implementation                             | `gpex-implement` and  `gpex-simplify` |
-| `./tmp/review-specs-findings-refused.md`       | Any specification review finding rejected for the specs file in its header | `gpex-review specs`                   |
-| `./tmp/review-specs-findings-accepted.md`      | Any specification review finding accepted by the AI                        | `gpex-review specs`                   |
-| `./tmp/review-changes-improvements-delayed.md` | Any deterministic check that could be enforced in the CI workflow          | `gpex-review changes`                 |
-| `./tmp/review-changes-findings-refused.md`     | Any review finding rejected on the branch named in its header              | `gpex-review changes`                 |
-| `./tmp/review-changes-findings-accepted.md`    | Any review finding accepted by the AI                                      | `gpex-review changes`                 |
+| File                                           | Description                                                                | Producer skill                       |
+|------------------------------------------------|----------------------------------------------------------------------------|--------------------------------------|
+| `./tmp/implement-decisions.md`                 | Decisions taken by AI during an implementation                             | `gpex-implement` and `gpex-simplify` |
+| `./tmp/review-specs-findings-refused.md`       | Any specification review finding rejected for the specs file in its header | `gpex-review specs`                  |
+| `./tmp/review-specs-findings-accepted.md`      | Any specification review finding accepted by the AI                        | `gpex-review specs`                  |
+| `./tmp/review-changes-improvements-delayed.md` | Any deterministic check that could be enforced in the CI workflow          | `gpex-review changes`                |
+| `./tmp/review-changes-findings-refused.md`     | Any review finding rejected on the branch named in its header              | `gpex-review changes`                |
+| `./tmp/review-changes-findings-accepted.md`    | Any review finding accepted by the AI                                      | `gpex-review changes`                |
