@@ -11,7 +11,7 @@ implemented directly (see "Implementation").
     - Developer is interviewed by AI to obtain full functional and technical specifications.
     - If the change needs several PRs, the specifications end with a `## Steps` section.
 2. Run `/gpex-review specs` until the skill reports that the review cycle can stop. Each run
-   reviews `./tmp/specs.md`, confirms findings with the developer and can apply them.
+   reviews `./tmp/specs.md`, confirms findings with the developer and applies them.
     - When the cycle can stop, the skill publishes `./tmp/specs.md` to the issue matching the
       branch number prefix, or to an issue chosen by the developer. It then deletes the file.
     - If the skill does not publish, the developer updates or creates the issue with the

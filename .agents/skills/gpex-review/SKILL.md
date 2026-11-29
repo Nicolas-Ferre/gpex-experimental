@@ -83,16 +83,13 @@ Run these steps in order:
 13. Run the confirmation (not in a sub-agent). Its step 1 skips the findings handled in step 11.
 14. If no finding is left in the accepted file, inform the user that the review cycle can stop,
     and stop.
-15. Ask the user whether to apply the accepted findings. Recommend applying, unless the review
-    cycle can stop (see cycle rule). If the user declines, stop. Point them to the kept accepted
-    file unless the reviewed file was published.
-16. Apply the accepted findings:
+15. Apply the accepted findings:
     - `changes`: run `gpex-implement` with `findings in ./tmp/review-changes-findings-accepted.md`
       as the change, and the specifications (if any) as constraints only. Then continue with
-      step 17.
+      step 16.
     - `specs`: edit the reviewed file directly, following the template and self-check of
       `gpex-specify`.
-17. Tell the user whether the review cycle can stop (see cycle rule). If it cannot, ask them to run
+16. Tell the user whether the review cycle can stop (see cycle rule). If it cannot, ask them to run
     `/gpex-review <type> <arguments>` again. `<arguments>` holds the inputs resolved by this run:
     the specs path (`specs`), or the covered steps and the request or scope given by the user in
     step 5, never content read from the GitHub issue (`changes`). Each input is stated once.
