@@ -14,15 +14,10 @@ Here are relevant folders and files:
 ├── .github/actions/             # Reusable composite actions
 ├── .github/workflows/           # GitHub Actions workflows
 ├── doc/                         # Repository documentation
-│   └── conventions/             # Coding conventions
+│   └── conventions/             # Coding and git conventions
 └── scripts/
     └── lint.sh                  # Run all linters
 ```
-
-## Branching conventions
-
-- Number prefix at the start of a branch corresponds to the GitHub issue ID
-- Branch can either correspond to the whole issue or to a sub-part of the issue
 
 ## Writing style
 

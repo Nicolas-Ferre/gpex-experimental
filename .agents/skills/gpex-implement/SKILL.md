@@ -13,24 +13,40 @@ Implement a change autonomously.
 
 ## Workflow
 
-1. Step references (e.g. `step 2`) are not a change: text given with them only refines it. If
-   no change is provided, the change is the GitHub issue matching the branch number prefix
-   (`gh issue view <id> --json body`). Stop and inform the user if there is none. Ask the user
-   for the scope if the branch covers only part of it, unless workflow step 3 applies.
-2. If the change is a GitHub issue, use its body as change and specifications. Else, if no
-   specifications are provided, get them from the issue matching the branch number prefix, if
-   any, using only their settled sections (see `gpex-specify`), never as part of the change.
-3. If the specifications used as the change (not only as constraints) have a `## Steps` section,
-   take the steps the branch covers from the skill arguments or conversation. Else, ask for them
-   with multi-select questions (split if needed) offering one option per step title. The change
-   is then the specifications with design sections restricted to the covered points of the
-   selected steps. Settled sections and the full `## Steps` are kept, with the selected steps
-   marked. Never implement points covered only by other steps.
-4. Delete `./tmp/implement-decisions.md` if existing.
-5. Delete `./tmp/implement-plan.md` if existing.
-6. Explore the codebase and create a detailed plan of the requested change in
+1. Resolve the change context (see `## Change context`). Stop and inform the user if no change is
+   found.
+2. Delete `./tmp/implement-decisions.md` if existing.
+3. Delete `./tmp/implement-plan.md` if existing.
+4. Explore the codebase and create a detailed plan of the requested change in
    `./tmp/implement-plan.md`.
-7. Apply the plan from `./tmp/implement-plan.md`.
+5. Apply the plan from `./tmp/implement-plan.md`.
+
+## Change context
+
+Skills resolve the change of a branch from the given text (arguments or conversation):
+
+1. Step references (e.g. `step 2`) are not a change: text given with them only refines it.
+2. Change: the given text, else the branch issue (see `doc/conventions/git.md`,
+   `gh issue view <id> --json title,body`).
+    - A branch without an issue ID prefix has no branch issue.
+    - A given GitHub issue reference is replaced by that issue's title and body.
+    - If fetching a given issue fails, show its error and stop.
+    - If any `gh issue view` of the branch issue fails for another reason than a missing issue,
+      show its error and stop.
+3. Specifications: the issue body when the change is an issue, else those given (in the change or
+   as constraints), else the settled sections (see `gpex-specify`) of the branch issue, as
+   constraints only.
+4. If the specifications used as the change have a `## Steps` section:
+    - Covered steps come from the given text, else from multi-select questions (split if needed)
+      offering one option per step title.
+    - The change becomes the specifications with design sections restricted to the covered points
+      of the selected steps.
+    - Settled sections and the full `## Steps` are kept, with the selected steps marked.
+    - Points covered only by other steps are ignored.
+5. Else, if the change is the branch issue and the branch covers only part of it, ask the user for
+   the scope.
+
+Each skill defines what it does when no change is found.
 
 ## Taken decisions
 
@@ -47,8 +63,9 @@ Only decisions impacting the following should be documented:
 
 ## Conventions
 
-Respect the settled sections (see `gpex-specify`) of the provided specifications, if any. Always
-apply the following conventions, except those waived in `## Decisions` of the specifications:
+Respect the settled sections (see `gpex-specify`) of the specifications (see `## Change context`),
+if any. Always apply the following conventions, except those waived in `## Decisions` of the
+specifications:
 
 - Always implement the simplest possible solution, don't over-engineer.
 - Follow existing coding style and naming in the repository.
