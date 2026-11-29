@@ -75,14 +75,14 @@ Run these steps in order:
 11. If the accepted file has `QUESTION` findings, run confirmation step 1 on them only.
 12. If no finding is left in the accepted file, inform the user that the review cycle can stop,
     and stop. If the review cycle can stop (see cycle rule), list the remaining findings and ask
-    the user whether to stop or confirm them. Recommend stopping. If the user stops, point them
-    to the kept accepted file and stop.
+    the user whether to stop or confirm them. Recommend stopping. If the user stops, stop, and
+    point them to the kept accepted file if not published.
 13. Run the confirmation (not in a sub-agent). Its step 1 skips the findings handled in step 11.
 14. If no finding is left in the accepted file, inform the user that the review cycle can stop,
     and stop.
 15. Ask the user whether to apply the accepted findings. Recommend applying, unless the review
-    cycle can stop (see cycle rule). If the user declines, stop and point them to the kept
-    accepted file.
+    cycle can stop (see cycle rule). If the user declines, stop, and point them to the kept
+    accepted file if not published.
 16. Apply the accepted findings:
     - `changes`: run `gpex-implement` with `findings in ./tmp/review-changes-findings-accepted.md`
       as the change, and the specifications (if any) as constraints only. Then continue with
@@ -94,8 +94,27 @@ Run these steps in order:
     the specs path (`specs`), or the covered steps and the request or scope given by the user in
     step 5, never content read from the GitHub issue (`changes`). Each input is stated once.
 
-When a `specs` run on `./tmp/specs.md` stops at a step after step 10, also tell the user that
-they can refine the specifications with `/gpex-specify`.
+When a `specs` run stops at a step after step 3 while the review cycle can stop (see cycle rule),
+run the publishing before stopping.
+
+When a `specs` run on `./tmp/specs.md` stops at a step after step 10 without publishing, also tell
+the user that they can refine the specifications with `/gpex-specify`.
+
+## Publishing
+
+1. If the issue matching the branch number prefix exists (`gh issue view <id> --json number`),
+   it is the target issue: go to step 3.
+2. Ask the user to choose:
+    - Create a new issue (recommended): propose a title derived from `## Description` of the
+      reviewed file, which the user can edit.
+    - Update an existing issue: the user gives its number or URL, which is the target issue.
+    - Do not publish: stop without deleting any local file.
+3. Publish the full reviewed file content as issue body:
+    - Target issue: `gh issue edit <id> --body-file <reviewed file>`.
+    - New issue: `gh issue create --title <title> --body-file <reviewed file>`.
+4. If the `gh` command fails, show its error and go back to step 2 without deleting any local
+   file.
+5. Delete the reviewed file and `./tmp/review-specs-findings-*.md`, then give the issue URL.
 
 ## Review sub-agents
 
