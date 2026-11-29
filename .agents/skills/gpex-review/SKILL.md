@@ -50,8 +50,8 @@ Run these steps in order:
    `(detached HEAD)` (`changes`) or that line is not the refused file header, delete the file
    without reading the rest.
 5. `changes`: resolve the change context following `## Change context` of `gpex-implement`, with
-   the remaining arguments or conversation as given text. When no change is found, ask the user
-   for the scope, which becomes the change.
+   the remaining arguments or conversation as given text. When no change is found, resolve it
+   again with the scope asked from the user as given text.
 6. Run every review sub-agent of `<type>` in parallel, passing it the change (`changes`) or the
    specs path (`specs`).
 7. Once all sub-agents are done, write in the accepted file only the found issues, following the
@@ -82,8 +82,9 @@ Run these steps in order:
       `gpex-specify`.
 16. Tell the user whether the review cycle can stop (see cycle rule). If it cannot, ask them to run
     `/gpex-review <type> <arguments>` again. `<arguments>` holds the inputs resolved by this run:
-    the specs path (`specs`), or the covered steps and the change or scope given by the user in
-    step 5, never content read from the GitHub issue (`changes`). Each input is stated once.
+    the specs path (`specs`), or the covered steps and the text or scope given by the user in
+    step 5 (`changes`). Issue references are kept as references, never replaced by content read
+    from a GitHub issue. Each input is stated once.
 
 When a `specs` run on `./tmp/specs.md` stops at a step after step 10 without publishing, also tell
 the user that they can refine the specifications with `/gpex-specify`.

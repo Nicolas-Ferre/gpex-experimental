@@ -24,8 +24,8 @@ Without `## Steps`, the change is one PR. Otherwise, each step is implemented in
 PRs reference the issue without a closing keyword (e.g. `Part of #<id>`). The developer closes
 the issue after the last step.
 
-`gpex-implement` and `gpex-review changes` resolve the change, its specifications and covered
-steps as defined in `## Change context` of `gpex-implement`.
+`gpex-implement` and `gpex-review changes` resolve the change context as defined in
+`## Change context` of `gpex-implement`.
 
 For the moment, the implementation workflow is flexible, but always uses the following skills:
 

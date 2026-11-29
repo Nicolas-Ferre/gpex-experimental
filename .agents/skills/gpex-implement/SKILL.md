@@ -28,23 +28,23 @@ Skills resolve the change of a branch from the given text (arguments or conversa
 1. Step references (e.g. `step 2`) are not a change: text given with them only refines it.
 2. Change: the given text, else the branch issue (see `doc/conventions/git.md`,
    `gh issue view <id> --json title,body`).
-    - A branch without an issue ID prefix has no branch issue.
-    - A given GitHub issue reference is replaced by that issue's title and body.
-    - If fetching a given issue fails, show its error and stop.
-    - If any `gh issue view` of the branch issue fails for another reason than a missing issue,
-      show its error and stop.
-3. Specifications: the issue body when the change is an issue, else those given (in the change or
-   as constraints), else the settled sections (see `gpex-specify`) of the branch issue, as
-   constraints only.
+    - A given GitHub issue reference is replaced by that issue's title and body. Other text
+      given with it only refines it.
+    - If fetching an issue fails for another reason than a missing branch issue, show its error
+      and stop.
+3. Specifications, by order of priority:
+    - The issue body when the change is an issue.
+    - Those given, in the change or as constraints.
+    - The settled sections (see `gpex-specify`) of the branch issue, as constraints only.
 4. If the specifications used as the change have a `## Steps` section:
     - Covered steps come from the given text, else from multi-select questions (split if needed)
       offering one option per step title.
-    - The change becomes the specifications with design sections restricted to the covered points
-      of the selected steps.
-    - Settled sections and the full `## Steps` are kept, with the selected steps marked.
+    - The change becomes the specifications with design sections restricted to the points of the
+      covered steps.
+    - Settled sections and the full `## Steps` are kept, with the covered steps marked.
     - Points covered only by other steps are ignored.
 5. Else, if the change is the branch issue and the branch covers only part of it, ask the user for
-   the scope.
+   the scope: the change becomes the branch issue restricted to it.
 
 Each skill defines what it does when no change is found.
 
