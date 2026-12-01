@@ -51,7 +51,7 @@ Run these steps in order:
    without reading the rest.
 5. `changes`: resolve the change context following `## Change context` of `gpex-implement`, with
    the remaining arguments or conversation as given text. When no change is found, resolve it
-   again with that text plus the scope asked from the user. If still no change is found, stop
+   again with the scope asked from the user as given text. If still no change is found, stop
    and inform the user.
 6. Run every review sub-agent of `<type>` in parallel, passing it the change (`changes`) or the
    specs path (`specs`).

@@ -25,7 +25,8 @@ Implement a change autonomously.
 
 Skills resolve the change of a branch from the given text (arguments or conversation):
 
-1. Step references (e.g. `step 2`) are not a change: text given with them only refines it.
+1. Step references (e.g. `step 2`) are not a change: text given with them only refines it,
+   except a GitHub issue reference, which stays the change.
 2. Change: the given text, else the branch issue (see `doc/conventions/git.md`,
    `gh issue view <id> --json title,body`).
     - A GitHub issue reference given as the change is replaced by that issue's title and body.
