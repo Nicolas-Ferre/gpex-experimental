@@ -32,15 +32,15 @@ Skills resolve the change of a branch from the given text (arguments or conversa
       given with it only refines it.
     - If fetching an issue fails for another reason than a missing branch issue, show its error
       and stop.
-3. Specifications, by order of priority:
+3. Specifications: the first that applies of:
     - The issue body when the change is an issue.
     - Those given, in the change or as constraints.
     - The settled sections (see `gpex-specify`) of the branch issue, as constraints only.
 4. If the specifications used as the change have a `## Steps` section:
     - Covered steps come from the given text, else from multi-select questions (split if needed)
       offering one option per step title.
-    - The change becomes the specifications with design sections restricted to the points of the
-      covered steps.
+    - The change becomes the specifications with design sections restricted to the points (or
+      point parts) named by the covered steps.
     - Settled sections and the full `## Steps` are kept, with the covered steps marked.
     - Points covered only by other steps are ignored.
 5. Else, if the change is the branch issue and the branch covers only part of it, ask the user for

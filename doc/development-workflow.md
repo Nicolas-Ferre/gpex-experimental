@@ -34,7 +34,7 @@ For the moment, the implementation workflow is flexible, but always uses the fol
     - To implement another issue: `/gpex-implement <issue URL>`
     - To implement from specification file: `/gpex-implement specifications from <file path>`
     - To implement simple change: `/gpex-implement <description of the changes>`
-    - To implement given steps of the issue: `/gpex-implement step 2`
+    - To implement given steps of the branch issue: `/gpex-implement step 2`
 - `gpex-review` skill, invoked as `/gpex-review changes` (covered steps can be given, e.g.
   `/gpex-review changes step 2`). To be run after any change until the skill reports that the
   review cycle can stop (same cycle as for specifications).
