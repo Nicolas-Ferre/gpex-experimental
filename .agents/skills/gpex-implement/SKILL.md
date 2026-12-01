@@ -28,8 +28,8 @@ Skills resolve the change of a branch from the given text (arguments or conversa
 1. Step references (e.g. `step 2`) are not a change: text given with them only refines it.
 2. Change: the given text, else the branch issue (see `doc/conventions/git.md`,
    `gh issue view <id> --json title,body`).
-    - A given GitHub issue reference is replaced by that issue's title and body. Other text
-      given with it only refines it.
+    - A GitHub issue reference given as the change is replaced by that issue's title and body.
+      Other text given with it only refines it.
     - If fetching an issue fails for another reason than a missing branch issue, show its error
       and stop.
 3. Specifications: the first that applies of:
