@@ -84,7 +84,8 @@ Run these steps in order:
 16. Tell the user whether the review cycle can stop (see cycle rule). If it cannot, ask them to run
     `/gpex-review <type> <arguments>` again. `<arguments>` holds the inputs resolved by this run:
     the specs path (`specs`), or the covered steps and the text or scope given by the user in
-    step 5, with issue references kept as is (`changes`). Each input is stated once.
+    step 5, with issue references kept as is (`changes`). A scope restricting the branch issue
+    is preceded by its reference (e.g. `#80 parser only`). Each input is stated once.
 
 When a `specs` run on `./tmp/specs.md` stops at a step after step 10 without publishing, also tell
 the user that they can refine the specifications with `/gpex-specify`.
