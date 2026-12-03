@@ -49,20 +49,12 @@ Run these steps in order:
 4. If the refused file exists, read only its first line (`head -n 1`). If the branch label is
    `(detached HEAD)` (`changes`) or that line is not the refused file header, delete the file
    without reading the rest.
-5. `changes`: step references (e.g. `step 2`) are not a request: text given with them only refines
-   it. Get the user request from the remaining arguments or conversation, else from the GitHub
-   issue matching the branch number prefix (`gh issue view <id> --json title,body`). If the request
-   contains no specifications, get them from that issue body if any, as constraints only.
-    1. If the specifications used as the request (not only as constraints) have a `## Steps`
-       section, take the steps the branch covers from the remaining arguments or conversation.
-       Else, ask for them with multi-select questions (split if needed) offering one option per
-       step title. The request is then the specifications with design sections restricted to the
-       covered points of the selected steps. Settled sections and the full `## Steps` are kept,
-       with the selected steps marked. Never report points covered only by other steps.
-    2. Otherwise, ask the user for the scope when no request is found or the branch covers only
-       part of the issue.
-6. Run every review sub-agent of `<type>` in parallel, passing it the user request (`changes`) or
-   the specs path (`specs`).
+5. `changes`: resolve the change context following `## Change context` of `gpex-implement`, with
+   the remaining arguments or conversation as given text. When no change is found, resolve it
+   again with the scope asked from the user as given text. If still no change is found, stop
+   and inform the user.
+6. Run every review sub-agent of `<type>` in parallel, passing it the change (`changes`) or the
+   specs path (`specs`).
 7. Once all sub-agents are done, write in the accepted file only the found issues, following the
    finding format.
 8. Run the judgment step (not in a sub-agent).
@@ -91,15 +83,16 @@ Run these steps in order:
       `gpex-specify`.
 16. Tell the user whether the review cycle can stop (see cycle rule). If it cannot, ask them to run
     `/gpex-review <type> <arguments>` again. `<arguments>` holds the inputs resolved by this run:
-    the specs path (`specs`), or the covered steps and the request or scope given by the user in
-    step 5, never content read from the GitHub issue (`changes`). Each input is stated once.
+    the specs path (`specs`), or the covered steps and the text or scope given by the user in
+    step 5, with issue references kept as is (`changes`). A scope restricting the branch issue
+    is preceded by its reference (e.g. `#80 parser only`). Each input is stated once.
 
 When a `specs` run on `./tmp/specs.md` stops at a step after step 10 without publishing, also tell
 the user that they can refine the specifications with `/gpex-specify`.
 
 ## Publishing
 
-1. If the issue matching the branch number prefix exists (`gh issue view <id> --json number`),
+1. If the branch issue (see `doc/conventions/git.md`) exists (`gh issue view <id> --json number`),
    it is the target issue: go to publishing step 3. If that command fails for another reason
    than a missing issue, show its error. Then ask the choice of publishing step 2 without
    recommending any option.
@@ -236,8 +229,8 @@ finding must state what its class requires:
   The user accepts, or refuses with a one-sentence reason.
 - `NITPICK`: taste or style with no stated cost.
   Optional. Never blocks.
-- `QUESTION`: a request for information that neither the repository nor the user request
-  contains ("why is this retry needed?").
+- `QUESTION`: a request for information that neither the repository nor the change or the
+  reviewed file contains ("why is this retry needed?").
   Must be answered. The answer may produce a finding.
 
 For `specs`:
@@ -314,9 +307,9 @@ It refuses a finding when it is:
 - Already applied.
 - Incorrect.
 - Present in the refused file and its refusal reason still applies.
-- Covered by a settled section (see `gpex-specify`) of the specifications in the user request
-  (`specs`: the reviewed file) (refusal reason citing the entry), unless it is a `BLOCKER` whose
-  concrete scenario holds and whose problem is not already covered by the entry's reason.
+- Covered by a settled section (see `gpex-specify`) of the specifications (see definitions)
+  (refusal reason citing the entry), unless it is a `BLOCKER` whose concrete scenario holds and
+  whose problem is not already covered by the entry's reason.
 - Formatting the configured checks (see `./AGENTS.md`) already accept.
 - Wording that does not change meaning, unless it is a clear simplification or deduplication.
 - A rename that is a preference between two clear names. Keep a rename when the current name makes

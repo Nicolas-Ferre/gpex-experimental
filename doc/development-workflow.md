@@ -12,8 +12,8 @@ implemented directly (see "Implementation").
     - If the change needs several PRs, the specifications end with a `## Steps` section.
 2. Run `/gpex-review specs` until the skill reports that the review cycle can stop. Each run
    reviews `./tmp/specs.md`, confirms findings with the developer and applies them.
-    - When the cycle can stop, the skill publishes `./tmp/specs.md` to the issue matching the
-      branch number prefix, or to an issue chosen by the developer. It then deletes the file.
+    - When the cycle can stop, the skill publishes `./tmp/specs.md` to the branch issue (see
+      `doc/conventions/git.md`), or to an issue chosen by the developer. It then deletes the file.
     - If the skill does not publish, the developer updates or creates the issue with the
       reviewed file content as body.
 3. Create new GitHub issues from "Out of scope" section when relevant.
@@ -24,18 +24,17 @@ Without `## Steps`, the change is one PR. Otherwise, each step is implemented in
 PRs reference the issue without a closing keyword (e.g. `Part of #<id>`). The developer closes
 the issue after the last step.
 
-When the specifications to implement or review have a `## Steps` section and no steps are given
-as argument or in the conversation, `gpex-implement` and `gpex-review changes` ask which steps the
-branch covers.
+`gpex-implement` and `gpex-review changes` resolve the change context as defined in
+`## Change context` of `gpex-implement`.
 
 For the moment, the implementation workflow is flexible, but always uses the following skills:
 
 - `gpex-implement` skill. Invocation depends on the context:
-    - To implement the issue matching the branch number prefix: `/gpex-implement`
+    - To implement the branch issue: `/gpex-implement`
     - To implement another issue: `/gpex-implement <issue URL>`
     - To implement from specification file: `/gpex-implement specifications from <file path>`
     - To implement simple change: `/gpex-implement <description of the changes>`
-    - To implement given steps of the issue: `/gpex-implement step 2`
+    - To implement given steps of the branch issue: `/gpex-implement step 2`
 - `gpex-review` skill, invoked as `/gpex-review changes` (covered steps can be given, e.g.
   `/gpex-review changes step 2`). To be run after any change until the skill reports that the
   review cycle can stop (same cycle as for specifications).
