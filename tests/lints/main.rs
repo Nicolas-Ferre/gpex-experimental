@@ -12,14 +12,15 @@ use std::process::{Command, ExitCode, Stdio};
 use libtest_mimic::Failed;
 use repo::TestRepo;
 
+const CASES_FOLDER: &str = "lints";
 const EXPECTED_FILE: &str = "expected.log";
 
 fn main() -> ExitCode {
-    common::run_snapshot_tests("lints", run_case)
+    common::run_snapshot_tests(CASES_FOLDER, run_case)
 }
 
 fn run_case(case_folder: &Path) -> Result<BTreeMap<String, String>, Failed> {
-    let output = run_lint(case_folder).map_err(paths::error(case_folder))?;
+    let output = run_lint(case_folder)?;
     Ok(BTreeMap::from([(EXPECTED_FILE.into(), output)]))
 }
 

@@ -3,7 +3,7 @@ use std::fs;
 use std::path::{Path, PathBuf};
 use std::process::Command;
 
-use crate::paths;
+use crate::{common, paths};
 
 /// Copied from the real repository. Must follow `lint.sh` dependencies.
 const BASE_FILES: &[&str] = &["scripts/lint.sh", ".editorconfig"];
@@ -95,7 +95,7 @@ impl Git<'_> {
 fn copy_inputs(case_folder: &Path, repo: &Path) -> Result<(), String> {
     for entry in fs::read_dir(case_folder).map_err(paths::error(case_folder))? {
         let name = entry.map_err(paths::error(case_folder))?.file_name();
-        if !name.as_encoded_bytes().starts_with(b"expected") {
+        if !name.to_str().is_some_and(common::is_expected_file) {
             copy_entry(&case_folder.join(&name), &repo.join(name))?;
         }
     }

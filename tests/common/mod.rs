@@ -1,7 +1,7 @@
 use std::collections::BTreeMap;
 use std::env;
 use std::fs;
-use std::io::ErrorKind;
+use std::io::{self, ErrorKind};
 use std::path::Path;
 use std::process::ExitCode;
 use std::sync::Arc;
@@ -14,8 +14,9 @@ const EXPECTED_FILE_PREFIX: &str = "expected";
 
 /// Runs one test per case folder of `test_cases/<folder>/`.
 ///
+/// The current directory is set to the repository root before running the tests.
 /// `run` receives the case folder path relative to the repository root.
-/// It returns the actual content of each expected file, by expected file name.
+/// It returns the actual content of each expected file, keyed by its top-level `expected*` name.
 /// A missing expected file is created with its actual content, and fails the test.
 pub fn run_snapshot_tests(
     folder: &str,
@@ -49,22 +50,24 @@ pub fn run_snapshot_tests(
     libtest_mimic::run(&args, trials).exit_code()
 }
 
-fn case_folder_names(cases_folder: &Path) -> Result<Vec<String>, String> {
+fn case_folder_names(cases_folder: &Path) -> io::Result<Vec<String>> {
     let mut names = Vec::new();
-    for entry in fs::read_dir(cases_folder).map_err(|e| e.to_string())? {
-        let entry = entry.map_err(|e| e.to_string())?;
+    for entry in fs::read_dir(cases_folder)? {
+        let entry = entry?;
         let name = entry.file_name();
-        let is_dir = entry.file_type().map_err(|e| e.to_string())?.is_dir();
-        if is_dir && !name.as_encoded_bytes().starts_with(b".") {
-            let name = name
-                .into_string()
-                .map_err(|name| format!("invalid case folder name {}", name.to_string_lossy()))?;
+        if entry.file_type()?.is_dir() && !name.as_encoded_bytes().starts_with(b".") {
+            let name = name.into_string().map_err(|name| {
+                io::Error::other(format!(
+                    "invalid case folder name {}",
+                    name.to_string_lossy()
+                ))
+            })?;
             names.push(name);
         }
     }
     names.sort();
     if names.is_empty() {
-        return Err("no test case found".into());
+        return Err(io::Error::other("no test case found"));
     }
     Ok(names)
 }
@@ -73,41 +76,45 @@ fn check_case(
     case_folder: &Path,
     run: &impl Fn(&Path) -> Result<BTreeMap<String, String>, Failed>,
 ) -> Result<(), Failed> {
-    let actual_contents = run(case_folder)?;
+    let folder = case_folder.display();
+    let actual_contents =
+        run(case_folder).map_err(|e| format!("{folder}: {}", e.message().unwrap_or_default()))?;
     if let Some(name) = actual_contents.keys().find(|name| !is_expected_file(name)) {
-        let folder = case_folder.display();
         return Err(format!("{folder}: invalid expected file name `{name}`").into());
     }
     let errors: Vec<_> = actual_contents
         .iter()
-        .filter_map(|(name, actual)| check_expected_file(&case_folder.join(name), actual))
+        .filter_map(|(name, actual)| check_expected_file(&case_folder.join(name), actual).err())
         .collect();
     if errors.is_empty() {
         Ok(())
     } else {
-        Err(errors.join("\n").into())
+        Err(errors.join("\n\n").into())
     }
 }
 
-fn is_expected_file(name: &str) -> bool {
+pub fn is_expected_file(name: &str) -> bool {
     name.starts_with(EXPECTED_FILE_PREFIX) && !name.contains('/')
 }
 
-fn check_expected_file(path: &Path, actual: &str) -> Option<String> {
+fn check_expected_file(path: &Path, actual: &str) -> Result<(), String> {
     let path_display = path.display();
     match fs::read_to_string(path) {
-        Ok(expected) if expected == actual => None,
+        Ok(expected) if expected == actual => Ok(()),
         Ok(expected) => {
             let diff = TextDiff::from_lines(&expected, actual)
                 .unified_diff()
                 .header("expected", "actual")
                 .to_string();
-            Some(format!("{path_display}:\n{}", diff.trim_end()))
+            Err(format!("{path_display}:\n{}", diff.trim_end_matches('\n')))
         }
-        Err(error) if error.kind() == ErrorKind::NotFound => Some(match fs::write(path, actual) {
-            Ok(()) => format!("{path_display}: created, review it"),
-            Err(error) => format!("{path_display}: {error}"),
-        }),
-        Err(error) => Some(format!("{path_display}: {error}")),
+        Err(error) if error.kind() == ErrorKind::NotFound => {
+            let message = match fs::write(path, actual) {
+                Ok(()) => "created, review it".to_string(),
+                Err(error) => error.to_string(),
+            };
+            Err(format!("{path_display}: {message}"))
+        }
+        Err(error) => Err(format!("{path_display}: {error}")),
     }
 }
