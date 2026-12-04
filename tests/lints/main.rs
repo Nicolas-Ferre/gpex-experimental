@@ -1,6 +1,5 @@
 #[path = "../common/mod.rs"]
 mod common;
-mod paths;
 mod repo;
 
 use std::collections::BTreeMap;
@@ -20,11 +19,6 @@ fn main() -> ExitCode {
 }
 
 fn run_case(case_folder: &Path) -> Result<BTreeMap<String, String>, Failed> {
-    let output = run_lint(case_folder)?;
-    Ok(BTreeMap::from([(EXPECTED_FILE.into(), output)]))
-}
-
-fn run_lint(case_folder: &Path) -> Result<String, String> {
     let path_var = env::var_os("PATH").unwrap_or_default();
     let tmp = tempfile::tempdir().map_err(|e| format!("temp directory: {e}"))?;
     let repo = TestRepo::create(tmp.path(), &path_var, case_folder)?;
@@ -37,7 +31,8 @@ fn run_lint(case_folder: &Path) -> Result<String, String> {
         .env("ZIZMOR_OFFLINE", "true");
     let (output, exit_code) = run_with_shared_output(command)?;
     let output = String::from_utf8_lossy(&output).replace(&repo.base_sha, "<BASE_SHA>");
-    Ok(format!("{output}\nexit code: {exit_code}\n"))
+    let output = format!("{output}\nexit code: {exit_code}\n");
+    Ok(BTreeMap::from([(EXPECTED_FILE.into(), output)]))
 }
 
 /// Keeps the write order of stdout and stderr.

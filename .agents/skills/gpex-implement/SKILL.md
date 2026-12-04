@@ -20,6 +20,7 @@ Implement a change autonomously.
 4. Explore the codebase and create a detailed plan of the requested change in
    `./tmp/implement-plan.md`.
 5. Apply the plan from `./tmp/implement-plan.md`.
+6. Adapt in case conventions are not applied.
 
 ## Change context
 

@@ -1,5 +1,6 @@
 use std::collections::BTreeMap;
 use std::env;
+use std::fmt::Display;
 use std::fs;
 use std::io::{self, ErrorKind};
 use std::path::Path;
@@ -50,6 +51,16 @@ pub fn run_snapshot_tests(
     libtest_mimic::run(&args, trials).exit_code()
 }
 
+/// Whether `name`, relative to a case folder, is a top-level expected file.
+pub fn is_expected_file(name: &str) -> bool {
+    name.starts_with(EXPECTED_FILE_PREFIX) && !name.contains('/')
+}
+
+/// Returns a function prefixing an error with `path`.
+pub fn path_error<E: Display>(path: &Path) -> impl Fn(E) -> String + '_ {
+    move |e| format!("{}: {e}", path.display())
+}
+
 fn case_folder_names(cases_folder: &Path) -> io::Result<Vec<String>> {
     let mut names = Vec::new();
     for entry in fs::read_dir(cases_folder)? {
@@ -57,10 +68,7 @@ fn case_folder_names(cases_folder: &Path) -> io::Result<Vec<String>> {
         let name = entry.file_name();
         if entry.file_type()?.is_dir() && !name.as_encoded_bytes().starts_with(b".") {
             let name = name.into_string().map_err(|name| {
-                io::Error::other(format!(
-                    "invalid case folder name {}",
-                    name.to_string_lossy()
-                ))
+                io::Error::other(format!("invalid case folder name {}", name.display()))
             })?;
             names.push(name);
         }
@@ -77,8 +85,8 @@ fn check_case(
     run: &impl Fn(&Path) -> Result<BTreeMap<String, String>, Failed>,
 ) -> Result<(), Failed> {
     let folder = case_folder.display();
-    let actual_contents =
-        run(case_folder).map_err(|e| format!("{folder}: {}", e.message().unwrap_or_default()))?;
+    let actual_contents = run(case_folder)
+        .map_err(|e| format!("{folder}: {}", e.message().unwrap_or("run failed")))?;
     if let Some(name) = actual_contents.keys().find(|name| !is_expected_file(name)) {
         return Err(format!("{folder}: invalid expected file name `{name}`").into());
     }
@@ -93,10 +101,6 @@ fn check_case(
     }
 }
 
-pub fn is_expected_file(name: &str) -> bool {
-    name.starts_with(EXPECTED_FILE_PREFIX) && !name.contains('/')
-}
-
 fn check_expected_file(path: &Path, actual: &str) -> Result<(), String> {
     let path_display = path.display();
     match fs::read_to_string(path) {
@@ -109,12 +113,9 @@ fn check_expected_file(path: &Path, actual: &str) -> Result<(), String> {
             Err(format!("{path_display}:\n{}", diff.trim_end_matches('\n')))
         }
         Err(error) if error.kind() == ErrorKind::NotFound => {
-            let message = match fs::write(path, actual) {
-                Ok(()) => "created, review it".to_string(),
-                Err(error) => error.to_string(),
-            };
-            Err(format!("{path_display}: {message}"))
+            fs::write(path, actual).map_err(path_error(path))?;
+            Err(format!("{path_display}: created, review it"))
         }
-        Err(error) => Err(format!("{path_display}: {error}")),
+        Err(error) => Err(path_error(path)(error)),
     }
 }
