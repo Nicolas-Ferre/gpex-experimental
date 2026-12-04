@@ -116,6 +116,6 @@ fn check_expected_file(path: &Path, actual: &str) -> Result<(), String> {
             fs::write(path, actual).map_err(path_error(path))?;
             Err(format!("{path_display}: created, review it"))
         }
-        Err(error) => Err(path_error(path)(error)),
+        Err(error) => Err(format!("{path_display}: {error}")),
     }
 }
