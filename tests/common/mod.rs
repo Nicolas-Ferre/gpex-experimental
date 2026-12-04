@@ -2,7 +2,7 @@ use std::collections::BTreeMap;
 use std::env;
 use std::fmt::Display;
 use std::fs;
-use std::io::{self, ErrorKind};
+use std::io::{Error, ErrorKind};
 use std::path::Path;
 use std::process::ExitCode;
 use std::sync::Arc;
@@ -15,8 +15,7 @@ const EXPECTED_FILE_PREFIX: &str = "expected";
 
 /// Runs one test per case folder of `test_cases/<folder>/`.
 ///
-/// The current directory is set to the repository root before running the tests.
-/// `run` receives the case folder path relative to the repository root.
+/// `run` is called from the repository root, with the case folder path relative to it.
 /// It returns the actual content of each expected file, keyed by its top-level `expected*` name.
 /// A missing expected file is created with its actual content, and fails the test.
 pub fn run_snapshot_tests(
@@ -44,7 +43,7 @@ pub fn run_snapshot_tests(
             let case_folder = cases_folder.join(&name);
             let run = Arc::clone(&run);
             Trial::test(format!("{folder}/{name}"), move || {
-                check_case(&case_folder, &*run)
+                check_case(&case_folder, run(&case_folder))
             })
         })
         .collect();
@@ -61,31 +60,31 @@ pub fn path_error<E: Display>(path: &Path) -> impl Fn(E) -> String + '_ {
     move |e| format!("{}: {e}", path.display())
 }
 
-fn case_folder_names(cases_folder: &Path) -> io::Result<Vec<String>> {
+fn case_folder_names(cases_folder: &Path) -> Result<Vec<String>, Error> {
     let mut names = Vec::new();
     for entry in fs::read_dir(cases_folder)? {
         let entry = entry?;
         let name = entry.file_name();
         if entry.file_type()?.is_dir() && !name.as_encoded_bytes().starts_with(b".") {
             let name = name.into_string().map_err(|name| {
-                io::Error::other(format!("invalid case folder name {}", name.display()))
+                Error::other(format!("invalid case folder name {}", name.display()))
             })?;
             names.push(name);
         }
     }
     names.sort();
     if names.is_empty() {
-        return Err(io::Error::other("no test case found"));
+        return Err(Error::other("no test case found"));
     }
     Ok(names)
 }
 
 fn check_case(
     case_folder: &Path,
-    run: &impl Fn(&Path) -> Result<BTreeMap<String, String>, Failed>,
+    actual_contents: Result<BTreeMap<String, String>, Failed>,
 ) -> Result<(), Failed> {
     let folder = case_folder.display();
-    let actual_contents = run(case_folder)
+    let actual_contents = actual_contents
         .map_err(|e| format!("{folder}: {}", e.message().unwrap_or("run failed")))?;
     if let Some(name) = actual_contents.keys().find(|name| !is_expected_file(name)) {
         return Err(format!("{folder}: invalid expected file name `{name}`").into());
@@ -113,7 +112,7 @@ fn check_expected_file(path: &Path, actual: &str) -> Result<(), String> {
             Err(format!("{path_display}:\n{}", diff.trim_end_matches('\n')))
         }
         Err(error) if error.kind() == ErrorKind::NotFound => {
-            fs::write(path, actual).map_err(path_error(path))?;
+            fs::write(path, actual).map_err(|e| format!("{path_display}: {e}"))?;
             Err(format!("{path_display}: created, review it"))
         }
         Err(error) => Err(format!("{path_display}: {error}")),
