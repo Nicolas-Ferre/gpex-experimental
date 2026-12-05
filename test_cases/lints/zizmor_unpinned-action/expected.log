@@ -1,0 +1,17 @@
+✓ git diff <BASE_SHA> --check
+✓ editorconfig-checker
+-----
+error[unpinned-uses]: unpinned action reference
+  --> ./.github/workflows/unpinned.yml:17:15
+   |
+17 |         uses: docker/setup-qemu-action@v3
+   |               ^^^^^^^^^^^^^^^^^^^^^^^^^^^ action is not pinned to a hash (required by blanket policy)
+   |
+   = note: audit confidence → High
+   = help: audit documentation → https://docs.zizmor.sh/audits/#unpinned-uses
+
+1 finding: 0 informational, 0 low, 0 medium, 1 high
+-----
+✗ zizmor --quiet --persona=auditor --strict-collection .
+
+exit code: 14

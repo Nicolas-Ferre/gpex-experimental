@@ -3,7 +3,7 @@ use std::fs;
 use std::path::{Path, PathBuf};
 use std::process::Command;
 
-use crate::common;
+use crate::{common, config};
 
 /// Copied from the real repository. Must follow `lint.sh` dependencies.
 const BASE_FILES: &[&str] = &["scripts/lint.sh", ".editorconfig"];
@@ -95,16 +95,28 @@ impl Git<'_> {
 fn copy_inputs(case_folder: &Path, repo: &Path) -> Result<(), String> {
     for entry in fs::read_dir(case_folder).map_err(common::path_error(case_folder))? {
         let name = entry.map_err(common::path_error(case_folder))?.file_name();
-        if !common::is_expected_file(&name.to_string_lossy()) {
-            copy_entry(&case_folder.join(&name), &repo.join(name))?;
+        let lossy_name = name.to_string_lossy();
+        if lossy_name == config::FILE_NAME || common::is_expected_file(&lossy_name) {
+            continue;
         }
+        let source = case_folder.join(&name);
+        let target_name = match name.to_str().and_then(|name| name.strip_prefix("dot_")) {
+            Some("" | "git") => return Err(forbidden_input_error(&source)),
+            Some(name) => format!(".{name}").into(),
+            None => name,
+        };
+        copy_entry(&source, &repo.join(target_name))?;
     }
     Ok(())
 }
 
 fn copy_entry(source: &Path, target: &Path) -> Result<(), String> {
-    if source.file_name() == Some(OsStr::new(".DS_Store")) {
+    let name = source.file_name().expect("input path has a file name");
+    if name == ".DS_Store" {
         return Ok(());
+    }
+    if name.as_encoded_bytes().starts_with(b".") {
+        return Err(forbidden_input_error(source));
     }
     if !source.is_dir() {
         return copy_file(source, target);
@@ -115,6 +127,10 @@ fn copy_entry(source: &Path, target: &Path) -> Result<(), String> {
         copy_entry(&source.join(&name), &target.join(name))?;
     }
     Ok(())
+}
+
+fn forbidden_input_error(path: &Path) -> String {
+    common::path_error(path)("forbidden input name")
 }
 
 fn copy_file(source: &Path, target: &Path) -> Result<(), String> {
