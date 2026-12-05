@@ -36,7 +36,7 @@ Any documentation, comment or answer you write must follow these rules:
 
 ## Misc
 
-- Follow `doc/testing.md` to write snapshot tests.
+- Follow `doc/testing.md` for snapshot tests.
 - Some of the `gh` commands are interactive, so use `--json` when possible.
 - Run the following configured checks before finishing any change task:
     - `scripts/lint.sh`

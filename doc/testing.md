@@ -12,11 +12,11 @@ Snapshot tests compare a run output with expected files stored in the repository
 
 ## Commands
 
-| Action               | Command                                                         |
-|----------------------|-----------------------------------------------------------------|
-| Run all tests        | `cargo test --locked`                                           |
-| Run one case         | `cargo test --locked --test <suite> -- --exact <suite>/<case>`  |
-| Update expected file | Delete it, run `cargo test --locked`, review the recreated file |
+| Action               | Command                                                                 |
+|----------------------|-------------------------------------------------------------------------|
+| Run all tests        | `cargo test --locked`                                                   |
+| Run one case         | `cargo test --locked --test <suite> -- --exact <suite>/<case>`          |
+| Update expected file | Delete it and run `cargo test --locked`, then review the recreated file |
 
 ## `lints` suite
 
@@ -51,3 +51,4 @@ All fields are optional.
 ### Input files
 
 - Name hidden entries `dot_<name>` at top level: they are renamed to `.<name>`.
+- Do not add `action.y[a]ml` or `dependabot.y[a]ml` files: the repository zizmor run would collect them.
