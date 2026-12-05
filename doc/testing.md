@@ -26,7 +26,7 @@ Its HEAD commit adds the case input files.
 
 ### Case folder name
 
-Format: `<step>_<situation>[_<variant>]` (e.g. `git-diff_blank-line-at-eof_base-ref-head`).
+Format: `<step>_<situation>[_<variant>]` (e.g. `git-diff_failure_base-ref-head`).
 
 - `<step>`: checked `lint.sh` step (e.g. `git-diff`), or `all`.
 - Levels: separated by `_`. Words inside a level: separated by `-`.

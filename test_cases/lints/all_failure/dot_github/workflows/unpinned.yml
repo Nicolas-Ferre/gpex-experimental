@@ -1,0 +1,17 @@
+name: Unpinned
+
+on: push
+
+permissions: {}
+
+concurrency:
+  group: unpinned-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  unpinned:
+    name: Unpinned
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Set up QEMU
+        uses: docker/setup-qemu-action@v3
