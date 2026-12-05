@@ -101,10 +101,10 @@ fn copy_inputs(case_folder: &Path, repo: &Path) -> Result<(), String> {
         }
         let source = case_folder.join(&name);
         let target_name = match name.to_str().and_then(|name| name.strip_prefix("dot_")) {
-            Some(name) if name.is_empty() || name == "git" || name.starts_with('.') => {
+            Some(suffix) if suffix.is_empty() || suffix == "git" || suffix.starts_with('.') => {
                 return Err(forbidden_input_error(&source));
             }
-            Some(name) => format!(".{name}").into(),
+            Some(suffix) => format!(".{suffix}").into(),
             None => name,
         };
         copy_entry(&source, &repo.join(target_name))?;

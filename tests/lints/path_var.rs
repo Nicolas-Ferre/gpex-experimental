@@ -1,7 +1,7 @@
 use std::env;
 use std::ffi::OsString;
 use std::fs;
-use std::os::unix::fs::{PermissionsExt, symlink};
+use std::os::unix::fs::{self as unix_fs, PermissionsExt};
 use std::path::{Path, PathBuf};
 
 use crate::common;
@@ -45,9 +45,11 @@ fn link_executables(folder: &Path, target: &Path, excluded: &[String]) -> Result
     fs::create_dir(target).map_err(common::path_error(target))?;
     for entry in fs::read_dir(folder).map_err(common::path_error(folder))? {
         let name = entry.map_err(common::path_error(folder))?.file_name();
-        if contains_command(folder, &name) && !excluded.iter().any(|excluded| name == **excluded) {
+        if contains_command(folder, &name)
+            && !excluded.iter().any(|command| name == command.as_str())
+        {
             let link = target.join(&name);
-            symlink(folder.join(&name), &link).map_err(common::path_error(&link))?;
+            unix_fs::symlink(folder.join(&name), &link).map_err(common::path_error(&link))?;
         }
     }
     Ok(())

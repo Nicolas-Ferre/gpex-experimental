@@ -10,7 +10,6 @@ use crate::{common, path_var};
 
 pub const FILE_NAME: &str = "case.json";
 
-/// From the optional `case.json` file.
 pub struct CaseConfig {
     path: PathBuf,
     file: ConfigFile,

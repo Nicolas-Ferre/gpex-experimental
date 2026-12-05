@@ -99,10 +99,7 @@ fn check_case(
         .iter()
         .filter_map(|(name, actual)| check_expected_file(&case_folder.join(name), actual).err())
         .collect();
-    match not_produced_errors(case_folder, &actual_contents) {
-        Ok(not_produced) => errors.extend(not_produced),
-        Err(error) => errors.push(error),
-    }
+    errors.extend(not_produced_errors(case_folder, &actual_contents).unwrap_or_else(|e| vec![e]));
     if errors.is_empty() {
         Ok(())
     } else {
