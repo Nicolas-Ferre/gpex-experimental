@@ -78,8 +78,8 @@ Run these steps in order:
     and stop.
 15. Apply the accepted findings:
     - `changes`: run `gpex-implement` with `findings in ./tmp/review-changes-findings-accepted.md`
-      as the change, and the specifications (if any) as constraints only. Then continue with
-      step 16.
+      as the change, and the specifications (if any) as constraints only. Never apply a fix
+      refused in the refused file. Then continue with step 16.
     - `specs`: edit the reviewed file directly, following the template and self-check of
       `gpex-specify`.
 16. Tell the user whether the review cycle can stop (see cycle rule). If it cannot, ask them to run
