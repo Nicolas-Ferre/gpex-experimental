@@ -1,10 +1,12 @@
 # Development setup
 
-This file describes the recommended development environment setup on macOS machines.
+This file describes the recommended development environment setup.
 
-## Tools
+## Tools (macOS)
 
 ```shell
+curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh
+rustup toolchain install
 brew install editorconfig-checker
 brew install zizmor
 ```
