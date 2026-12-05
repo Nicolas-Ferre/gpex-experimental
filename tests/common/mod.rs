@@ -1,5 +1,6 @@
 use std::collections::BTreeMap;
 use std::env;
+use std::ffi::OsStr;
 use std::fmt::Display;
 use std::fs;
 use std::io::{Error, ErrorKind};
@@ -56,6 +57,10 @@ pub fn is_expected_file(name: &str) -> bool {
     name.starts_with(EXPECTED_FILE_PREFIX) && !name.contains('/')
 }
 
+pub fn is_hidden(name: &OsStr) -> bool {
+    name.as_encoded_bytes().starts_with(b".")
+}
+
 /// Returns a function prefixing an error with `path`.
 pub fn path_error<E: Display>(path: &Path) -> impl Fn(E) -> String + '_ {
     move |e| format!("{}: {e}", path.display())
@@ -66,7 +71,7 @@ fn case_folder_names(cases_folder: &Path) -> Result<Vec<String>, Error> {
     for entry in fs::read_dir(cases_folder)? {
         let entry = entry?;
         let name = entry.file_name();
-        if entry.file_type()?.is_dir() && !name.as_encoded_bytes().starts_with(b".") {
+        if entry.file_type()?.is_dir() && !is_hidden(&name) {
             let name = name.into_string().map_err(|name| {
                 Error::other(format!("invalid case folder name {}", name.display()))
             })?;
@@ -94,7 +99,10 @@ fn check_case(
         .iter()
         .filter_map(|(name, actual)| check_expected_file(&case_folder.join(name), actual).err())
         .collect();
-    errors.extend(not_produced_errors(case_folder, &actual_contents)?);
+    match not_produced_errors(case_folder, &actual_contents) {
+        Ok(not_produced) => errors.extend(not_produced),
+        Err(error) => errors.push(error),
+    }
     if errors.is_empty() {
         Ok(())
     } else {
@@ -110,11 +118,8 @@ fn not_produced_errors(
     for entry in fs::read_dir(case_folder).map_err(path_error(case_folder))? {
         let name = entry.map_err(path_error(case_folder))?.file_name();
         let name = name.to_string_lossy();
-        if is_expected_file(&name) && !actual_contents.contains_key(name.as_ref()) {
-            errors.push(format!(
-                "{}: not produced",
-                case_folder.join(&*name).display()
-            ));
+        if is_expected_file(&name) && !actual_contents.contains_key(&*name) {
+            errors.push(path_error(&case_folder.join(&*name))("not produced"));
         }
     }
     errors.sort();

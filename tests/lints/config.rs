@@ -10,7 +10,7 @@ use crate::{common, path_var};
 
 pub const FILE_NAME: &str = "case.json";
 
-/// Run configuration of a case, from its optional `case.json` file.
+/// From the optional `case.json` file.
 pub struct CaseConfig {
     path: PathBuf,
     file: ConfigFile,
@@ -40,9 +40,7 @@ impl CaseConfig {
         &self.file.unavailable_commands
     }
 
-    /// Adds the case environment variables to `command`.
-    ///
-    /// Variables already set on `command` by the harness are reserved.
+    /// Variables already set on `command` by the harness are reserved, so call it after setting them.
     pub fn add_env(&self, command: &mut Command) -> Result<(), String> {
         if let Some(name) = self
             .file

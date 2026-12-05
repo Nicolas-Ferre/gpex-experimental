@@ -101,7 +101,9 @@ fn copy_inputs(case_folder: &Path, repo: &Path) -> Result<(), String> {
         }
         let source = case_folder.join(&name);
         let target_name = match name.to_str().and_then(|name| name.strip_prefix("dot_")) {
-            Some("" | "git") => return Err(forbidden_input_error(&source)),
+            Some(name) if name.is_empty() || name == "git" || name.starts_with('.') => {
+                return Err(forbidden_input_error(&source));
+            }
             Some(name) => format!(".{name}").into(),
             None => name,
         };
@@ -115,7 +117,7 @@ fn copy_entry(source: &Path, target: &Path) -> Result<(), String> {
     if name == ".DS_Store" {
         return Ok(());
     }
-    if name.as_encoded_bytes().starts_with(b".") {
+    if common::is_hidden(name) {
         return Err(forbidden_input_error(source));
     }
     if !source.is_dir() {
