@@ -8,9 +8,9 @@ use serde::Deserialize;
 
 use crate::{common, path_var};
 
-pub const FILE_NAME: &str = "case.json";
+pub(crate) const FILE_NAME: &str = "case.json";
 
-pub struct CaseConfig {
+pub(crate) struct CaseConfig {
     path: PathBuf,
     file: ConfigFile,
 }
@@ -23,7 +23,7 @@ struct ConfigFile {
 }
 
 impl CaseConfig {
-    pub fn load(case_folder: &Path, host_folders: &[PathBuf]) -> Result<Self, String> {
+    pub(crate) fn load(case_folder: &Path, host_folders: &[PathBuf]) -> Result<Self, String> {
         let path = case_folder.join(FILE_NAME);
         let file = match fs::read_to_string(&path) {
             Ok(content) => serde_json::from_str(&content).map_err(common::path_error(&path))?,
@@ -35,12 +35,12 @@ impl CaseConfig {
         Ok(Self { path, file })
     }
 
-    pub fn unavailable_commands(&self) -> &[String] {
+    pub(crate) fn unavailable_commands(&self) -> &[String] {
         &self.file.unavailable_commands
     }
 
     /// Variables already set on `command` by the harness are reserved, so call it after setting them.
-    pub fn add_env(&self, command: &mut Command) -> Result<(), String> {
+    pub(crate) fn add_env(&self, command: &mut Command) -> Result<(), String> {
         if let Some(name) = self
             .file
             .env

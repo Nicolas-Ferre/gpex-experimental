@@ -7,22 +7,22 @@ use std::path::{Path, PathBuf};
 use crate::common;
 
 /// Without empty and relative entries.
-pub fn host_folders() -> Vec<PathBuf> {
+pub(crate) fn host_folders() -> Vec<PathBuf> {
     env::split_paths(&env::var_os("PATH").unwrap_or_default())
         .filter(|folder| folder.is_absolute())
         .collect()
 }
 
-pub fn join(folders: &[PathBuf]) -> Result<OsString, String> {
+pub(crate) fn join(folders: &[PathBuf]) -> Result<OsString, String> {
     env::join_paths(folders).map_err(|e| format!("PATH: {e}"))
 }
 
-pub fn contains_command(folder: &Path, name: impl AsRef<Path>) -> bool {
+pub(crate) fn contains_command(folder: &Path, name: impl AsRef<Path>) -> bool {
     fs::metadata(folder.join(name))
         .is_ok_and(|metadata| metadata.is_file() && metadata.permissions().mode() & 0o111 != 0)
 }
 
-pub fn without_commands(
+pub(crate) fn without_commands(
     folders: &[PathBuf],
     commands: &[String],
     tmp: &Path,

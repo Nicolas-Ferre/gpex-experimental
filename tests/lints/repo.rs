@@ -11,13 +11,13 @@ const BASE_WORKFLOW: &str = include_str!("base-workflow.yml");
 const BASE_WORKFLOW_PATH: &str = ".github/workflows/base.yml";
 
 /// Base commit on `origin/main`, HEAD commit adding the case input files.
-pub struct TestRepo {
-    pub path: PathBuf,
-    pub base_sha: String,
+pub(crate) struct TestRepo {
+    pub(crate) path: PathBuf,
+    pub(crate) base_sha: String,
 }
 
 impl TestRepo {
-    pub fn create(tmp: &Path, path_var: &OsStr, case_folder: &Path) -> Result<Self, String> {
+    pub(crate) fn create(tmp: &Path, path_var: &OsStr, case_folder: &Path) -> Result<Self, String> {
         let git = Git {
             tmp,
             path_var,
@@ -41,7 +41,7 @@ impl TestRepo {
     }
 }
 
-pub fn isolated_command(program: &str, path_var: &OsStr, home: &Path) -> Command {
+pub(crate) fn isolated_command(program: &str, path_var: &OsStr, home: &Path) -> Command {
     let mut command = Command::new(program);
     command
         .env_clear()

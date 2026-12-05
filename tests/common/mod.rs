@@ -20,7 +20,7 @@ const EXPECTED_FILE_PREFIX: &str = "expected";
 /// It returns the actual content of each expected file, keyed by its top-level `expected*` name.
 /// A missing expected file is created with its actual content, and fails the test.
 /// An existing expected file that is not returned fails the test.
-pub fn run_snapshot_tests(
+pub(crate) fn run_snapshot_tests(
     folder: &str,
     run: impl Fn(&Path) -> Result<BTreeMap<String, String>, Failed> + Send + Sync + 'static,
 ) -> ExitCode {
@@ -53,16 +53,16 @@ pub fn run_snapshot_tests(
 }
 
 /// Whether `name`, relative to a case folder, is a top-level expected file.
-pub fn is_expected_file(name: &str) -> bool {
+pub(crate) fn is_expected_file(name: &str) -> bool {
     name.starts_with(EXPECTED_FILE_PREFIX) && !name.contains('/')
 }
 
-pub fn is_hidden(name: &OsStr) -> bool {
+pub(crate) fn is_hidden(name: &OsStr) -> bool {
     name.as_encoded_bytes().starts_with(b".")
 }
 
 /// Returns a function prefixing an error with `path`.
-pub fn path_error<E: Display>(path: &Path) -> impl Fn(E) -> String + '_ {
+pub(crate) fn path_error<E: Display>(path: &Path) -> impl Fn(E) -> String + '_ {
     move |e| format!("{}: {e}", path.display())
 }
 
