@@ -68,7 +68,8 @@ Run these steps in order:
 10. If no accepted finding is left, inform the user that the reviewed changes or specifications
     look good and stop.
 11. If the accepted file has `QUESTION` findings, run confirmation step 1 on them only.
-12. Display the number of findings per class left in the accepted file.
+12. Display the number of findings per class left in the accepted file, as a Markdown table with
+    `Class` and `Findings` columns.
 13. If no finding is left in the accepted file, inform the user that the review cycle can stop,
     and stop. If the review cycle can stop (see cycle rule), list the remaining findings and ask
     the user whether to stop or confirm them. Recommend stopping. If the user stops, stop. Point
