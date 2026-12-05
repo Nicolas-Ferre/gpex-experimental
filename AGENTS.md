@@ -14,9 +14,12 @@ Here are relevant folders and files:
 ├── .github/actions/             # Reusable composite actions
 ├── .github/workflows/           # GitHub Actions workflows
 ├── doc/                         # Repository documentation
-│   └── conventions/             # Coding and git conventions
-└── scripts/
-    └── lint.sh                  # Run all linters
+│   ├── conventions/             # Coding and git conventions
+│   └── testing.md               # Snapshot tests
+├── scripts/
+│   └── lint.sh                  # Run all linters
+├── test_cases/                  # Snapshot test cases
+└── tests/                       # Snapshot test harnesses
 ```
 
 ## Writing style
@@ -33,6 +36,7 @@ Any documentation, comment or answer you write must follow these rules:
 
 ## Misc
 
+- Follow `doc/testing.md` for snapshot tests.
 - Some of the `gh` commands are interactive, so use `--json` when possible.
 - Run the following configured checks before finishing any change task:
     - `scripts/lint.sh`
