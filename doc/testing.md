@@ -8,14 +8,15 @@ Snapshot tests compare a run output with expected files stored in the repository
 |------------------------------|-------------------------------------------------------------|
 | `test_cases/<suite>/<case>/` | One test, named `<suite>/<case>` (e.g. `lints/all_success`) |
 | `tests/<suite>/`             | Suite harness                                               |
+| `tests/common/`              | Shared snapshot test utility                                |
 
 ## Commands
 
-| Action               | Command                                                |
-|----------------------|--------------------------------------------------------|
-| Run all tests        | `cargo test --locked`                                  |
-| Run one case         | `cargo test --test <suite> -- <case>`                  |
-| Update expected file | Delete it, run `cargo test`, review the recreated file |
+| Action               | Command                                                         |
+|----------------------|-----------------------------------------------------------------|
+| Run all tests        | `cargo test --locked`                                           |
+| Run one case         | `cargo test --locked --test <suite> -- --exact <suite>/<case>`  |
+| Update expected file | Delete it, run `cargo test --locked`, review the recreated file |
 
 ## `lints` suite
 
@@ -25,18 +26,18 @@ Its HEAD commit adds the case input files.
 
 ### Case folder name
 
-Format: `<step>_<situation>[_<variant>]`.
+Format: `<step>_<situation>[_<variant>]` (e.g. `git-diff_blank-line-at-eof_base-ref-head`).
 
 - `<step>`: checked `lint.sh` step (e.g. `git-diff`), or `all`.
-- Words inside a level: separated by `-`.
+- Levels: separated by `_`. Words inside a level: separated by `-`.
 
 ### Case folder content
 
-| Entry          | Content                                                                                   |
-|----------------|-------------------------------------------------------------------------------------------|
-| `expected.log` | Expected output, created with the CI linter versions (`.github/actions/install-linters/`) |
-| `case.json`    | Optional config                                                                           |
-| Others         | Input files                                                                               |
+| Entry          | Content                                                                                                                                       |
+|----------------|-----------------------------------------------------------------------------------------------------------------------------------------------|
+| `expected.log` | stdout and stderr (base SHA as `<BASE_SHA>`), then `exit code: <n>`. Created with the CI linter versions (`.github/actions/install-linters/`) |
+| `case.json`    | Optional config                                                                                                                               |
+| Others         | Input files                                                                                                                                   |
 
 ### `case.json`
 
@@ -50,4 +51,3 @@ All fields are optional.
 ### Input files
 
 - Name hidden entries `dot_<name>` at top level: they are renamed to `.<name>`.
-- Do not add `action.y[a]ml` or `dependabot.y[a]ml` files: the repository zizmor run would collect them.

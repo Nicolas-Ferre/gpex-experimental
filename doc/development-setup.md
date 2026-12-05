@@ -1,12 +1,11 @@
 # Development setup
 
-This file describes the recommended development environment setup.
-
 ## Tools (macOS)
 
 ```shell
-curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh
-rustup toolchain install
+curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh -s -- --default-toolchain none
+. "$HOME/.cargo/env"
+rustup toolchain install # from the repository root
 brew install editorconfig-checker
 brew install zizmor
 ```
