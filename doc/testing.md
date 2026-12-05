@@ -8,7 +8,6 @@ Snapshot tests compare a run output with expected files stored in the repository
 |------------------------------|-------------------------------------------------------------|
 | `test_cases/<suite>/<case>/` | One test, named `<suite>/<case>` (e.g. `lints/all_success`) |
 | `tests/<suite>/`             | Suite harness                                               |
-| `tests/common/`              | Shared utilities                                            |
 
 ## Commands
 
@@ -21,13 +20,8 @@ Snapshot tests compare a run output with expected files stored in the repository
 ## `lints` suite
 
 The harness runs `scripts/lint.sh` in a temporary git repository.
-
-### Repository
-
-| Commit                 | Content                                                   |
-|------------------------|-----------------------------------------------------------|
-| Base, on `origin/main` | Repository files needed by `lint.sh` (see `tests/lints/`) |
-| HEAD                   | Case input files, overwriting base files                  |
+Its base commit, on `origin/main`, holds the repository files needed by `lint.sh`.
+Its HEAD commit adds the case input files.
 
 ### Case folder name
 
@@ -38,18 +32,11 @@ Format: `<step>_<situation>[_<variant>]`.
 
 ### Case folder content
 
-| Entry                                 | Content         |
-|---------------------------------------|-----------------|
-| `expected.log`                        | Expected output |
-| `case.json`                           | Optional config |
-| Others (except top-level `expected*`) | Input files     |
-
-### `expected.log`
-
-- Interleaved stdout and stderr of `lint.sh`.
-- Then an empty line and `exit code: <code>`.
-- Base commit SHA replaced by `<BASE_SHA>`.
-- Created with the linter versions of `.github/actions/install-linters/` (CI).
+| Entry          | Content                                                                                   |
+|----------------|-------------------------------------------------------------------------------------------|
+| `expected.log` | Expected output, created with the CI linter versions (`.github/actions/install-linters/`) |
+| `case.json`    | Optional config                                                                           |
+| Others         | Input files                                                                               |
 
 ### `case.json`
 
@@ -60,15 +47,7 @@ All fields are optional.
 | `env`                  | Extra environment variables for `lint.sh` | `{"BASE_REF": "HEAD"}` |
 | `unavailable_commands` | Host commands hidden from `lint.sh`       | `["zizmor"]`           |
 
-Variables already set by the harness are reserved: the test fails if `env` sets one.
-
 ### Input files
 
-| Entry                                      | Behavior                                   |
-|--------------------------------------------|--------------------------------------------|
-| Top-level `dot_<name>`                     | Renamed to `.<name>`                       |
-| `.DS_Store`                                | Skipped                                    |
-| Ignored by a `dot_gitignore` input         | Untracked                                  |
-| Other hidden entries                       | Forbidden                                  |
-| Top-level `dot_git`, `dot_.<name>`, `dot_` | Forbidden                                  |
-| `action.y[a]ml`, `dependabot.y[a]ml`       | Forbidden (collected by repository zizmor) |
+- Name hidden entries `dot_<name>` at top level: they are renamed to `.<name>`.
+- Do not add `action.y[a]ml` or `dependabot.y[a]ml` files: the repository zizmor run would collect them.
