@@ -11,23 +11,23 @@ Snapshot tests compare a run output with expected files stored in the repository
 | Action               | Command                                                |
 |----------------------|--------------------------------------------------------|
 | Run all tests        | `cargo test --locked`                                  |
-| Run one case         | `cargo test --test lints -- <name>`                    |
+| Run one case         | `cargo test --test <suite> -- <case>`                  |
 | Update expected file | Delete it, run `cargo test`, review the recreated file |
 
 ## `lints` suite
 
 The harness runs `scripts/lint.sh` in a temporary git repository:
 
-| Commit                 | Content                                                             |
-|------------------------|---------------------------------------------------------------------|
-| Base, on `origin/main` | `scripts/lint.sh`, `.editorconfig`, `tests/lints/base-workflow.yml` |
-| HEAD                   | Case input files, overwriting base files                            |
+| Commit                 | Content                                                    |
+|------------------------|------------------------------------------------------------|
+| Base, on `origin/main` | Repository files needed by `lint.sh` (see `tests/lints/`)  |
+| HEAD                   | Case input files, overwriting base files                   |
 
 ### Case folder name
 
 Format: `<step>_<situation>[_<variant>]`.
 
-- `<step>`: `git-diff`, `editorconfig`, `zizmor` or `all`.
+- `<step>`: checked `lint.sh` step (e.g. `git-diff`), or `all`.
 - Words inside a level: separated by `-`.
 
 ### Case folder content
@@ -52,8 +52,7 @@ Format: `<step>_<situation>[_<variant>]`.
 | `env`                  | Extra environment variables for `lint.sh` | `{"BASE_REF": "HEAD"}` |
 | `unavailable_commands` | Host commands hidden from `lint.sh`       | `["zizmor"]`           |
 
-Reserved `env` variables: `PATH`, `HOME`, `LC_ALL`, `NO_COLOR`, `GIT_CONFIG_NOSYSTEM`,
-`ZIZMOR_OFFLINE`.
+Variables already set by the harness are reserved: the test fails if `env` sets one.
 
 ### Input files
 
