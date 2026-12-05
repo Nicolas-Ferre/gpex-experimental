@@ -21,7 +21,7 @@ fn main() -> ExitCode {
 }
 
 fn run_case(case_folder: &Path) -> Result<BTreeMap<String, String>, Failed> {
-    let host_folders = path_var::host_folders();
+    let host_folders = path_var::absolute_host_folders();
     let config = CaseConfig::load(case_folder, &host_folders)?;
     let tmp = tempfile::tempdir().map_err(|e| format!("temp directory: {e}"))?;
     let repo = TestRepo::create(tmp.path(), &path_var::join(&host_folders)?, case_folder)?;

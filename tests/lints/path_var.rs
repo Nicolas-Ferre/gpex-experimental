@@ -6,8 +6,7 @@ use std::path::{Path, PathBuf};
 
 use crate::common;
 
-/// Without empty and relative entries.
-pub(crate) fn host_folders() -> Vec<PathBuf> {
+pub(crate) fn absolute_host_folders() -> Vec<PathBuf> {
     env::split_paths(&env::var_os("PATH").unwrap_or_default())
         .filter(|folder| folder.is_absolute())
         .collect()
