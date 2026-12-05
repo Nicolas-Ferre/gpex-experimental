@@ -3,7 +3,7 @@ use std::fs;
 use std::path::{Path, PathBuf};
 use std::process::Command;
 
-use crate::paths;
+use crate::common;
 
 /// Copied from the real repository. Must follow `lint.sh` dependencies.
 const BASE_FILES: &[&str] = &["scripts/lint.sh", ".editorconfig"];
@@ -23,7 +23,7 @@ impl TestRepo {
             path_var,
             repo: tmp.join("repo"),
         };
-        fs::create_dir(&git.repo).map_err(paths::error(&git.repo))?;
+        fs::create_dir(&git.repo).map_err(common::path_error(&git.repo))?;
         git.run(&["init", "--quiet", "--initial-branch=main"])?;
         for file in BASE_FILES {
             copy_file(Path::new(file), &git.repo.join(file))?;
@@ -93,9 +93,9 @@ impl Git<'_> {
 }
 
 fn copy_inputs(case_folder: &Path, repo: &Path) -> Result<(), String> {
-    for entry in fs::read_dir(case_folder).map_err(paths::error(case_folder))? {
-        let name = entry.map_err(paths::error(case_folder))?.file_name();
-        if !name.as_encoded_bytes().starts_with(b"expected") {
+    for entry in fs::read_dir(case_folder).map_err(common::path_error(case_folder))? {
+        let name = entry.map_err(common::path_error(case_folder))?.file_name();
+        if !common::is_expected_file(&name.to_string_lossy()) {
             copy_entry(&case_folder.join(&name), &repo.join(name))?;
         }
     }
@@ -109,9 +109,9 @@ fn copy_entry(source: &Path, target: &Path) -> Result<(), String> {
     if !source.is_dir() {
         return copy_file(source, target);
     }
-    fs::create_dir_all(target).map_err(paths::error(target))?;
-    for entry in fs::read_dir(source).map_err(paths::error(source))? {
-        let name = entry.map_err(paths::error(source))?.file_name();
+    fs::create_dir_all(target).map_err(common::path_error(target))?;
+    for entry in fs::read_dir(source).map_err(common::path_error(source))? {
+        let name = entry.map_err(common::path_error(source))?.file_name();
         copy_entry(&source.join(&name), &target.join(name))?;
     }
     Ok(())
@@ -119,16 +119,16 @@ fn copy_entry(source: &Path, target: &Path) -> Result<(), String> {
 
 fn copy_file(source: &Path, target: &Path) -> Result<(), String> {
     create_parent(target)?;
-    fs::copy(source, target).map_err(paths::error(source))?;
+    fs::copy(source, target).map_err(common::path_error(source))?;
     Ok(())
 }
 
 fn write_file(target: &Path, content: &str) -> Result<(), String> {
     create_parent(target)?;
-    fs::write(target, content).map_err(paths::error(target))
+    fs::write(target, content).map_err(common::path_error(target))
 }
 
 fn create_parent(target: &Path) -> Result<(), String> {
     let parent = target.parent().expect("target path has a parent");
-    fs::create_dir_all(parent).map_err(paths::error(parent))
+    fs::create_dir_all(parent).map_err(common::path_error(parent))
 }

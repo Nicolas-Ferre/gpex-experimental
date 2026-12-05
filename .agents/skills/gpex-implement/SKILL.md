@@ -20,6 +20,8 @@ Implement a change autonomously.
 4. Explore the codebase and create a detailed plan of the requested change in
    `./tmp/implement-plan.md`.
 5. Apply the plan from `./tmp/implement-plan.md`.
+6. Simplify the applied change following `#### Simplification` of `gpex-review`.
+7. Check the applied change against `## Conventions` and fix every violation.
 
 ## Change context
 

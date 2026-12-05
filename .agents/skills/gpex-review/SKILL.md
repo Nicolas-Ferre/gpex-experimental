@@ -70,15 +70,16 @@ Run these steps in order:
 11. If the accepted file has `QUESTION` findings, run confirmation step 1 on them only.
 12. If no finding is left in the accepted file, inform the user that the review cycle can stop,
     and stop. If the review cycle can stop (see cycle rule), list the remaining findings and ask
-    the user whether to stop or confirm them. Recommend stopping. If the user stops, stop. Point
+    the user whether to stop or confirm them. Give the number of findings per class in the
+    question (e.g. `1 SUGGESTION, 1 NITPICK`). Recommend stopping. If the user stops, stop. Point
     them to the kept accepted file unless the reviewed file was published.
 13. Run the confirmation (not in a sub-agent). Its step 1 skips the findings handled in step 11.
 14. If no finding is left in the accepted file, inform the user that the review cycle can stop,
     and stop.
 15. Apply the accepted findings:
     - `changes`: run `gpex-implement` with `findings in ./tmp/review-changes-findings-accepted.md`
-      as the change, and the specifications (if any) as constraints only. Then continue with
-      step 16.
+      as the change, and the specifications (if any) as constraints only. Never apply a fix
+      refused in the refused file. Then continue with step 16.
     - `specs`: edit the reviewed file directly, following the template and self-check of
       `gpex-specify`.
 16. Tell the user whether the review cycle can stop (see cycle rule). If it cannot, ask them to run
