@@ -3,7 +3,7 @@ use std::fs;
 use std::path::{Path, PathBuf};
 use std::process::Command;
 
-use crate::common;
+use crate::{common, config};
 
 /// Copied from the real repository. Must follow `lint.sh` dependencies.
 const BASE_FILES: &[&str] = &["scripts/lint.sh", ".editorconfig"];
@@ -11,13 +11,13 @@ const BASE_WORKFLOW: &str = include_str!("base-workflow.yml");
 const BASE_WORKFLOW_PATH: &str = ".github/workflows/base.yml";
 
 /// Base commit on `origin/main`, HEAD commit adding the case input files.
-pub struct TestRepo {
-    pub path: PathBuf,
-    pub base_sha: String,
+pub(crate) struct TestRepo {
+    pub(crate) path: PathBuf,
+    pub(crate) base_sha: String,
 }
 
 impl TestRepo {
-    pub fn create(tmp: &Path, path_var: &OsStr, case_folder: &Path) -> Result<Self, String> {
+    pub(crate) fn create(tmp: &Path, path_var: &OsStr, case_folder: &Path) -> Result<Self, String> {
         let git = Git {
             tmp,
             path_var,
@@ -41,7 +41,7 @@ impl TestRepo {
     }
 }
 
-pub fn isolated_command(program: &str, path_var: &OsStr, home: &Path) -> Command {
+pub(crate) fn isolated_command(program: &str, path_var: &OsStr, home: &Path) -> Command {
     let mut command = Command::new(program);
     command
         .env_clear()
@@ -95,16 +95,30 @@ impl Git<'_> {
 fn copy_inputs(case_folder: &Path, repo: &Path) -> Result<(), String> {
     for entry in fs::read_dir(case_folder).map_err(common::path_error(case_folder))? {
         let name = entry.map_err(common::path_error(case_folder))?.file_name();
-        if !common::is_expected_file(&name.to_string_lossy()) {
-            copy_entry(&case_folder.join(&name), &repo.join(name))?;
+        let lossy_name = name.to_string_lossy();
+        if lossy_name == config::FILE_NAME || common::is_expected_file(&lossy_name) {
+            continue;
         }
+        let source = case_folder.join(&name);
+        let target_name = match name.to_str().and_then(|name| name.strip_prefix("dot_")) {
+            Some(suffix) if suffix.is_empty() || suffix == "git" || suffix.starts_with('.') => {
+                return Err(forbidden_input_error(&source));
+            }
+            Some(suffix) => format!(".{suffix}").into(),
+            None => name,
+        };
+        copy_entry(&source, &repo.join(target_name))?;
     }
     Ok(())
 }
 
 fn copy_entry(source: &Path, target: &Path) -> Result<(), String> {
-    if source.file_name() == Some(OsStr::new(".DS_Store")) {
+    let name = source.file_name().expect("input path has a file name");
+    if name == ".DS_Store" {
         return Ok(());
+    }
+    if common::is_hidden(name) {
+        return Err(forbidden_input_error(source));
     }
     if !source.is_dir() {
         return copy_file(source, target);
@@ -115,6 +129,10 @@ fn copy_entry(source: &Path, target: &Path) -> Result<(), String> {
         copy_entry(&source.join(&name), &target.join(name))?;
     }
     Ok(())
+}
+
+fn forbidden_input_error(path: &Path) -> String {
+    common::path_error(path)("forbidden input name")
 }
 
 fn copy_file(source: &Path, target: &Path) -> Result<(), String> {

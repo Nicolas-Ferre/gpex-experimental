@@ -1,13 +1,15 @@
 #[path = "../common/mod.rs"]
 mod common;
+mod config;
+mod path_var;
 mod repo;
 
 use std::collections::BTreeMap;
-use std::env;
 use std::io::{self, Error, Read};
 use std::path::Path;
 use std::process::{Command, ExitCode, Stdio};
 
+use config::CaseConfig;
 use libtest_mimic::Failed;
 use repo::TestRepo;
 
@@ -19,16 +21,20 @@ fn main() -> ExitCode {
 }
 
 fn run_case(case_folder: &Path) -> Result<BTreeMap<String, String>, Failed> {
-    let path_var = env::var_os("PATH").unwrap_or_default();
+    let host_folders = path_var::absolute_host_folders();
+    let config = CaseConfig::load(case_folder, &host_folders)?;
     let tmp = tempfile::tempdir().map_err(|e| format!("temp directory: {e}"))?;
-    let repo = TestRepo::create(tmp.path(), &path_var, case_folder)?;
-    let mut command = repo::isolated_command("bash", &path_var, tmp.path());
+    let repo = TestRepo::create(tmp.path(), &path_var::join(&host_folders)?, case_folder)?;
+    let lint_path_var =
+        path_var::without_commands(&host_folders, config.unavailable_commands(), tmp.path())?;
+    let mut command = repo::isolated_command("bash", &lint_path_var, tmp.path());
     command
         .arg("scripts/lint.sh")
         .current_dir(&repo.path)
         .stdin(Stdio::null())
         .env("NO_COLOR", "1")
         .env("ZIZMOR_OFFLINE", "true");
+    config.add_env(&mut command)?;
     let (output, exit_code) = run_with_shared_output(command)?;
     let output = String::from_utf8_lossy(&output).replace(&repo.base_sha, "<BASE_SHA>");
     let output = format!("{output}\nexit code: {exit_code}\n");

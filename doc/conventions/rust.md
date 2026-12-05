@@ -6,3 +6,5 @@
 - Do not repeat the parent module or type name in a function/method name.
 - Prefer slices (`&[T]`) over fixed-size arrays for `const` and `static` lists, unless their length
   matters.
+- Use the most restrictive visibility that compiles (private, then `pub(super)`, then `pub(crate)`,
+  then `pub`).

@@ -1,5 +1,6 @@
 use std::collections::BTreeMap;
 use std::env;
+use std::ffi::OsStr;
 use std::fmt::Display;
 use std::fs;
 use std::io::{Error, ErrorKind};
@@ -18,7 +19,8 @@ const EXPECTED_FILE_PREFIX: &str = "expected";
 /// `run` is called from the repository root, with the case folder path relative to it.
 /// It returns the actual content of each expected file, keyed by its top-level `expected*` name.
 /// A missing expected file is created with its actual content, and fails the test.
-pub fn run_snapshot_tests(
+/// An existing expected file that is not returned fails the test.
+pub(crate) fn run_snapshot_tests(
     folder: &str,
     run: impl Fn(&Path) -> Result<BTreeMap<String, String>, Failed> + Send + Sync + 'static,
 ) -> ExitCode {
@@ -51,12 +53,16 @@ pub fn run_snapshot_tests(
 }
 
 /// Whether `name`, relative to a case folder, is a top-level expected file.
-pub fn is_expected_file(name: &str) -> bool {
+pub(crate) fn is_expected_file(name: &str) -> bool {
     name.starts_with(EXPECTED_FILE_PREFIX) && !name.contains('/')
 }
 
+pub(crate) fn is_hidden(name: &OsStr) -> bool {
+    name.as_encoded_bytes().starts_with(b".")
+}
+
 /// Returns a function prefixing an error with `path`.
-pub fn path_error<E: Display>(path: &Path) -> impl Fn(E) -> String + '_ {
+pub(crate) fn path_error<E: Display>(path: &Path) -> impl Fn(E) -> String + '_ {
     move |e| format!("{}: {e}", path.display())
 }
 
@@ -65,7 +71,7 @@ fn case_folder_names(cases_folder: &Path) -> Result<Vec<String>, Error> {
     for entry in fs::read_dir(cases_folder)? {
         let entry = entry?;
         let name = entry.file_name();
-        if entry.file_type()?.is_dir() && !name.as_encoded_bytes().starts_with(b".") {
+        if entry.file_type()?.is_dir() && !is_hidden(&name) {
             let name = name.into_string().map_err(|name| {
                 Error::other(format!("invalid case folder name {}", name.display()))
             })?;
@@ -89,15 +95,32 @@ fn check_case(
     if let Some(name) = actual_contents.keys().find(|name| !is_expected_file(name)) {
         return Err(format!("{folder}: invalid expected file name `{name}`").into());
     }
-    let errors: Vec<_> = actual_contents
+    let mut errors: Vec<_> = actual_contents
         .iter()
         .filter_map(|(name, actual)| check_expected_file(&case_folder.join(name), actual).err())
         .collect();
+    errors.extend(not_produced_errors(case_folder, &actual_contents).unwrap_or_else(|e| vec![e]));
     if errors.is_empty() {
         Ok(())
     } else {
         Err(errors.join("\n\n").into())
     }
+}
+
+fn not_produced_errors(
+    case_folder: &Path,
+    actual_contents: &BTreeMap<String, String>,
+) -> Result<Vec<String>, String> {
+    let mut errors = Vec::new();
+    for entry in fs::read_dir(case_folder).map_err(path_error(case_folder))? {
+        let name = entry.map_err(path_error(case_folder))?.file_name();
+        let name = name.to_string_lossy();
+        if is_expected_file(&name) && !actual_contents.contains_key(&*name) {
+            errors.push(path_error(&case_folder.join(&*name))("not produced"));
+        }
+    }
+    errors.sort();
+    Ok(errors)
 }
 
 fn check_expected_file(path: &Path, actual: &str) -> Result<(), String> {
