@@ -2,11 +2,15 @@
 
 Snapshot tests compare a run output with expected files stored in the repository.
 
+## Layout
+
 | Path                         | Content                                                     |
 |------------------------------|-------------------------------------------------------------|
 | `test_cases/<suite>/<case>/` | One test, named `<suite>/<case>` (e.g. `lints/all_success`) |
 | `tests/<suite>/`             | Suite harness                                               |
 | `tests/common/`              | Shared utilities                                            |
+
+## Commands
 
 | Action               | Command                                                |
 |----------------------|--------------------------------------------------------|
@@ -16,12 +20,14 @@ Snapshot tests compare a run output with expected files stored in the repository
 
 ## `lints` suite
 
-The harness runs `scripts/lint.sh` in a temporary git repository:
+The harness runs `scripts/lint.sh` in a temporary git repository.
 
-| Commit                 | Content                                                    |
-|------------------------|------------------------------------------------------------|
-| Base, on `origin/main` | Repository files needed by `lint.sh` (see `tests/lints/`)  |
-| HEAD                   | Case input files, overwriting base files                   |
+### Repository
+
+| Commit                 | Content                                                   |
+|------------------------|-----------------------------------------------------------|
+| Base, on `origin/main` | Repository files needed by `lint.sh` (see `tests/lints/`) |
+| HEAD                   | Case input files, overwriting base files                  |
 
 ### Case folder name
 
@@ -38,14 +44,16 @@ Format: `<step>_<situation>[_<variant>]`.
 | `case.json`                           | Optional config |
 | Others (except top-level `expected*`) | Input files     |
 
-`expected.log`:
+### `expected.log`
 
 - Interleaved stdout and stderr of `lint.sh`.
 - Then an empty line and `exit code: <code>`.
 - Base commit SHA replaced by `<BASE_SHA>`.
 - Created with the linter versions of `.github/actions/install-linters/` (CI).
 
-`case.json` optional fields:
+### `case.json`
+
+All fields are optional.
 
 | Field                  | Content                                   | Example                |
 |------------------------|-------------------------------------------|------------------------|
