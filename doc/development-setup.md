@@ -2,10 +2,12 @@
 
 ## Tools (macOS)
 
+Run from the repository root:
+
 ```shell
 curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh -s -- --default-toolchain none
 . "$HOME/.cargo/env"
-rustup toolchain install # from the repository root
+rustup toolchain install
 brew install editorconfig-checker
 brew install zizmor
 ```

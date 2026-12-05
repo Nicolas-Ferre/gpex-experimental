@@ -51,4 +51,5 @@ All fields are optional.
 ### Input files
 
 - Name hidden entries `dot_<name>` at top level: they are renamed to `.<name>`.
-- Do not add `action.y[a]ml` or `dependabot.y[a]ml` files: the repository zizmor run would collect them.
+- Do not add `action.y[a]ml` or `dependabot.y[a]ml` files: this repository's own zizmor run
+  would collect them.
