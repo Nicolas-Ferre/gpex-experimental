@@ -70,7 +70,7 @@ Run these steps in order:
 11. If the accepted file has `QUESTION` findings, run confirmation step 1 on them only.
 12. If no finding is left in the accepted file, inform the user that the review cycle can stop,
     and stop. If the review cycle can stop (see cycle rule), list the remaining findings and ask
-    the user whether to stop or confirm them, with the number of findings per class in the
+    the user whether to stop or confirm them. Give the number of findings per class in the
     question (e.g. `1 SUGGESTION, 1 NITPICK`). Recommend stopping. If the user stops, stop. Point
     them to the kept accepted file unless the reviewed file was published.
 13. Run the confirmation (not in a sub-agent). Its step 1 skips the findings handled in step 11.
