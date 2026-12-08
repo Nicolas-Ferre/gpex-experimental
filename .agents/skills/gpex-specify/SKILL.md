@@ -224,12 +224,11 @@ Related points left out of the change scope, not mentioned in the rest of the sp
 
 ## Steps
 
-Ordered PRs implementing the change, only when it needs several PRs (example abridged):
+Ordered PRs implementing the change, only when it needs several PRs:
 
-1. **Support `@` on scalars**: <Major functional aspect of the change> (scalars),
-   Architecture (lexer, parser), Testing (`@` on scalars)
-2. **Support `@` on arrays**: <Major functional aspect of the change> (arrays), Architecture
-   (codegen), Testing (`@` on arrays)
+1. **Support `@` on scalars**: `@` on scalar variables
+    - Interim: `@` on arrays is rejected until step 2
+2. **Support `@` on arrays**: `@` on array variables
 ````
 
 Design sections are written in an easy-to-read and visual way (short bullet points, Mermaid
@@ -253,13 +252,14 @@ reason, without restating design details. Avoid unnecessary verbosity without lo
 
 `## Steps` rules:
 
-- Format: `<N>. **<PR title>**: <covered points>`.
-- Covered points name design points (e.g. subsection titles) without restating them.
-- A point shared by several steps names the part each step covers (e.g.
-  `Skill changes (gpex-specify only)`).
+- Format: `<N>. **<PR title>**: <scope>`, plus an optional nested `Interim:` bullet.
+- `<scope>` is one short sentence identifying what the step delivers. It does not list design
+  points or restate design details.
+- `Interim:` goes on the step introducing a behavior that differs from the design. It names the
+  later step that removes the difference.
 - Each step is a PR as granular as possible that adds value (to the final user, or to the codebase
   for technical changes) and is testable end to end.
-- Each step is expected to stay under the PR size limit of `.github/workflows/ci-pr-size.yml`.
+- A step may exceed the PR size limit of `.github/workflows/ci-pr-size.yml` when it cannot be
+  split further without breaking the previous rule.
 - No step depends on a later step.
-- Every point of `## Functional design` and `## Technical design` is covered by at least one step.
-- Each `### Testing` row is covered by the step introducing its behavior.
+- Together, steps cover the whole design.

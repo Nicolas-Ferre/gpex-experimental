@@ -3,9 +3,9 @@ use std::env;
 use std::ffi::OsStr;
 use std::fmt::Display;
 use std::fs;
-use std::io::{Error, ErrorKind};
+use std::io::{self, Error, ErrorKind, Read};
 use std::path::Path;
-use std::process::ExitCode;
+use std::process::{Command, ExitCode};
 use std::sync::Arc;
 
 use libtest_mimic::{Arguments, Failed, Trial};
@@ -50,6 +50,40 @@ pub(crate) fn run_snapshot_tests(
         })
         .collect();
     libtest_mimic::run(&args, trials).exit_code()
+}
+
+pub(crate) fn isolated_command(program: &str, path_var: &OsStr, home: &Path) -> Command {
+    let mut command = Command::new(program);
+    command
+        .env_clear()
+        .env("PATH", path_var)
+        .env("HOME", home)
+        .env("LC_ALL", "C")
+        .env("GIT_CONFIG_NOSYSTEM", "1");
+    command
+}
+
+/// Returns stdout and stderr in write order, then the exit code line.
+pub(crate) fn run_with_shared_output(mut command: Command) -> Result<String, String> {
+    let program = command.get_program().to_string_lossy().into_owned();
+    let error = |e: Error| format!("{program}: {e}");
+    let (mut reader, writer) = io::pipe().map_err(error)?;
+    command
+        .stdout(writer.try_clone().map_err(error)?)
+        .stderr(writer);
+    let mut child = command.spawn().map_err(error)?;
+    // `command` holds pipe writers, which would keep reading from ending after the child exits.
+    drop(command);
+    let mut output = Vec::new();
+    let read = reader.read_to_end(&mut output);
+    // Waits even if reading failed, so that the child does not outlive its temp directory.
+    let status = child.wait().map_err(error)?;
+    read.map_err(error)?;
+    let exit_code = status
+        .code()
+        .ok_or_else(|| format!("{program} killed: {status}"))?;
+    let output = String::from_utf8_lossy(&output);
+    Ok(format!("{output}\nexit code: {exit_code}\n"))
 }
 
 /// Whether `name`, relative to a case folder, is a top-level expected file.

@@ -1,7 +1,6 @@
 use std::ffi::OsStr;
 use std::fs;
 use std::path::{Path, PathBuf};
-use std::process::Command;
 
 use crate::{common, config};
 
@@ -41,17 +40,6 @@ impl TestRepo {
     }
 }
 
-pub(crate) fn isolated_command(program: &str, path_var: &OsStr, home: &Path) -> Command {
-    let mut command = Command::new(program);
-    command
-        .env_clear()
-        .env("PATH", path_var)
-        .env("HOME", home)
-        .env("LC_ALL", "C")
-        .env("GIT_CONFIG_NOSYSTEM", "1");
-    command
-}
-
 struct Git<'a> {
     tmp: &'a Path,
     path_var: &'a OsStr,
@@ -76,7 +64,7 @@ impl Git<'_> {
     }
 
     fn run(&self, args: &[&str]) -> Result<String, String> {
-        let output = isolated_command("git", self.path_var, self.tmp)
+        let output = common::isolated_command("git", self.path_var, self.tmp)
             .args(args)
             .current_dir(&self.repo)
             .output()
