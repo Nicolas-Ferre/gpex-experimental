@@ -1,0 +1,7 @@
+error: unexpected argument 'extra' found
+
+Usage: cargo xtask lint
+
+For more information, try '--help'.
+
+exit code: 2

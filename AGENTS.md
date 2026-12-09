@@ -19,7 +19,8 @@ Here are relevant folders and files:
 ├── scripts/
 │   └── lint.sh                  # Run all linters
 ├── test_cases/                  # Snapshot test cases
-└── tests/                       # Snapshot test harnesses
+├── tests/                       # Snapshot test harnesses
+└── xtask/                       # `cargo xtask` development tasks CLI
 ```
 
 ## Writing style

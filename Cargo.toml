@@ -1,13 +1,26 @@
 [package]
 name = "gpex"
 version = "0.1.0"
-edition = "2024"
-rust-version = "1.100.0"
+edition.workspace = true
+rust-version.workspace = true
 description = "GPEx language CLI"
 readme = "README.md"
 repository = "https://github.com/Nicolas-Ferre/gpex-experimental"
+license.workspace = true
+publish.workspace = true
+
+[workspace]
+members = ["xtask"]
+default-members = [".", "xtask"]
+
+[workspace.package]
+edition = "2024"
+rust-version = "1.100.0"
 license = "MIT OR Apache-2.0"
 publish = false
+
+[workspace.dependencies]
+clap = { version = "4.6.10", features = ["derive"] }
 
 [dev-dependencies]
 libtest-mimic = "0.8.2"
@@ -18,4 +31,8 @@ tempfile = "3.27.0"
 
 [[test]]
 name = "lints"
+harness = false
+
+[[test]]
+name = "xtask"
 harness = false

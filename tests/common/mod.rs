@@ -5,7 +5,7 @@ use std::fmt::Display;
 use std::fs;
 use std::io::{self, Error, ErrorKind, Read};
 use std::iter;
-use std::path::Path;
+use std::path::{Path, PathBuf};
 use std::process::{Command, ExitCode, Stdio};
 use std::sync::Arc;
 
@@ -53,7 +53,30 @@ pub(crate) fn run_snapshot_tests(
     libtest_mimic::run(&args, trials).exit_code()
 }
 
-pub(super) fn isolated_command(program: &str, path_var: &OsStr, home: &Path) -> Command {
+#[allow(dead_code, reason = "unused by some suites")]
+pub(crate) fn build_xtask() -> Result<PathBuf, String> {
+    let output = Command::new(env!("CARGO"))
+        .args(["build", "--locked", "--quiet", "--package", "xtask"])
+        .arg("--message-format=json")
+        .stderr(Stdio::inherit())
+        .output()
+        .map_err(|e| format!("xtask build: {e}"))?;
+    if !output.status.success() {
+        return Err(format!("xtask build: {}", output.status));
+    }
+    String::from_utf8_lossy(&output.stdout)
+        .lines()
+        .filter_map(|line| serde_json::from_str::<serde_json::Value>(line).ok())
+        .filter(|message| message["target"]["name"] == "xtask")
+        .find_map(|message| message["executable"].as_str().map(PathBuf::from))
+        .ok_or_else(|| "xtask build: no executable produced".into())
+}
+
+pub(super) fn isolated_command(
+    program: impl AsRef<OsStr>,
+    path_var: &OsStr,
+    home: &Path,
+) -> Command {
     let mut command = Command::new(program);
     command
         .env_clear()

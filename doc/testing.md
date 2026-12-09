@@ -53,3 +53,23 @@ All fields are optional.
 - Name hidden entries `dot_<name>` at top level: they are renamed to `.<name>`.
 - Do not add `action.y[a]ml` or `dependabot.y[a]ml` files: this repository's own zizmor run
   would collect them.
+
+## `xtask` suite
+
+The harness runs the `cargo xtask` binary in an empty temporary folder, with an empty `PATH`.
+
+### Case folder name
+
+Format: `<subcommand>_<situation>` (e.g. `lint_failure`).
+
+- `<subcommand>`: given xtask subcommand, `none` when absent, or `unknown` when not an xtask
+  subcommand.
+
+### Case folder content
+
+| Entry          | Content                                  |
+|----------------|------------------------------------------|
+| `expected.log` | stdout and stderr, then `exit code: <n>` |
+| `case.json`    | Config, with only an `args` field        |
+
+`args`: required xtask arguments (e.g. `["lint", "extra"]`, or `[]` for none).

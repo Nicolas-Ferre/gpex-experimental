@@ -1,0 +1,7 @@
+error: unrecognized subcommand 'foo'
+
+Usage: cargo xtask <COMMAND>
+
+For more information, try '--help'.
+
+exit code: 2
