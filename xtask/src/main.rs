@@ -3,7 +3,7 @@ use std::process::ExitCode;
 use clap::{Parser, Subcommand};
 
 #[derive(Parser)]
-#[command(bin_name = "cargo xtask", about = "GPEx development tasks")]
+#[command(bin_name = "cargo xtask", about)]
 struct Cli {
     #[command(subcommand)]
     command: Command,

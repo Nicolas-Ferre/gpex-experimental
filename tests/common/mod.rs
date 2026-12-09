@@ -10,6 +10,7 @@ use std::process::{Command, ExitCode, Stdio};
 use std::sync::Arc;
 
 use libtest_mimic::{Arguments, Failed, Trial};
+use serde_json::Value;
 use similar::TextDiff;
 
 const CASES_PARENT_FOLDER: &str = "test_cases";
@@ -53,11 +54,17 @@ pub(crate) fn run_snapshot_tests(
     libtest_mimic::run(&args, trials).exit_code()
 }
 
-#[allow(dead_code, reason = "unused by some suites")]
-pub(crate) fn build_xtask() -> Result<PathBuf, String> {
+#[allow(dead_code, reason = "unused by the `lints` suite")]
+pub(super) fn build_xtask() -> Result<PathBuf, String> {
     let output = Command::new(env!("CARGO"))
-        .args(["build", "--locked", "--quiet", "--package", "xtask"])
-        .arg("--message-format=json")
+        .args([
+            "build",
+            "--locked",
+            "--quiet",
+            "--package",
+            "xtask",
+            "--message-format=json",
+        ])
         .stderr(Stdio::inherit())
         .output()
         .map_err(|e| format!("xtask build: {e}"))?;
@@ -66,7 +73,7 @@ pub(crate) fn build_xtask() -> Result<PathBuf, String> {
     }
     String::from_utf8_lossy(&output.stdout)
         .lines()
-        .filter_map(|line| serde_json::from_str::<serde_json::Value>(line).ok())
+        .filter_map(|line| serde_json::from_str::<Value>(line).ok())
         .filter(|message| message["target"]["name"] == "xtask")
         .find_map(|message| message["executable"].as_str().map(PathBuf::from))
         .ok_or_else(|| "xtask build: no executable produced".into())
