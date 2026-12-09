@@ -42,10 +42,9 @@ Skills resolve the change of a branch from the given text (arguments or conversa
 4. If the specifications used as the change have a `## Steps` section:
     - Covered steps come from the given text, else from multi-select questions (split if needed)
       offering one option per step title.
-    - The change becomes the specifications with design sections restricted to the points (or
-      point parts) named by the covered steps.
+    - The change becomes the specifications with design sections restricted to the scope of the
+      covered steps, adjusted by the `Interim:` bullets of `## Steps`.
     - Settled sections and the full `## Steps` are kept, with the covered steps marked.
-    - Points covered only by other steps are ignored.
 5. Else, if the change is the branch issue and the branch covers only part of it, ask the user for
    the scope: the change becomes the branch issue restricted to it.
 

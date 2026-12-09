@@ -8,7 +8,7 @@ Snapshot tests compare a run output with expected files stored in the repository
 |------------------------------|-------------------------------------------------------------|
 | `test_cases/<suite>/<case>/` | One test, named `<suite>/<case>` (e.g. `lints/all_success`) |
 | `tests/<suite>/`             | Suite harness                                               |
-| `tests/common/`              | Shared snapshot test utility                                |
+| `tests/common/`              | Snapshot test runner and helpers shared by suite harnesses  |
 
 ## Commands
 
