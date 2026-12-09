@@ -6,7 +6,7 @@ mod repo;
 
 use std::collections::BTreeMap;
 use std::path::Path;
-use std::process::{ExitCode, Stdio};
+use std::process::ExitCode;
 
 use config::CaseConfig;
 use libtest_mimic::Failed;
@@ -30,7 +30,6 @@ fn run_case(case_folder: &Path) -> Result<BTreeMap<String, String>, Failed> {
     command
         .arg("scripts/lint.sh")
         .current_dir(&repo.path)
-        .stdin(Stdio::null())
         .env("NO_COLOR", "1")
         .env("ZIZMOR_OFFLINE", "true");
     config.add_env(&mut command)?;

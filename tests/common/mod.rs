@@ -4,8 +4,9 @@ use std::ffi::OsStr;
 use std::fmt::Display;
 use std::fs;
 use std::io::{self, Error, ErrorKind, Read};
+use std::iter;
 use std::path::Path;
-use std::process::{Command, ExitCode};
+use std::process::{Command, ExitCode, Stdio};
 use std::sync::Arc;
 
 use libtest_mimic::{Arguments, Failed, Trial};
@@ -52,10 +53,11 @@ pub(crate) fn run_snapshot_tests(
     libtest_mimic::run(&args, trials).exit_code()
 }
 
-pub(crate) fn isolated_command(program: &str, path_var: &OsStr, home: &Path) -> Command {
+pub(super) fn isolated_command(program: &str, path_var: &OsStr, home: &Path) -> Command {
     let mut command = Command::new(program);
     command
         .env_clear()
+        .stdin(Stdio::null())
         .env("PATH", path_var)
         .env("HOME", home)
         .env("LC_ALL", "C")
@@ -64,8 +66,12 @@ pub(crate) fn isolated_command(program: &str, path_var: &OsStr, home: &Path) -> 
 }
 
 /// Returns stdout and stderr in write order, then the exit code line.
-pub(crate) fn run_with_shared_output(mut command: Command) -> Result<String, String> {
-    let program = command.get_program().to_string_lossy().into_owned();
+pub(super) fn run_with_shared_output(mut command: Command) -> Result<String, String> {
+    let program = iter::once(command.get_program())
+        .chain(command.get_args())
+        .map(OsStr::to_string_lossy)
+        .collect::<Vec<_>>()
+        .join(" ");
     let error = |e: Error| format!("{program}: {e}");
     let (mut reader, writer) = io::pipe().map_err(error)?;
     command
@@ -76,7 +82,7 @@ pub(crate) fn run_with_shared_output(mut command: Command) -> Result<String, Str
     drop(command);
     let mut output = Vec::new();
     let read = reader.read_to_end(&mut output);
-    // Waits even if reading failed, so that the child does not outlive its temp directory.
+    // Waits even if reading failed, so that the child does not outlive the caller's temp directory.
     let status = child.wait().map_err(error)?;
     read.map_err(error)?;
     let exit_code = status

@@ -260,6 +260,6 @@ reason, without restating design details. Avoid unnecessary verbosity without lo
 - Each step is a PR as granular as possible that adds value (to the final user, or to the codebase
   for technical changes) and is testable end to end.
 - A step may exceed the PR size limit of `.github/workflows/ci-pr-size.yml` when it cannot be
-  split further without breaking the previous rule.
+  split further into steps that each add value and are testable end to end.
 - No step depends on a later step.
 - Together, steps cover the whole design.
