@@ -8,3 +8,5 @@
   matters.
 - Use the most restrictive visibility that compiles (private, then `pub(super)`, then `pub(crate)`,
   then `pub`).
+- Keep files under 200 lines of code.
+- Keep functions under 25 lines of code.

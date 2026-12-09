@@ -1,1 +1,1 @@
-test_cases/lints/** -whitespace
+test_cases/xtask_lint/** -whitespace

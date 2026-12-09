@@ -1,3 +1,5 @@
+mod lint;
+
 use std::process::ExitCode;
 
 use clap::{Parser, Subcommand};
@@ -17,9 +19,6 @@ enum Command {
 
 fn main() -> ExitCode {
     match Cli::parse().command {
-        Command::Lint => {
-            eprintln!("error: not implemented");
-            ExitCode::FAILURE
-        }
+        Command::Lint => lint::run(),
     }
 }

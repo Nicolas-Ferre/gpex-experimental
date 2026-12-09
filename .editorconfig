@@ -16,7 +16,7 @@ indent_size = 4
 [*.md]
 indent_size = unset
 
-[test_cases/lints/**]
+[test_cases/xtask_lint/**]
 charset = unset
 end_of_line = unset
 indent_style = unset

@@ -55,7 +55,6 @@ pub(crate) fn run_snapshot_tests(
     libtest_mimic::run(&args, trials).exit_code()
 }
 
-#[allow(dead_code, reason = "unused by the `lints` suite")]
 pub(super) fn build_xtask() -> Result<PathBuf, String> {
     let output = Command::new(env!("CARGO"))
         .current_dir(env!("CARGO_MANIFEST_DIR"))

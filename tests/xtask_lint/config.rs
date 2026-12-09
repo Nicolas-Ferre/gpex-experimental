@@ -19,6 +19,8 @@ pub(crate) struct CaseConfig {
 #[serde(default, deny_unknown_fields)]
 struct ConfigFile {
     env: BTreeMap<String, String>,
+    /// Skips creating the `origin/main` ref on the base commit.
+    no_origin_main: bool,
     unavailable_commands: Vec<String>,
 }
 
@@ -33,6 +35,10 @@ impl CaseConfig {
         file.check(host_folders)
             .map_err(common::path_error(&path))?;
         Ok(Self { path, file })
+    }
+
+    pub(super) fn no_origin_main(&self) -> bool {
+        self.file.no_origin_main
     }
 
     pub(crate) fn unavailable_commands(&self) -> &[String] {
