@@ -10,6 +10,8 @@ Snapshot tests compare a run output with expected files stored in the repository
 | `tests/<suite>/`             | Suite harness                                               |
 | `tests/common/`              | Snapshot test runner and helpers shared by suite harnesses  |
 
+Case folder names: levels separated by `_`, words inside a level separated by `-`.
+
 ## Commands
 
 | Action               | Command                                                                 |
@@ -29,7 +31,6 @@ Its HEAD commit adds the case input files.
 Format: `<step>_<situation>[_<variant>]` (e.g. `git-diff_failure_base-ref-head`).
 
 - `<step>`: checked `lint.sh` step (e.g. `git-diff`), or `all`.
-- Levels: separated by `_`. Words inside a level: separated by `-`.
 
 ### Case folder content
 
@@ -64,11 +65,16 @@ Format: `<subcommand>_<situation>` (e.g. `lint_failure`).
 
 - `<subcommand>`: given xtask subcommand, `none` when absent, or `unknown` when not an xtask
   subcommand.
-- Levels: separated by `_`. Words inside a level: separated by `-`.
 
 ### Case folder content
 
-| Entry          | Content                                                                                                 |
-|----------------|---------------------------------------------------------------------------------------------------------|
-| `expected.log` | stdout and stderr, then `exit code: <n>`                                                                |
-| `case.json`    | Config, with only a required `args` field: xtask arguments (e.g. `["lint", "extra"]`, or `[]` for none) |
+| Entry          | Content                                  |
+|----------------|------------------------------------------|
+| `expected.log` | stdout and stderr, then `exit code: <n>` |
+| `case.json`    | Config                                   |
+
+### `case.json`
+
+| Field  | Content                                  | Example             |
+|--------|------------------------------------------|---------------------|
+| `args` | Required xtask arguments (`[]` for none) | `["lint", "extra"]` |

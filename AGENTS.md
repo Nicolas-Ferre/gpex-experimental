@@ -9,6 +9,7 @@ Here are relevant folders and files:
 
 ```text
 .
+├── .cargo/                      # `cargo xtask` alias
 ├── README.md
 ├── .editorconfig
 ├── .github/actions/             # Reusable composite actions

@@ -15,6 +15,7 @@ use similar::TextDiff;
 
 const CASES_PARENT_FOLDER: &str = "test_cases";
 const EXPECTED_FILE_PREFIX: &str = "expected";
+const XTASK_PACKAGE: &str = "xtask";
 
 /// Runs one test per case folder of `test_cases/<folder>/`.
 ///
@@ -57,13 +58,14 @@ pub(crate) fn run_snapshot_tests(
 #[allow(dead_code, reason = "unused by the `lints` suite")]
 pub(super) fn build_xtask() -> Result<PathBuf, String> {
     let output = Command::new(env!("CARGO"))
+        .current_dir(env!("CARGO_MANIFEST_DIR"))
         .args([
             "build",
             "--locked",
             "--quiet",
             "--package",
-            "xtask",
-            "--message-format=json",
+            XTASK_PACKAGE,
+            "--message-format=json-render-diagnostics",
         ])
         .stderr(Stdio::inherit())
         .output()
@@ -74,7 +76,7 @@ pub(super) fn build_xtask() -> Result<PathBuf, String> {
     String::from_utf8_lossy(&output.stdout)
         .lines()
         .filter_map(|line| serde_json::from_str::<Value>(line).ok())
-        .filter(|message| message["target"]["name"] == "xtask")
+        .filter(|message| message["target"]["name"] == XTASK_PACKAGE)
         .find_map(|message| message["executable"].as_str().map(PathBuf::from))
         .ok_or_else(|| "xtask build: no executable produced".into())
 }

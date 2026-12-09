@@ -34,7 +34,7 @@ fn main() -> ExitCode {
 }
 
 fn run_case(xtask: &Path, case_folder: &Path) -> Result<BTreeMap<String, String>, Failed> {
-    let config = load_config(case_folder)?;
+    let config = CaseConfig::load(case_folder)?;
     let tmp = tempfile::tempdir().map_err(|e| format!("temp directory: {e}"))?;
     let mut command = common::isolated_command(xtask, OsStr::new(""), tmp.path());
     command.args(&config.args).current_dir(tmp.path());
@@ -42,8 +42,10 @@ fn run_case(xtask: &Path, case_folder: &Path) -> Result<BTreeMap<String, String>
     Ok(BTreeMap::from([(EXPECTED_FILE.into(), output)]))
 }
 
-fn load_config(case_folder: &Path) -> Result<CaseConfig, String> {
-    let path = case_folder.join(CONFIG_FILE);
-    let content = fs::read_to_string(&path).map_err(common::path_error(&path))?;
-    serde_json::from_str(&content).map_err(common::path_error(&path))
+impl CaseConfig {
+    fn load(case_folder: &Path) -> Result<Self, String> {
+        let path = case_folder.join(CONFIG_FILE);
+        let content = fs::read_to_string(&path).map_err(common::path_error(&path))?;
+        serde_json::from_str(&content).map_err(common::path_error(&path))
+    }
 }
