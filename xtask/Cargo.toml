@@ -1,0 +1,11 @@
+[package]
+name = "xtask"
+version = "0.1.0"
+description = "GPEx development tasks"
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[dependencies]
+clap.workspace = true
