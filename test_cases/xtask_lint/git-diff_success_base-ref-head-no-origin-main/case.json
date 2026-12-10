@@ -1,4 +1,4 @@
 {
   "env": { "BASE_REF": "HEAD" },
-  "no_origin_main": true
+  "origin_main": "none"
 }

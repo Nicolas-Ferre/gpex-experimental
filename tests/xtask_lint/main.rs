@@ -16,16 +16,7 @@ const CASES_FOLDER: &str = "xtask_lint";
 const EXPECTED_FILE: &str = "expected.log";
 
 fn main() -> ExitCode {
-    let xtask = match common::build_xtask() {
-        Ok(xtask) => xtask,
-        Err(error) => {
-            eprintln!("{error}");
-            return ExitCode::FAILURE;
-        }
-    };
-    common::run_snapshot_tests(CASES_FOLDER, move |case_folder| {
-        run_case(&xtask, case_folder)
-    })
+    common::xtask::run_snapshot_tests(CASES_FOLDER, run_case)
 }
 
 fn run_case(xtask: &Path, case_folder: &Path) -> Result<BTreeMap<String, String>, Failed> {
@@ -36,10 +27,13 @@ fn run_case(xtask: &Path, case_folder: &Path) -> Result<BTreeMap<String, String>
         tmp.path(),
         &path_var::join(&host_folders)?,
         case_folder,
-        config.no_origin_main(),
+        config.origin_main(),
     )?;
-    let lint_path_var =
-        path_var::without_commands(&host_folders, config.unavailable_commands(), tmp.path())?;
+    let lint_path_var = path_var::with_non_executable_files(
+        path_var::without_commands(&host_folders, config.unavailable_commands(), tmp.path())?,
+        config.non_executable_commands(),
+        tmp.path(),
+    )?;
     let mut command = common::isolated_command(xtask, &lint_path_var, tmp.path());
     command
         .arg("lint")

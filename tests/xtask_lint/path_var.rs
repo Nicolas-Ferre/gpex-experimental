@@ -40,6 +40,27 @@ pub(crate) fn without_commands(
     join(&filtered_folders)
 }
 
+pub(super) fn with_non_executable_files(
+    path_var: OsString,
+    names: &[String],
+    tmp: &Path,
+) -> Result<OsString, String> {
+    if names.is_empty() {
+        return Ok(path_var);
+    }
+    let folder = tmp.join("non-executable");
+    fs::create_dir(&folder).map_err(common::path_error(&folder))?;
+    for name in names {
+        let file = folder.join(name);
+        fs::write(&file, "").map_err(common::path_error(&file))?;
+        fs::set_permissions(&file, fs::Permissions::from_mode(0o644))
+            .map_err(common::path_error(&file))?;
+    }
+    let mut folders = vec![folder];
+    folders.extend(env::split_paths(&path_var));
+    join(&folders)
+}
+
 fn link_executables(folder: &Path, target: &Path, excluded: &[String]) -> Result<(), String> {
     fs::create_dir(target).map_err(common::path_error(target))?;
     for entry in fs::read_dir(folder).map_err(common::path_error(folder))? {

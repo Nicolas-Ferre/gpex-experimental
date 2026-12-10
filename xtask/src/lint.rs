@@ -11,7 +11,7 @@ use std::process::{Command, ExitCode, Stdio};
 const TOOLS: &[&str] = &["editorconfig-checker", "zizmor"];
 
 pub(super) fn run() -> ExitCode {
-    if !are_tools_installed() {
+    if !check_tools() {
         return ExitCode::FAILURE;
     }
     let diff_base = match diff_base() {
@@ -28,38 +28,12 @@ pub(super) fn run() -> ExitCode {
     ExitCode::from(exit_code)
 }
 
-fn are_tools_installed() -> bool {
+fn check_tools() -> bool {
     let missing_tools: Vec<_> = TOOLS.iter().filter(|tool| !is_installed(tool)).collect();
     for tool in &missing_tools {
         eprintln!("error: {tool} is not installed");
     }
     missing_tools.is_empty()
-}
-
-fn steps(diff_base: &OsStr) -> [Command; 3] {
-    [
-        command(
-            "git",
-            [OsStr::new("diff"), diff_base, OsStr::new("--check")],
-        ),
-        command("editorconfig-checker", []),
-        command(
-            "zizmor",
-            ["--quiet", "--persona=auditor", "--strict-collection", "."].map(OsStr::new),
-        ),
-    ]
-}
-
-/// Prints the step logs and result, then returns its exit code.
-fn run_step(step: Command) -> u8 {
-    let command_line = command_line(&step);
-    let outcome = step::run(step);
-    if !outcome.logs.is_empty() {
-        println!("-----\n{}\n-----", outcome.logs);
-    }
-    let mark = if outcome.exit_code == 0 { '✓' } else { '✗' };
-    println!("{mark} {command_line}");
-    outcome.exit_code
 }
 
 fn is_installed(tool: &str) -> bool {
@@ -95,10 +69,32 @@ fn diff_base() -> Result<OsString, ExitCode> {
     Ok(String::from_utf8_lossy(&output.stdout).trim_end().into())
 }
 
+fn steps(diff_base: &OsStr) -> [Command; 3] {
+    [
+        command("git", ["diff".as_ref(), diff_base, "--check".as_ref()]),
+        command("editorconfig-checker", []),
+        command(
+            "zizmor",
+            ["--quiet", "--persona=auditor", "--strict-collection", "."].map(OsStr::new),
+        ),
+    ]
+}
+
 fn command<'a>(program: &str, args: impl IntoIterator<Item = &'a OsStr>) -> Command {
     let mut command = Command::new(program);
     command.args(args);
     command
+}
+
+fn run_step(step: Command) -> u8 {
+    let command_line = command_line(&step);
+    let outcome = step::run(step);
+    if !outcome.logs.is_empty() {
+        println!("-----\n{}\n-----", outcome.logs);
+    }
+    let mark = if outcome.exit_code == 0 { '✓' } else { '✗' };
+    println!("{mark} {command_line}");
+    outcome.exit_code
 }
 
 fn command_line(command: &Command) -> String {

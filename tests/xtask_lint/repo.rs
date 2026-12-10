@@ -2,7 +2,8 @@ use std::ffi::OsStr;
 use std::fs;
 use std::path::{Path, PathBuf};
 
-use crate::{common, config};
+use crate::common;
+use crate::config::{self, OriginMain};
 
 /// Copied from the real repository. Must follow `cargo xtask lint` dependencies.
 const BASE_FILES: &[&str] = &[".editorconfig"];
@@ -20,7 +21,7 @@ impl TestRepo {
         tmp: &Path,
         path_var: &OsStr,
         case_folder: &Path,
-        no_origin_main: bool,
+        origin_main: OriginMain,
     ) -> Result<Self, String> {
         let git = Git {
             tmp,
@@ -29,7 +30,7 @@ impl TestRepo {
         };
         fs::create_dir(&git.repo).map_err(common::path_error(&git.repo))?;
         git.run(&["init", "--quiet", "--initial-branch=main"])?;
-        let base_sha = commit_base(&git, no_origin_main)?;
+        let base_sha = commit_base(&git, origin_main)?;
         copy_inputs(case_folder, &git.repo)?;
         git.commit("head")?;
         Ok(Self {
@@ -40,13 +41,13 @@ impl TestRepo {
 }
 
 /// Returns the base commit SHA.
-fn commit_base(git: &Git<'_>, no_origin_main: bool) -> Result<String, String> {
+fn commit_base(git: &Git<'_>, origin_main: OriginMain) -> Result<String, String> {
     for file in BASE_FILES {
         copy_file(Path::new(file), &git.repo.join(file))?;
     }
     write_file(&git.repo.join(BASE_WORKFLOW_PATH), BASE_WORKFLOW)?;
     git.commit("base")?;
-    if !no_origin_main {
+    if origin_main == OriginMain::Base {
         git.run(&["update-ref", "refs/remotes/origin/main", "HEAD"])?;
     }
     Ok(git.run(&["rev-parse", "HEAD"])?.trim().to_string())

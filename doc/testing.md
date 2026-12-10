@@ -23,7 +23,7 @@ Case folder names: levels separated by `_`, words inside a level separated by `-
 ## `xtask_lint` suite
 
 The harness runs the xtask binary with `lint` in a temporary git repository.
-Its base commit holds the repository files needed by the lints.
+Its base commit, on `origin/main` by default, holds the repository files needed by the lints.
 Its HEAD commit adds the case input files.
 
 ### Case folder name
@@ -44,11 +44,12 @@ Format: `<step>_<situation>[_<variant>]` (e.g. `git-diff_failure_base-ref-head`)
 
 All fields are optional.
 
-| Field                  | Content                                                                    | Example                |
-|------------------------|----------------------------------------------------------------------------|------------------------|
-| `env`                  | Extra environment variables for the lints                                  | `{"BASE_REF": "HEAD"}` |
-| `no_origin_main`       | Do not create the `origin/main` ref on the base commit                     | `true`                 |
-| `unavailable_commands` | Host commands hidden from the lints                                        | `["zizmor"]`           |
+| Field                     | Content                                                                  | Example                |
+|---------------------------|--------------------------------------------------------------------------|------------------------|
+| `env`                     | Extra environment variables for the lints                                | `{"BASE_REF": "HEAD"}` |
+| `non_executable_commands` | Commands added to `PATH` as non-executable files                         | `["zizmor"]`           |
+| `origin_main`             | `origin/main` ref: `base` (base commit, default) or `none` (not created) | `"none"`               |
+| `unavailable_commands`    | Host commands hidden from the lints                                      | `["zizmor"]`           |
 
 ### Input files
 

@@ -1,3 +1,5 @@
+pub(super) mod xtask;
+
 use std::collections::BTreeMap;
 use std::env;
 use std::ffi::OsStr;
@@ -5,17 +7,15 @@ use std::fmt::Display;
 use std::fs;
 use std::io::{self, Error, ErrorKind, Read};
 use std::iter;
-use std::path::{Path, PathBuf};
+use std::path::Path;
 use std::process::{Command, ExitCode, Stdio};
 use std::sync::Arc;
 
 use libtest_mimic::{Arguments, Failed, Trial};
-use serde_json::Value;
 use similar::TextDiff;
 
 const CASES_PARENT_FOLDER: &str = "test_cases";
 const EXPECTED_FILE_PREFIX: &str = "expected";
-const XTASK_PACKAGE: &str = "xtask";
 
 /// Runs one test per case folder of `test_cases/<folder>/`.
 ///
@@ -23,7 +23,7 @@ const XTASK_PACKAGE: &str = "xtask";
 /// It returns the actual content of each expected file, keyed by its top-level `expected*` name.
 /// A missing expected file is created with its actual content, and fails the test.
 /// An existing expected file that is not returned fails the test.
-pub(crate) fn run_snapshot_tests(
+fn run_snapshot_tests(
     folder: &str,
     run: impl Fn(&Path) -> Result<BTreeMap<String, String>, Failed> + Send + Sync + 'static,
 ) -> ExitCode {
@@ -53,31 +53,6 @@ pub(crate) fn run_snapshot_tests(
         })
         .collect();
     libtest_mimic::run(&args, trials).exit_code()
-}
-
-pub(super) fn build_xtask() -> Result<PathBuf, String> {
-    let output = Command::new(env!("CARGO"))
-        .current_dir(env!("CARGO_MANIFEST_DIR"))
-        .args([
-            "build",
-            "--locked",
-            "--quiet",
-            "--package",
-            XTASK_PACKAGE,
-            "--message-format=json-render-diagnostics",
-        ])
-        .stderr(Stdio::inherit())
-        .output()
-        .map_err(|e| format!("xtask build: {e}"))?;
-    if !output.status.success() {
-        return Err(format!("xtask build: {}", output.status));
-    }
-    String::from_utf8_lossy(&output.stdout)
-        .lines()
-        .filter_map(|line| serde_json::from_str::<Value>(line).ok())
-        .filter(|message| message["target"]["name"] == XTASK_PACKAGE)
-        .find_map(|message| message["executable"].as_str().map(PathBuf::from))
-        .ok_or_else(|| "xtask build: no executable produced".into())
 }
 
 pub(super) fn isolated_command(
