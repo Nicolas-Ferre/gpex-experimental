@@ -41,6 +41,7 @@ jobs:
         uses: $/.github/actions/install-linters
 
       - name: Build xtask
+        # Same build as the `xtask` alias, so the next step does not build with `GH_TOKEN`.
         run: cargo build --locked --package xtask
 
       - name: Run linters

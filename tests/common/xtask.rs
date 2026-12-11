@@ -11,7 +11,7 @@ pub(crate) fn run_snapshot_tests(
     folder: &str,
     run: impl Fn(&Path, &Path) -> Result<BTreeMap<String, String>, Failed> + Send + Sync + 'static,
 ) -> ExitCode {
-    let xtask = match build_xtask() {
+    let xtask = match build() {
         Ok(xtask) => xtask,
         Err(error) => {
             eprintln!("{error}");
@@ -21,7 +21,7 @@ pub(crate) fn run_snapshot_tests(
     super::run_snapshot_tests(folder, move |case_folder| run(&xtask, case_folder))
 }
 
-fn build_xtask() -> Result<PathBuf, String> {
+fn build() -> Result<PathBuf, String> {
     let output = Command::new(env!("CARGO"))
         .current_dir(env!("CARGO_MANIFEST_DIR"))
         .args([

@@ -36,7 +36,7 @@ fn run_with_logs(mut command: Command, logs: &mut Vec<u8>) -> io::Result<ExitSta
     let (mut reader, writer) = io::pipe()?;
     command.stdout(writer.try_clone()?).stderr(writer);
     let mut child = command.spawn()?;
-    // `command` holds pipe writers, which would keep reading from ending after the child exits.
+    // `command` holds pipe writers: reading would not end when the child exits.
     drop(command);
     let read = reader.read_to_end(logs);
     // Closed before waiting, so that a child still writing after a read error cannot block.
