@@ -102,12 +102,13 @@ the user that they can refine the specifications with `/gpex-specify`.
     - Create a new issue (recommended): propose an editable title derived from `## Description`
       of the reviewed file.
     - Update an existing issue: the user gives its number or URL, which is the target issue.
-    - Do not publish: end the publishing without deleting any local file.
+    - Do not publish: end the publishing without deleting any local file except the question
+      file.
 3. Publish the full reviewed file content as issue body:
     - Target issue: `gh issue edit <id> --body-file <reviewed file>`.
     - New issue: `gh issue create --title <title> --body-file <reviewed file>`.
 4. If the `gh` command fails, show its error and go back to publishing step 2 without deleting
-   any local file.
+   any local file except the question file.
 5. Delete the reviewed file and `./tmp/review-specs-findings-*.md`, then give the issue URL.
 
 ## Review sub-agents
@@ -347,9 +348,10 @@ For `specs`, code-only refusal criteria are ignored.
         - Keep it without asking when its fix is the only way to apply a settled section entry as
           written, even if it changes behavior or design.
 
-       For a `NITPICK`, recommend refusing it when the review cycle can now stop (see cycle rule).
-       In any other case, display its details and ask user which solution to apply: the finding
-       solution, viable alternatives, refusing the finding, or a solution they write themselves.
+       If no rule above kept it, display its details and ask user which solution to apply: the
+       finding solution, viable alternatives, refusing the finding, or a solution they write
+       themselves. For a `NITPICK`, recommend refusing it when the review cycle can now stop (see
+       cycle rule), else the finding solution.
         1. If the finding is refused, ask for the reason required by its finding class unless
            the user already gave it, then move it to the refused file as a refused entry. A
            `NITPICK` refused without reason gets `Not selected by user`.
@@ -364,28 +366,22 @@ For `specs`, code-only refusal criteria are ignored.
 ## Rules
 
 - During confirmation, always provide enough information. Consider the user has not read the code
-  or the findings. Each question:
-    - starts with the finding numbers and classes (e.g. `#3 [SUGGESTION]`).
-    - gives the location, the current code and the problem in a few short lines.
-    - uses simple terms and short, simple sentences.
-    - shows the code each option leads to (e.g. the finding snippet) as option preview when
-      possible.
+  or the findings. Each question starts with the finding numbers and classes (e.g.
+  `#3 [SUGGESTION]`) and uses simple terms and short sentences. The question file carries its
+  details.
 - Each question includes a recommended option.
-- Ask questions one by one: each ask holds a single question, and the next one is asked only
-  after the answer.
-- Just before each question, write the question file (overwritten per question) following
-  `question-template.md` of this skill, and open it in the harness file viewer (e.g. Claude Code
-  file pane). Without such a viewer, display the file content in the discussion just before the
-  question. Writing the file without showing it is not enough. A merged or grouped question gets
-  one file covering all its findings. Keep it brief: nothing beyond what is needed to answer.
-  Delete it when the run ends.
+- Ask one question per ask, and wait for its answer before the next one.
+- Just before each confirmation question (including one asked again), write the question file
+  (overwritten per question) following `.agents/skills/gpex-review/question-template.md`. Open it
+  in the harness file viewer (e.g. Claude Code file pane). Without such a viewer, display the file
+  content in the discussion. A merged or grouped question gets one file covering all its
+  findings. Keep it brief: nothing beyond what is needed to answer. Delete it when the run ends.
 - Merge questions when possible:
     - Ask closely related findings (same root cause, location or decision) as one question
       applying one solution to all of them.
     - Group findings whose choice is keep or refuse into one multi-select question only when they
       touch the same code or decision and each has a single fix with no alternative. Use one
       option per finding, then ask the reasons of all unselected ones in a single question.
-      Never group unrelated findings.
     - Never merge when it hides a finding's details, alternatives or recommended option.
 - Take earlier decisions into account, and flag findings they make obsolete or conflicting.
 - During review, judgment and confirmation, other skills are only referenced for their

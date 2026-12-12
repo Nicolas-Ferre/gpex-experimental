@@ -1,4 +1,4 @@
-# *Question title*
+# <question title>
 
 `gpex-review` only: the title starts with the number and class of each covered finding (e.g.
 `#3 [SUGGESTION] #5 [NITPICK] Duplicated parsing`).
@@ -11,12 +11,14 @@ short sentences.
 Current content the question is about, only when it helps, never the outcome of an option:
 
 - Content changed by the branch (`gpex-review changes`): the branch diff against the merge base
-  (`git diff --merge-base origin/main`).
+  (`git diff --merge-base origin/main`). Untracked files: a plain code block.
 - Any other content: a plain code block.
+
+Branch diff example:
 
 ```diff
   <unchanged context line>
-- <line as on origin/main>
+- <line as on the merge base>
 + <line as on the branch>
 ```
 
