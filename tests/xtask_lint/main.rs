@@ -41,6 +41,6 @@ fn run_case(xtask: &Path, case_folder: &Path) -> Result<BTreeMap<String, String>
         .env("NO_COLOR", "1")
         .env("ZIZMOR_OFFLINE", "true");
     config.add_env(&mut command)?;
-    let output = common::run_with_shared_output(command)?.replace(&repo.base_sha, "<BASE_SHA>");
+    let output = common::run_with_shared_output(command)?;
     Ok(BTreeMap::from([(EXPECTED_FILE.into(), output)]))
 }

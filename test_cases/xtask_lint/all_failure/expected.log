@@ -1,26 +1,23 @@
------
-blank-line.txt:2: new blank line at EOF.
------
-✗ git diff <BASE_SHA> --check
------
-no-final-newline.txt:
-	wrong line endings or no final newline
+── git-diff
+    blank-line.txt:2: new blank line at EOF.
+✗ git-diff
+── editorconfig-checker
+    no-final-newline.txt:
+    	wrong line endings or no final newline
 
-1 errors found
------
+    1 errors found
 ✗ editorconfig-checker
------
-error[unpinned-uses]: unpinned action reference
-  --> ./.github/workflows/unpinned.yml:17:15
-   |
-17 |         uses: docker/setup-qemu-action@v3
-   |               ^^^^^^^^^^^^^^^^^^^^^^^^^^^ action is not pinned to a hash (required by blanket policy)
-   |
-   = note: audit confidence → High
-   = help: audit documentation → https://docs.zizmor.sh/audits/#unpinned-uses
+── zizmor
+    error[unpinned-uses]: unpinned action reference
+      --> ./.github/workflows/unpinned.yml:17:15
+       |
+    17 |         uses: docker/setup-qemu-action@v3
+       |               ^^^^^^^^^^^^^^^^^^^^^^^^^^^ action is not pinned to a hash (required by blanket policy)
+       |
+       = note: audit confidence → High
+       = help: audit documentation → https://docs.zizmor.sh/audits/#unpinned-uses
 
-1 finding: 0 informational, 0 low, 0 medium, 1 high
------
-✗ zizmor --quiet --persona=auditor --strict-collection .
+    1 finding: 0 informational, 0 low, 0 medium, 1 high
+✗ zizmor
 
 exit code: 14
