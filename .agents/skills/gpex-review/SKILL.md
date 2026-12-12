@@ -348,10 +348,10 @@ For `specs`, code-only refusal criteria are ignored.
         - Keep it without asking when its fix is the only way to apply a settled section entry as
           written, even if it changes behavior or design.
 
-       If no rule above kept it, display its details and ask user which solution to apply: the
-       finding solution, viable alternatives, refusing the finding, or a solution they write
-       themselves. For a `NITPICK`, recommend refusing it when the review cycle can now stop (see
-       cycle rule), else the finding solution.
+       If no rule above kept it, ask user which solution to apply: the finding solution, viable
+       alternatives, refusing the finding, or a solution they write themselves. For a `NITPICK`,
+       recommend refusing it when the review cycle can now stop (see cycle rule), else the finding
+       solution.
         1. If the finding is refused, ask for the reason required by its finding class unless
            the user already gave it, then move it to the refused file as a refused entry. A
            `NITPICK` refused without reason gets `Not selected by user`.
@@ -370,7 +370,7 @@ For `specs`, code-only refusal criteria are ignored.
   `#3 [SUGGESTION]`) and uses simple terms and short sentences. The question file carries its
   details.
 - Each question includes a recommended option.
-- Ask one question per ask, and wait for its answer before the next one.
+- Ask questions one at a time, waiting for each answer.
 - Just before each confirmation question (including one asked again), write the question file
   (overwritten per question) following `.agents/skills/gpex-review/question-template.md`. Open it
   in the harness file viewer (e.g. Claude Code file pane). Without such a viewer, display the file
@@ -379,9 +379,9 @@ For `specs`, code-only refusal criteria are ignored.
 - Merge questions when possible:
     - Ask closely related findings (same root cause, location or decision) as one question
       applying one solution to all of them.
-    - Group findings whose choice is keep or refuse into one multi-select question only when they
-      touch the same code or decision and each has a single fix with no alternative. Use one
-      option per finding, then ask the reasons of all unselected ones in a single question.
+    - Group findings that each have a single fix with no alternative into one multi-select
+      question only when they touch the same code or decision. Use one option per finding, then
+      ask the reasons of all unselected ones in a single question.
     - Never merge when it hides a finding's details, alternatives or recommended option.
 - Take earlier decisions into account, and flag findings they make obsolete or conflicting.
 - During review, judgment and confirmation, other skills are only referenced for their

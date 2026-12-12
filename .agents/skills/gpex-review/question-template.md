@@ -1,20 +1,22 @@
 # <question title>
 
-`gpex-review` only: the title starts with the number and class of each covered finding (e.g.
-`#3 [SUGGESTION] #5 [NITPICK] Duplicated parsing`).
+<!-- `gpex-review` only: the title starts with the number and class of each covered finding (e.g.
+`#3 [SUGGESTION] #5 [NITPICK] Duplicated parsing`). -->
 
 ## Context
 
 What is being decided, where (file:line) and what the code or specifications currently do, in 1–2
 short sentences.
 
-Current content the question is about, only when it helps, never the outcome of an option:
+<!-- Current content the question is about, only when it helps, never the outcome of an option:
 
 - Content changed by the branch (`gpex-review changes`): the branch diff against the merge base
   (`git diff --merge-base origin/main`). Untracked files: a plain code block.
 - Any other content: a plain code block.
 
-Branch diff example:
+Code block fences are longer than any backtick run inside them.
+
+Branch diff example: -->
 
 ```diff
   <unchanged context line>
@@ -24,7 +26,7 @@ Branch diff example:
 
 ## Impact
 
-- Concrete problem or cost #1
+- <concrete problem or cost>
 - ...
 
 ## Example scenario
@@ -33,7 +35,7 @@ Short scenario: input, state and steps, then what happens today.
 
 ## Diagram
 
-Only when it helps:
+<!-- Only when it helps: -->
 
 ```mermaid
 graph LR
@@ -48,13 +50,13 @@ graph LR
   ```diff
   <snippet this option leads to, if relevant>
   ```
-    - Concrete advantage #1
+    - <concrete advantage>
     - ...
 - **Option 2 label**
   What this option leads to.
-    - Concrete advantage #1
+    - <concrete advantage>
     - ...
 - **Refuse**
   The finding moves to the refused file, with the reason its class requires.
-    - Concrete advantage #1
+    - <concrete advantage>
     - ...
