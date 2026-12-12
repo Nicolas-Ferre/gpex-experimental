@@ -318,6 +318,8 @@ It refuses a finding when it is:
 - A finding adding a comment that restates the code. A comment that records a non-obvious
   constraint can be kept.
 - An edit to code the change does not need to touch.
+- A finding objecting that a convention change (`AGENTS.md`, `doc/conventions/`) is outside the
+  change scope: conventions can be improved in any branch.
 - A remedy whose only form is a new test runner, linter, or dependency.
 
 For `specs`, code-only refusal criteria are ignored.

@@ -1,14 +1,23 @@
+use std::ffi::OsStr;
 use std::fmt::Write;
 use std::io::{self, Read};
-use std::process::{Command, ExitStatus};
+use std::process::{Command, ExitCode, ExitStatus};
+
+pub(super) struct Step {
+    pub(super) name: &'static str,
+    pub(super) tool: Option<&'static str>,
+    /// `Err` stops the lint run, until `git-diff` reports diff base failures as step logs.
+    pub(super) run: fn() -> Result<Outcome, ExitCode>,
+}
 
 pub(super) struct Outcome {
     pub(super) logs: String,
     pub(super) exit_code: u8,
 }
 
-pub(super) fn run(command: Command) -> Outcome {
-    let tool = command.get_program().to_string_lossy().into_owned();
+pub(super) fn run<'a>(tool: &str, args: impl IntoIterator<Item = &'a OsStr>) -> Outcome {
+    let mut command = Command::new(tool);
+    command.args(args);
     let mut bytes = Vec::new();
     let result = run_with_logs(command, &mut bytes)
         .map_err(|e| e.to_string())
@@ -19,7 +28,7 @@ pub(super) fn run(command: Command) -> Outcome {
                 .ok_or_else(|| status.to_string())
         });
     let mut logs = String::from_utf8_lossy(&bytes)
-        .trim_end_matches('\n')
+        .trim_end_matches(['\n', '\r'])
         .to_owned();
     let exit_code = result.unwrap_or_else(|error| {
         if !logs.is_empty() {

@@ -1,0 +1,18 @@
+── git-diff
+    file.txt:1: trailing whitespace.
+    +foo
+    file.txt:2: trailing whitespace.
+    +bar
+✗ git-diff
+── editorconfig-checker
+    file.txt:
+    	not all lines have the correct end of line character
+    	wrong line endings or no final newline
+
+    2 errors found
+✗ editorconfig-checker
+── zizmor
+    No findings to report. Good job!
+✓ zizmor
+
+exit code: 1

@@ -1,8 +1,7 @@
-✓ git diff <BASE_SHA> --check
+✓ git-diff
 ✓ editorconfig-checker
------
-No findings to report. Good job!
------
-✓ zizmor --quiet --persona=auditor --strict-collection .
+── zizmor
+    No findings to report. Good job!
+✓ zizmor
 
 exit code: 0
