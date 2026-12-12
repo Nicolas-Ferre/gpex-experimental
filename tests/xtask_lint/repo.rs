@@ -13,7 +13,6 @@ const BASE_WORKFLOW_PATH: &str = ".github/workflows/base.yml";
 /// Base commit, by default on `origin/main`, then HEAD commit adding the case input files.
 pub(crate) struct TestRepo {
     pub(crate) path: PathBuf,
-    pub(crate) base_sha: String,
 }
 
 impl TestRepo {
@@ -30,18 +29,14 @@ impl TestRepo {
         };
         fs::create_dir(&git.repo).map_err(common::path_error(&git.repo))?;
         git.run(&["init", "--quiet", "--initial-branch=main"])?;
-        let base_sha = commit_base(&git, origin_main)?;
+        commit_base(&git, origin_main)?;
         copy_inputs(case_folder, &git.repo)?;
         git.commit("head")?;
-        Ok(Self {
-            path: git.repo,
-            base_sha,
-        })
+        Ok(Self { path: git.repo })
     }
 }
 
-/// Returns the base commit SHA.
-fn commit_base(git: &Git<'_>, origin_main: OriginMain) -> Result<String, String> {
+fn commit_base(git: &Git<'_>, origin_main: OriginMain) -> Result<(), String> {
     for file in BASE_FILES {
         copy_file(Path::new(file), &git.repo.join(file))?;
     }
@@ -50,7 +45,7 @@ fn commit_base(git: &Git<'_>, origin_main: OriginMain) -> Result<String, String>
     if origin_main == OriginMain::Base {
         git.run(&["update-ref", "refs/remotes/origin/main", "HEAD"])?;
     }
-    Ok(git.run(&["rev-parse", "HEAD"])?.trim().to_string())
+    Ok(())
 }
 
 struct Git<'a> {

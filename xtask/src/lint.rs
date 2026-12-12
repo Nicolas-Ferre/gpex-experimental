@@ -3,7 +3,6 @@ mod step;
 use std::env;
 use std::ffi::{OsStr, OsString};
 use std::fs;
-use std::iter;
 use std::os::unix::fs::PermissionsExt;
 use std::path::Path;
 use std::process::{Command, ExitCode, Stdio};
@@ -69,14 +68,28 @@ fn diff_base() -> Result<OsString, ExitCode> {
     Ok(String::from_utf8_lossy(&output.stdout).trim_end().into())
 }
 
-fn steps(diff_base: &OsStr) -> [Command; 3] {
+struct Step {
+    name: &'static str,
+    command: Command,
+}
+
+fn steps(diff_base: &OsStr) -> [Step; 3] {
     [
-        command("git", ["diff".as_ref(), diff_base, "--check".as_ref()]),
-        command("editorconfig-checker", []),
-        command(
-            "zizmor",
-            ["--quiet", "--persona=auditor", "--strict-collection", "."].map(OsStr::new),
-        ),
+        Step {
+            name: "git-diff",
+            command: command("git", ["diff".as_ref(), diff_base, "--check".as_ref()]),
+        },
+        Step {
+            name: "editorconfig-checker",
+            command: command("editorconfig-checker", []),
+        },
+        Step {
+            name: "zizmor",
+            command: command(
+                "zizmor",
+                ["--quiet", "--persona=auditor", "--strict-collection", "."].map(OsStr::new),
+            ),
+        },
     ]
 }
 
@@ -86,21 +99,19 @@ fn command<'a>(program: &str, args: impl IntoIterator<Item = &'a OsStr>) -> Comm
     command
 }
 
-fn run_step(step: Command) -> u8 {
-    let command_line = command_line(&step);
-    let outcome = step::run(step);
+fn run_step(step: Step) -> u8 {
+    let outcome = step::run(step.command);
     if !outcome.logs.is_empty() {
-        println!("-----\n{}\n-----", outcome.logs);
+        println!("── {}", step.name);
+        for line in outcome.logs.split('\n') {
+            if line.is_empty() {
+                println!();
+            } else {
+                println!("    {line}");
+            }
+        }
     }
     let mark = if outcome.exit_code == 0 { '✓' } else { '✗' };
-    println!("{mark} {command_line}");
+    println!("{mark} {}", step.name);
     outcome.exit_code
-}
-
-fn command_line(command: &Command) -> String {
-    iter::once(command.get_program())
-        .chain(command.get_args())
-        .map(OsStr::to_string_lossy)
-        .collect::<Vec<_>>()
-        .join(" ")
 }
