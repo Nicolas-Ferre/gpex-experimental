@@ -31,6 +31,7 @@ Definitions:
   (e.g. `./tmp/specs.md`).
 - Specifications: those of workflow step 5 (`changes`, if any) or the reviewed file (`specs`).
 - Accepted file: `./tmp/review-<type>-findings-accepted.md`.
+- Question file: `./tmp/review-<type>-question.md`.
 - Refused file: `./tmp/review-<type>-findings-refused.md`. When creating it, start it with its
   header line followed by an empty line:
     - `changes`: `Branch: <branch label>`.
@@ -42,7 +43,7 @@ run the publishing before ending.
 Run these steps in order:
 
 1. `changes`: run `git fetch origin main`.
-2. If existing, delete the accepted file without reading it to avoid bias.
+2. If existing, delete the question file, and the accepted file without reading it to avoid bias.
 3. Stop and inform the user when there is nothing to review:
     - `changes`: no change in the current branch (uncommitted and untracked changes included).
     - `specs`: the reviewed file does not exist.
@@ -76,7 +77,7 @@ Run these steps in order:
 13. Run the confirmation (not in a sub-agent). Its step 1 skips the findings handled in step 11.
 14. If no finding is left in the accepted file, inform the user that the review cycle can stop,
     and stop.
-15. Apply the accepted findings:
+15. Delete the question file, then apply the accepted findings:
     - `changes`: run `gpex-implement` with `findings in ./tmp/review-changes-findings-accepted.md`
       as the change, and the specifications (if any) as constraints only. Never apply a fix
       refused in the refused file. Then continue with step 16.
@@ -101,12 +102,13 @@ the user that they can refine the specifications with `/gpex-specify`.
     - Create a new issue (recommended): propose an editable title derived from `## Description`
       of the reviewed file.
     - Update an existing issue: the user gives its number or URL, which is the target issue.
-    - Do not publish: end the publishing without deleting any local file.
+    - Do not publish: end the publishing without deleting any local file except the question
+      file.
 3. Publish the full reviewed file content as issue body:
     - Target issue: `gh issue edit <id> --body-file <reviewed file>`.
     - New issue: `gh issue create --title <title> --body-file <reviewed file>`.
 4. If the `gh` command fails, show its error and go back to publishing step 2 without deleting
-   any local file.
+   any local file except the question file.
 5. Delete the reviewed file and `./tmp/review-specs-findings-*.md`, then give the issue URL.
 
 ## Review sub-agents
@@ -346,41 +348,41 @@ For `specs`, code-only refusal criteria are ignored.
         - Keep it without asking when its fix is the only way to apply a settled section entry as
           written, even if it changes behavior or design.
 
-       If no rule above kept it and it is a `NITPICK`, leave it to confirmation step 2.
-       In any other case, display its details and ask user which solution to apply: the finding
-       solution, viable alternatives, refusing the finding, or a solution they write themselves.
+       If no rule above kept it, ask user which solution to apply: the finding solution, viable
+       alternatives, refusing the finding, or a solution they write themselves. For a `NITPICK`,
+       recommend refusing it when the review cycle can now stop (see cycle rule), else the finding
+       solution.
         1. If the finding is refused, ask for the reason required by its finding class unless
-           the user already gave it, then move it to the refused file as a refused entry.
+           the user already gave it, then move it to the refused file as a refused entry. A
+           `NITPICK` refused without reason gets `Not selected by user`.
         2. If the finding is accepted, replace its `Fix:` and snippet in the accepted file with the
            selected solution.
     4. `specs` only: when the user's refusal, answer or selected solution settles a point a
        reviewer could raise again, ask for its reason if not given. Then record it in the matching
        settled section (see `gpex-specify`) of the reviewed file.
-2. Ask which `NITPICK` findings left by confirmation step 1 to keep, in one go with multi-select
-   questions (split if needed). Use one option per finding: number, title and fix summary.
-   Recommend keeping all, or none if the review cycle can now stop (see cycle rule). Move
-   unselected ones to the refused file with refusal reason `Not selected by user`.
-3. List the findings kept without asking, with the reason or category applied, so the user can
+2. List the findings kept without asking, with the reason or category applied, so the user can
    still review them.
 
 ## Rules
 
 - During confirmation, always provide enough information. Consider the user has not read the code
-  or the findings. Each question:
-    - starts with the finding numbers and classes (e.g. `#3 [SUGGESTION]`).
-    - gives the location, the current code and the problem in a few short lines.
-    - uses simple terms and short, simple sentences.
-    - shows the code each option leads to (e.g. the finding snippet) as option preview when
-      possible.
+  or the findings. Each question starts with the finding numbers and classes (e.g.
+  `#3 [SUGGESTION]`) and uses simple terms and short sentences. The question file carries its
+  details.
 - Each question includes a recommended option.
+- Ask questions one at a time, waiting for each answer.
+- Just before each confirmation question (including one asked again), write the question file
+  (overwritten per question) following `.agents/skills/gpex-review/question-template.md`. Open it
+  in the harness file viewer (e.g. Claude Code file pane). Without such a viewer, display the file
+  content in the discussion. A merged or grouped question gets one file covering all its
+  findings. Keep it brief: nothing beyond what is needed to answer. Delete it when the run ends.
 - Merge questions when possible:
     - Ask closely related findings (same root cause, location or decision) as one question
       applying one solution to all of them.
-    - Group findings of the same topic (same area or kind of fix) whose choice is keep or refuse
-      into one multi-select question, one option per finding, then ask the reasons of all
-      unselected ones in a single question. Never group unrelated findings.
+    - Group findings that each have a single fix with no alternative into one multi-select
+      question only when they touch the same code or decision. Use one option per finding, then
+      ask the reasons of all unselected ones in a single question.
     - Never merge when it hides a finding's details, alternatives or recommended option.
-    - Confirmation step 2 is exempt from these merge rules.
 - Take earlier decisions into account, and flag findings they make obsolete or conflicting.
 - During review, judgment and confirmation, other skills are only referenced for their
   definitions: never run them.
