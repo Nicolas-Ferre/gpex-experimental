@@ -17,8 +17,6 @@ Here are relevant folders and files:
 ├── doc/                         # Repository documentation
 │   ├── conventions/             # Coding and git conventions
 │   └── testing.md               # Snapshot tests
-├── scripts/
-│   └── lint.sh                  # Run all linters
 ├── test_cases/                  # Snapshot test cases
 ├── tests/                       # Snapshot test harnesses
 └── xtask/                       # `cargo xtask` development tasks CLI
@@ -41,7 +39,7 @@ Any documentation, comment or answer you write must follow these rules:
 - Follow `doc/testing.md` for snapshot tests.
 - Some of the `gh` commands are interactive, so use `--json` when possible.
 - Run the following configured checks before finishing any change task:
-    - `scripts/lint.sh`
+    - `cargo xtask lint`
     - `cargo fmt --check`
     - `cargo clippy --all-targets --locked -- -D warnings`
     - `cargo test --locked`

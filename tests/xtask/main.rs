@@ -21,16 +21,7 @@ struct CaseConfig {
 }
 
 fn main() -> ExitCode {
-    let xtask = match common::build_xtask() {
-        Ok(xtask) => xtask,
-        Err(error) => {
-            eprintln!("{error}");
-            return ExitCode::FAILURE;
-        }
-    };
-    common::run_snapshot_tests(CASES_FOLDER, move |case_folder| {
-        run_case(&xtask, case_folder)
-    })
+    common::xtask::run_snapshot_tests(CASES_FOLDER, run_case)
 }
 
 fn run_case(xtask: &Path, case_folder: &Path) -> Result<BTreeMap<String, String>, Failed> {

@@ -1,0 +1,19 @@
+-----
+file.txt:1: trailing whitespace.
++content� 
+-----
+✗ git diff <BASE_SHA> --check
+-----
+file.txt:
+	wrong character encoding ("ISO-8859-1" instead of "utf-8")
+	1: trailing whitespace
+
+2 errors found
+-----
+✗ editorconfig-checker
+-----
+No findings to report. Good job!
+-----
+✓ zizmor --quiet --persona=auditor --strict-collection .
+
+exit code: 1

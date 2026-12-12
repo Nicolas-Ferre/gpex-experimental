@@ -2,21 +2,27 @@ use std::ffi::OsStr;
 use std::fs;
 use std::path::{Path, PathBuf};
 
-use crate::{common, config};
+use crate::common;
+use crate::config::{self, OriginMain};
 
-/// Copied from the real repository. Must follow `lint.sh` dependencies.
-const BASE_FILES: &[&str] = &["scripts/lint.sh", ".editorconfig"];
+/// Copied from the real repository. Must follow `cargo xtask lint` dependencies.
+const BASE_FILES: &[&str] = &[".editorconfig"];
 const BASE_WORKFLOW: &str = include_str!("base-workflow.yml");
 const BASE_WORKFLOW_PATH: &str = ".github/workflows/base.yml";
 
-/// Base commit on `origin/main`, HEAD commit adding the case input files.
+/// Base commit, by default on `origin/main`, then HEAD commit adding the case input files.
 pub(crate) struct TestRepo {
     pub(crate) path: PathBuf,
     pub(crate) base_sha: String,
 }
 
 impl TestRepo {
-    pub(crate) fn create(tmp: &Path, path_var: &OsStr, case_folder: &Path) -> Result<Self, String> {
+    pub(crate) fn create(
+        tmp: &Path,
+        path_var: &OsStr,
+        case_folder: &Path,
+        origin_main: OriginMain,
+    ) -> Result<Self, String> {
         let git = Git {
             tmp,
             path_var,
@@ -24,13 +30,7 @@ impl TestRepo {
         };
         fs::create_dir(&git.repo).map_err(common::path_error(&git.repo))?;
         git.run(&["init", "--quiet", "--initial-branch=main"])?;
-        for file in BASE_FILES {
-            copy_file(Path::new(file), &git.repo.join(file))?;
-        }
-        write_file(&git.repo.join(BASE_WORKFLOW_PATH), BASE_WORKFLOW)?;
-        git.commit("base")?;
-        git.run(&["update-ref", "refs/remotes/origin/main", "HEAD"])?;
-        let base_sha = git.run(&["rev-parse", "HEAD"])?.trim().to_string();
+        let base_sha = commit_base(&git, origin_main)?;
         copy_inputs(case_folder, &git.repo)?;
         git.commit("head")?;
         Ok(Self {
@@ -38,6 +38,19 @@ impl TestRepo {
             base_sha,
         })
     }
+}
+
+/// Returns the base commit SHA.
+fn commit_base(git: &Git<'_>, origin_main: OriginMain) -> Result<String, String> {
+    for file in BASE_FILES {
+        copy_file(Path::new(file), &git.repo.join(file))?;
+    }
+    write_file(&git.repo.join(BASE_WORKFLOW_PATH), BASE_WORKFLOW)?;
+    git.commit("base")?;
+    if origin_main == OriginMain::Base {
+        git.run(&["update-ref", "refs/remotes/origin/main", "HEAD"])?;
+    }
+    Ok(git.run(&["rev-parse", "HEAD"])?.trim().to_string())
 }
 
 struct Git<'a> {

@@ -1,0 +1,17 @@
+-----
+blank-line.txt:2: new blank line at EOF.
+-----
+✗ git diff <BASE_SHA> --check
+-----
+no-final-newline.txt:
+	wrong line endings or no final newline
+
+1 errors found
+-----
+✗ editorconfig-checker
+-----
+No findings to report. Good job!
+-----
+✓ zizmor --quiet --persona=auditor --strict-collection .
+
+exit code: 1

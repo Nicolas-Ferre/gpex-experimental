@@ -4,11 +4,11 @@ Snapshot tests compare a run output with expected files stored in the repository
 
 ## Layout
 
-| Path                         | Content                                                     |
-|------------------------------|-------------------------------------------------------------|
-| `test_cases/<suite>/<case>/` | One test, named `<suite>/<case>` (e.g. `lints/all_success`) |
-| `tests/<suite>/`             | Suite harness                                               |
-| `tests/common/`              | Snapshot test runner and helpers shared by suite harnesses  |
+| Path                         | Content                                                          |
+|------------------------------|------------------------------------------------------------------|
+| `test_cases/<suite>/<case>/` | One test, named `<suite>/<case>` (e.g. `xtask_lint/all_success`) |
+| `tests/<suite>/`             | Suite harness                                                    |
+| `tests/common/`              | Snapshot test runner and helpers shared by suite harnesses       |
 
 Case folder names: levels separated by `_`, words inside a level separated by `-`.
 
@@ -20,17 +20,17 @@ Case folder names: levels separated by `_`, words inside a level separated by `-
 | Run one case         | `cargo test --locked --test <suite> -- --exact <suite>/<case>`          |
 | Update expected file | Delete it and run `cargo test --locked`, then review the recreated file |
 
-## `lints` suite
+## `xtask_lint` suite
 
-The harness runs `scripts/lint.sh` in a temporary git repository.
-Its base commit, on `origin/main`, holds the repository files needed by `lint.sh`.
+The harness runs the xtask binary with `lint` in a temporary git repository.
+Its base commit, on `origin/main` by default, holds the repository files needed by the lints.
 Its HEAD commit adds the case input files.
 
 ### Case folder name
 
 Format: `<step>_<situation>[_<variant>]` (e.g. `git-diff_failure_base-ref-head`).
 
-- `<step>`: checked `lint.sh` step (e.g. `git-diff`), or `all`.
+- `<step>`: checked lint step (e.g. `git-diff`), or `all`.
 
 ### Case folder content
 
@@ -44,10 +44,12 @@ Format: `<step>_<situation>[_<variant>]` (e.g. `git-diff_failure_base-ref-head`)
 
 All fields are optional.
 
-| Field                  | Content                                   | Example                |
-|------------------------|-------------------------------------------|------------------------|
-| `env`                  | Extra environment variables for `lint.sh` | `{"BASE_REF": "HEAD"}` |
-| `unavailable_commands` | Host commands hidden from `lint.sh`       | `["zizmor"]`           |
+| Field                     | Content                                                                                             | Example                |
+|---------------------------|-----------------------------------------------------------------------------------------------------|------------------------|
+| `env`                     | Extra environment variables for the lints                                                           | `{"BASE_REF": "HEAD"}` |
+| `non_executable_commands` | Commands added first in `PATH` as non-executable files (hide host ones with `unavailable_commands`) | `["zizmor"]`           |
+| `origin_main`             | `origin/main` ref: `base` (base commit, default) or `none` (not created)                            | `"none"`               |
+| `unavailable_commands`    | Host commands hidden from the lints                                                                 | `["zizmor"]`           |
 
 ### Input files
 

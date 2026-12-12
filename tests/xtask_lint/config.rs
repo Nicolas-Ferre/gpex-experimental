@@ -19,7 +19,17 @@ pub(crate) struct CaseConfig {
 #[serde(default, deny_unknown_fields)]
 struct ConfigFile {
     env: BTreeMap<String, String>,
+    non_executable_commands: Vec<String>,
+    origin_main: OriginMain,
     unavailable_commands: Vec<String>,
+}
+
+#[derive(Default, Deserialize, Clone, Copy, PartialEq, Eq)]
+#[serde(rename_all = "lowercase")]
+pub(super) enum OriginMain {
+    #[default]
+    Base,
+    None,
 }
 
 impl CaseConfig {
@@ -33,6 +43,14 @@ impl CaseConfig {
         file.check(host_folders)
             .map_err(common::path_error(&path))?;
         Ok(Self { path, file })
+    }
+
+    pub(super) fn non_executable_commands(&self) -> &[String] {
+        &self.file.non_executable_commands
+    }
+
+    pub(super) fn origin_main(&self) -> OriginMain {
+        self.file.origin_main
     }
 
     pub(crate) fn unavailable_commands(&self) -> &[String] {
@@ -65,10 +83,11 @@ impl ConfigFile {
         {
             return Err(format!("invalid environment variable name `{name}`"));
         }
+        for name in &self.non_executable_commands {
+            check_command_name(name)?;
+        }
         for name in &self.unavailable_commands {
-            if matches!(name.as_str(), "" | "." | "..") || name.contains('/') {
-                return Err(format!("invalid command name `{name}`"));
-            }
+            check_command_name(name)?;
             if !host_folders
                 .iter()
                 .any(|folder| path_var::contains_command(folder, name))
@@ -78,4 +97,11 @@ impl ConfigFile {
         }
         Ok(())
     }
+}
+
+fn check_command_name(name: &str) -> Result<(), String> {
+    if matches!(name, "" | "." | "..") || name.contains('/') {
+        return Err(format!("invalid command name `{name}`"));
+    }
+    Ok(())
 }
