@@ -9,8 +9,8 @@ Create functional and technical specifications for a given change.
 
 ## Workflow
 
-1. If `./tmp/specs.md` exists (don't read it), ask user if they want to refine the existing
-   specifications or start over.
+1. Delete the question file if existing. If `./tmp/specs.md` exists (don't read it), ask user if
+   they want to refine the existing specifications or start over.
     1. If user wants to start over, then delete the file without reading its content to avoid being
        biased.
     2. Else, read the file.
@@ -65,6 +65,10 @@ following topics, skipping the ones not relevant to the change:
     - Maintainability.
     - Flexibility.
     - Safety.
+
+The question file is `./tmp/specify-question.md`. Show each question of steps 3 and 5 with it,
+following the question file rule of `## Rules` in `gpex-review`. Skip the template parts specific
+to findings (finding numbers and classes, `## Impact`, `## Example scenario`, `Refuse` option).
 
 ## Specification template
 
