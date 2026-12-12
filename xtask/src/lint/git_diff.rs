@@ -2,12 +2,18 @@ use std::env;
 use std::ffi::{OsStr, OsString};
 use std::process::{Command, ExitCode, Stdio};
 
-use super::step::{self, Outcome};
+use super::step::{self, Outcome, Step};
 
-pub(super) fn run() -> Result<Outcome, ExitCode> {
+pub(super) const STEP: Step = Step {
+    name: "git-diff",
+    tool: None,
+    run,
+};
+
+fn run() -> Result<Outcome, ExitCode> {
     let diff_base = diff_base()?;
     let args = [OsStr::new("diff"), &diff_base, OsStr::new("--check")];
-    Ok(step::run(step::command("git", args)))
+    Ok(step::run("git", args))
 }
 
 fn diff_base() -> Result<OsString, ExitCode> {

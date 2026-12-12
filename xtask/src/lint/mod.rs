@@ -11,21 +11,7 @@ use std::process::ExitCode;
 
 use step::Step;
 
-const TOOLS: &[&str] = &[editorconfig_checker::TOOL, zizmor::TOOL];
-const STEPS: &[Step] = &[
-    Step {
-        name: "git-diff",
-        run: git_diff::run,
-    },
-    Step {
-        name: "editorconfig-checker",
-        run: editorconfig_checker::run,
-    },
-    Step {
-        name: "zizmor",
-        run: zizmor::run,
-    },
-];
+const STEPS: &[Step] = &[git_diff::STEP, editorconfig_checker::STEP, zizmor::STEP];
 
 pub(super) fn run() -> ExitCode {
     if !check_tools() {
@@ -33,19 +19,21 @@ pub(super) fn run() -> ExitCode {
     }
     let mut exit_code = 0;
     for step in STEPS {
-        let step_exit_code = match run_step(step) {
-            Ok(step_exit_code) => step_exit_code,
-            Err(exit_code) => return exit_code,
-        };
-        if step_exit_code != 0 {
-            exit_code = step_exit_code;
+        match run_step(step) {
+            Ok(0) => {}
+            Ok(step_exit_code) => exit_code = step_exit_code,
+            Err(stop_exit_code) => return stop_exit_code,
         }
     }
     ExitCode::from(exit_code)
 }
 
 fn check_tools() -> bool {
-    let missing_tools: Vec<_> = TOOLS.iter().filter(|tool| !is_installed(tool)).collect();
+    let missing_tools: Vec<_> = STEPS
+        .iter()
+        .filter_map(|step| step.tool)
+        .filter(|tool| !is_installed(tool))
+        .collect();
     for tool in &missing_tools {
         eprintln!("error: {tool} is not installed");
     }

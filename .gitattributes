@@ -1,1 +1,2 @@
 test_cases/xtask_lint/** -whitespace
+test_cases/xtask_lint/git-diff_failure_crlf/file.txt -text
