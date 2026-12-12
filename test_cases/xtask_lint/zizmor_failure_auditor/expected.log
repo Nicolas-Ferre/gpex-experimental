@@ -1,0 +1,18 @@
+✓ git-diff
+✓ editorconfig-checker
+── zizmor
+    help[template-injection]: code injection via template expansion
+      --> ./.github/workflows/auditor.yml:17:23
+       |
+    17 |         run: echo ${{ github.sha }}
+       |         ---           ^^^^^^^^^^ may expand into attacker-controllable code
+       |         |
+       |         this run block
+       |
+       = note: audit confidence → High
+       = help: audit documentation → https://docs.zizmor.sh/audits/#template-injection
+
+    1 finding: 0 informational, 1 low, 0 medium, 0 high
+✗ zizmor
+
+exit code: 12

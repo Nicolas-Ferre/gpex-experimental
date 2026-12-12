@@ -1,0 +1,13 @@
+✓ git-diff
+✓ editorconfig-checker
+── zizmor
+    fatal: no audit was performed
+    failed to load file://./.github/workflows/invalid.yml as workflow
+
+    Caused by:
+        0: input does not match expected validation schema
+        1: "jobs" is a required property
+           
+✗ zizmor
+
+exit code: 1

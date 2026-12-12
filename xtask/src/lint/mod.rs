@@ -11,19 +11,32 @@ use std::process::ExitCode;
 
 use step::Step;
 
-const TOOLS: &[&str] = &["editorconfig-checker", "zizmor"];
+const TOOLS: &[&str] = &[editorconfig_checker::TOOL, zizmor::TOOL];
+const STEPS: &[Step] = &[
+    Step {
+        name: "git-diff",
+        run: git_diff::run,
+    },
+    Step {
+        name: "editorconfig-checker",
+        run: editorconfig_checker::run,
+    },
+    Step {
+        name: "zizmor",
+        run: zizmor::run,
+    },
+];
 
 pub(super) fn run() -> ExitCode {
     if !check_tools() {
         return ExitCode::FAILURE;
     }
-    let steps = match steps() {
-        Ok(steps) => steps,
-        Err(exit_code) => return exit_code,
-    };
     let mut exit_code = 0;
-    for step in steps {
-        let step_exit_code = run_step(step);
+    for step in STEPS {
+        let step_exit_code = match run_step(step) {
+            Ok(step_exit_code) => step_exit_code,
+            Err(exit_code) => return exit_code,
+        };
         if step_exit_code != 0 {
             exit_code = step_exit_code;
         }
@@ -50,27 +63,20 @@ fn is_executable_file(path: &Path) -> bool {
         .is_ok_and(|metadata| metadata.is_file() && metadata.permissions().mode() & 0o111 != 0)
 }
 
-fn steps() -> Result<[Step; 3], ExitCode> {
-    Ok([
-        git_diff::step()?,
-        editorconfig_checker::step(),
-        zizmor::step(),
-    ])
-}
-
-fn run_step(step: Step) -> u8 {
-    let outcome = step::run(step.command);
+fn run_step(step: &Step) -> Result<u8, ExitCode> {
+    let outcome = (step.run)()?;
     if !outcome.logs.is_empty() {
-        println!("── {}", step.name);
-        for line in outcome.logs.split('\n') {
-            if line.is_empty() {
-                println!();
-            } else {
-                println!("    {line}");
-            }
-        }
+        print_logs(step.name, &outcome.logs);
     }
     let mark = if outcome.exit_code == 0 { '✓' } else { '✗' };
     println!("{mark} {}", step.name);
-    outcome.exit_code
+    Ok(outcome.exit_code)
+}
+
+fn print_logs(step_name: &str, logs: &str) {
+    println!("── {step_name}");
+    for line in logs.lines() {
+        let indent = if line.is_empty() { "" } else { "    " };
+        println!("{indent}{line}");
+    }
 }

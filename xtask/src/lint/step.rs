@@ -1,11 +1,12 @@
 use std::ffi::OsStr;
 use std::fmt::Write;
 use std::io::{self, Read};
-use std::process::{Command, ExitStatus};
+use std::process::{Command, ExitCode, ExitStatus};
 
 pub(super) struct Step {
     pub(super) name: &'static str,
-    pub(super) command: Command,
+    /// `Err` stops the lint run, until `git-diff` reports diff base failures as step logs.
+    pub(super) run: fn() -> Result<Outcome, ExitCode>,
 }
 
 pub(super) fn command<'a>(program: &str, args: impl IntoIterator<Item = &'a OsStr>) -> Command {

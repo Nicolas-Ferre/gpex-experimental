@@ -1,11 +1,11 @@
 use std::ffi::OsStr;
+use std::process::ExitCode;
 
-use super::step::{self, Step};
+use super::step::{self, Outcome};
 
-pub(super) fn step() -> Step {
+pub(super) const TOOL: &str = "zizmor";
+
+pub(super) fn run() -> Result<Outcome, ExitCode> {
     let args = ["--quiet", "--persona=auditor", "--strict-collection", "."];
-    Step {
-        name: "zizmor",
-        command: step::command("zizmor", args.map(OsStr::new)),
-    }
+    Ok(step::run(step::command(TOOL, args.map(OsStr::new))))
 }

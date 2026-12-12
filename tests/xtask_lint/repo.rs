@@ -67,11 +67,10 @@ impl Git<'_> {
             "--allow-empty",
             "--message",
             message,
-        ])?;
-        Ok(())
+        ])
     }
 
-    fn run(&self, args: &[&str]) -> Result<String, String> {
+    fn run(&self, args: &[&str]) -> Result<(), String> {
         let output = common::isolated_command("git", self.path_var, self.tmp)
             .args(args)
             .current_dir(&self.repo)
@@ -84,7 +83,7 @@ impl Git<'_> {
                 String::from_utf8_lossy(&output.stderr).trim()
             ));
         }
-        Ok(String::from_utf8_lossy(&output.stdout).into_owned())
+        Ok(())
     }
 }
 

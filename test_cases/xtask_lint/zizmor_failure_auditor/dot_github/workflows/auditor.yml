@@ -1,0 +1,17 @@
+name: Auditor
+
+on: push
+
+permissions: {}
+
+concurrency:
+  group: auditor-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  auditor:
+    name: Auditor
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Print commit
+        run: echo ${{ github.sha }}
