@@ -1,6 +1,18 @@
+use std::ffi::OsStr;
 use std::fmt::Write;
 use std::io::{self, Read};
 use std::process::{Command, ExitStatus};
+
+pub(super) struct Step {
+    pub(super) name: &'static str,
+    pub(super) command: Command,
+}
+
+pub(super) fn command<'a>(program: &str, args: impl IntoIterator<Item = &'a OsStr>) -> Command {
+    let mut command = Command::new(program);
+    command.args(args);
+    command
+}
 
 pub(super) struct Outcome {
     pub(super) logs: String,

@@ -1,11 +1,15 @@
+mod editorconfig_checker;
+mod git_diff;
 mod step;
+mod zizmor;
 
 use std::env;
-use std::ffi::{OsStr, OsString};
 use std::fs;
 use std::os::unix::fs::PermissionsExt;
 use std::path::Path;
-use std::process::{Command, ExitCode, Stdio};
+use std::process::ExitCode;
+
+use step::Step;
 
 const TOOLS: &[&str] = &["editorconfig-checker", "zizmor"];
 
@@ -13,12 +17,12 @@ pub(super) fn run() -> ExitCode {
     if !check_tools() {
         return ExitCode::FAILURE;
     }
-    let diff_base = match diff_base() {
-        Ok(diff_base) => diff_base,
+    let steps = match steps() {
+        Ok(steps) => steps,
         Err(exit_code) => return exit_code,
     };
     let mut exit_code = 0;
-    for step in steps(&diff_base) {
+    for step in steps {
         let step_exit_code = run_step(step);
         if step_exit_code != 0 {
             exit_code = step_exit_code;
@@ -46,57 +50,12 @@ fn is_executable_file(path: &Path) -> bool {
         .is_ok_and(|metadata| metadata.is_file() && metadata.permissions().mode() & 0o111 != 0)
 }
 
-fn diff_base() -> Result<OsString, ExitCode> {
-    if let Some(base_ref) = env::var_os("BASE_REF").filter(|base_ref| !base_ref.is_empty()) {
-        return Ok(base_ref);
-    }
-    let output = Command::new("git")
-        .args(["merge-base", "HEAD", "origin/main"])
-        .stderr(Stdio::inherit())
-        .output()
-        .map_err(|e| {
-            eprintln!("error: git: {e}");
-            ExitCode::FAILURE
-        })?;
-    if !output.status.success() {
-        let exit_code = output
-            .status
-            .code()
-            .and_then(|code| u8::try_from(code).ok());
-        return Err(exit_code.map_or(ExitCode::FAILURE, ExitCode::from));
-    }
-    Ok(String::from_utf8_lossy(&output.stdout).trim_end().into())
-}
-
-struct Step {
-    name: &'static str,
-    command: Command,
-}
-
-fn steps(diff_base: &OsStr) -> [Step; 3] {
-    [
-        Step {
-            name: "git-diff",
-            command: command("git", ["diff".as_ref(), diff_base, "--check".as_ref()]),
-        },
-        Step {
-            name: "editorconfig-checker",
-            command: command("editorconfig-checker", []),
-        },
-        Step {
-            name: "zizmor",
-            command: command(
-                "zizmor",
-                ["--quiet", "--persona=auditor", "--strict-collection", "."].map(OsStr::new),
-            ),
-        },
-    ]
-}
-
-fn command<'a>(program: &str, args: impl IntoIterator<Item = &'a OsStr>) -> Command {
-    let mut command = Command::new(program);
-    command.args(args);
-    command
+fn steps() -> Result<[Step; 3], ExitCode> {
+    Ok([
+        git_diff::step()?,
+        editorconfig_checker::step(),
+        zizmor::step(),
+    ])
 }
 
 fn run_step(step: Step) -> u8 {

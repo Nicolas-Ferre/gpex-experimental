@@ -1,5 +1,7 @@
 # Rust conventions
 
+- Put a module with submodules in `<module>.rs` next to a `<module>/` folder, not in
+  `<module>/mod.rs`.
 - Organize modules so that dependencies between them are as acyclic as possible.
 - Qualify calls to functions of other modules with their parent module.
 - Do not qualify type references with their parent module.
