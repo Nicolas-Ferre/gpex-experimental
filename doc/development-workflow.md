@@ -8,7 +8,7 @@ This part is done for all changes (functional or purely technical), except simpl
 implemented directly (see "Implementation").
 
 1. Run `gpex-specify` AI skill (generally `/gpex-specify <change description>`).
-    - Developer is interviewed by AI to obtain full functional and technical specifications.
+    - Developer is interviewed by AI on the significant functional and technical choices.
     - If the change needs several PRs, the specifications end with a `## Steps` section.
 2. Run `/gpex-review specs` until the skill reports that the review cycle can stop. Each run
    reviews `./tmp/specs.md`, confirms findings with the developer and applies them.

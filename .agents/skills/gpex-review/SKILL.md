@@ -323,6 +323,8 @@ It refuses a finding when it is:
 - A finding objecting that a convention change (`AGENTS.md`, `doc/conventions/`) is outside the
   change scope: conventions can be improved in any branch.
 - A remedy whose only form is a new test runner, linter, or dependency.
+- `specs`: a finding adding a choice that is not significant (see `## Significant choices` of
+  `gpex-specify`).
 
 For `specs`, code-only refusal criteria are ignored.
 
@@ -358,8 +360,8 @@ For `specs`, code-only refusal criteria are ignored.
         2. If the finding is accepted, replace its `Fix:` and snippet in the accepted file with the
            selected solution.
     4. `specs` only: when the user's refusal, answer or selected solution settles a point a
-       reviewer could raise again, ask for its reason if not given. Then record it in the matching
-       settled section (see `gpex-specify`) of the reviewed file.
+       reviewer could raise again, record it in the matching settled section (see
+       `gpex-specify`) of the reviewed file, with its reason following the `gpex-specify` rules.
 2. List the findings kept without asking, with the reason or category applied, so the user can
    still review them.
 

@@ -56,12 +56,7 @@ Any decision taken by this skill or an inner sub-agent that is not provided by t
 documented in `./tmp/implement-decisions.md`, and user should be notified at the end of the skill
 running that the file is not empty.
 
-Only decisions impacting the following should be documented:
-
-- behavior
-- public interface
-- security
-- safety
+Only significant choices (see `## Significant choices` of `gpex-specify`) should be documented.
 
 ## Conventions
 
