@@ -34,8 +34,8 @@ jobs:
         env:
           DIFF_BASE: ${{ github.event.pull_request.base.sha || github.event.before }}
 
-      - name: Install Rust toolchain
-        run: rustup toolchain install
+      - name: Set up Rust
+        uses: $/.github/actions/setup-rust
 
       - name: Install linters
         uses: $/.github/actions/install-linters
@@ -61,8 +61,8 @@ jobs:
           fetch-depth: 1
           persist-credentials: false
 
-      - name: Install Rust toolchain
-        run: rustup toolchain install
+      - name: Set up Rust
+        uses: $/.github/actions/setup-rust
 
       - name: Install linters
         uses: $/.github/actions/install-linters
