@@ -30,6 +30,7 @@ pub(super) enum OriginMain {
     #[default]
     Base,
     None,
+    Unrelated,
 }
 
 impl CaseConfig {

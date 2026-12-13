@@ -1,5 +1,4 @@
 use std::ffi::OsStr;
-use std::process::ExitCode;
 
 use super::step::{self, Outcome, Step};
 
@@ -11,7 +10,7 @@ pub(super) const STEP: Step = Step {
     run,
 };
 
-fn run() -> Result<Outcome, ExitCode> {
+fn run() -> Outcome {
     let args = ["--quiet", "--persona=auditor", "--strict-collection", "."];
-    Ok(step::run(TOOL, args.map(OsStr::new)))
+    step::run(TOOL, args.map(OsStr::new))
 }

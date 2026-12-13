@@ -42,10 +42,18 @@ fn commit_base(git: &Git<'_>, origin_main: OriginMain) -> Result<(), String> {
     }
     write_file(&git.repo.join(BASE_WORKFLOW_PATH), BASE_WORKFLOW)?;
     git.commit("base")?;
-    if origin_main == OriginMain::Base {
-        git.run(&["update-ref", "refs/remotes/origin/main", "HEAD"])?;
+    match origin_main {
+        OriginMain::Base => git.run(&["update-ref", "refs/remotes/origin/main", "HEAD"]),
+        OriginMain::None => Ok(()),
+        OriginMain::Unrelated => commit_unrelated_origin_main(git),
     }
-    Ok(())
+}
+
+fn commit_unrelated_origin_main(git: &Git<'_>) -> Result<(), String> {
+    git.run(&["checkout", "--quiet", "--orphan", "unrelated"])?;
+    git.commit("unrelated")?;
+    git.run(&["update-ref", "refs/remotes/origin/main", "HEAD"])?;
+    git.run(&["checkout", "--quiet", "main"])
 }
 
 struct Git<'a> {

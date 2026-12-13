@@ -1,3 +1,9 @@
-fatal: Not a valid object name origin/main
+── git-diff
+    fatal: Not a valid object name origin/main
+✗ git-diff
+✓ editorconfig-checker
+── zizmor
+    No findings to report. Good job!
+✓ zizmor
 
 exit code: 128
