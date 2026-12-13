@@ -16,7 +16,7 @@ env:
     doc/**
     .agents/skills/**
   REDUCED_FILES_WEIGHT: 0.25
-  # Removed lines are easier to review: they count REMOVED_LINES_WEIGHT, multiplied by REDUCED_FILES_WEIGHT in reduced files.
+  # Removed lines are easier to review: they count REMOVED_LINES_WEIGHT.
   REMOVED_LINES_WEIGHT: 0.25
   # PRs with this label pass whatever their counted size.
   LARGE_PR_LABEL: large-pr
@@ -58,10 +58,10 @@ jobs:
           fi
           other_stats=$(diff_stats . "${reduced[@]/#/:(exclude,glob)}")
 
-          echo "Deletions weight: $REMOVED_LINES_WEIGHT, multiplied by the file weight"
+          echo "Deletions weight: $REMOVED_LINES_WEIGHT"
           echo "Reduced files (additions, deletions, path), weight $REDUCED_FILES_WEIGHT:"
           echo "$reduced_stats"
-          echo "Other files (additions, deletions, path):"
+          echo "Other files (additions, deletions, path), weight 1:"
           echo "$other_stats"
 
           size=$(awk \
