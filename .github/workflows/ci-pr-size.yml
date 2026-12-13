@@ -16,6 +16,8 @@ env:
     doc/**
     .agents/skills/**
   REDUCED_FILES_WEIGHT: 0.25
+  # Removed lines count REMOVED_LINES_WEIGHT, multiplied by REDUCED_FILES_WEIGHT in reduced files.
+  REMOVED_LINES_WEIGHT: 0.25
   # PRs with this label pass whatever their counted size.
   LARGE_PR_LABEL: large-pr
 
@@ -48,7 +50,7 @@ jobs:
           mapfile -t reduced < <(to_list "$REDUCED_FILES")
 
           diff_stats() { git diff --numstat -M HEAD^1 HEAD -- "$@" "${excluded[@]/#/:(exclude,glob)}"; }
-          count_lines() { awk '{ lines += $1 + $2 } END { print lines + 0 }' <<< "$1"; }
+          count_lines() { awk -v weight="$REMOVED_LINES_WEIGHT" '{ lines += $1 + $2 * weight } END { print lines + 0 }' <<< "$1"; }
 
           reduced_stats=""
           if (( ${#reduced[@]} > 0 )); then
@@ -56,9 +58,9 @@ jobs:
           fi
           other_stats=$(diff_stats . "${reduced[@]/#/:(exclude,glob)}")
 
-          echo "Reduced files (additions, deletions, path), weight $REDUCED_FILES_WEIGHT:"
+          echo "Reduced files (additions, deletions, path), weight $REDUCED_FILES_WEIGHT, deletions weight $REMOVED_LINES_WEIGHT:"
           echo "$reduced_stats"
-          echo "Other files (additions, deletions, path):"
+          echo "Other files (additions, deletions, path), deletions weight $REMOVED_LINES_WEIGHT:"
           echo "$other_stats"
 
           size=$(awk \
