@@ -20,8 +20,10 @@ Create functional and technical specifications for a given change.
    with the question file, following the question file rule of `## Rules` in `gpex-review`. Skip
    the template parts specific to findings (finding numbers and classes, `## Impact`,
    `## Example scenario`, `Refuse` option). Prefer defining functional specifications before
-   technical ones. Before asking technical questions, explore the codebase. Each technical question
-   proposes options, including a recommended one consistent with the existing organization.
+   technical ones. Before asking technical questions, explore the codebase. Ask only significant
+   choices (see `## Significant choices`). Each technical question proposes options, including a
+   recommended one consistent with the existing organization. Merge questions following the merge
+   rule of `## Rules` in `gpex-review`.
 4. Save specifications in `./tmp/specs.md` following the template defined below. When refining,
    first remove with the user the settled section rows made obsolete by the answers.
 5. Fix `./tmp/specs.md` until every point of the self-check below holds. Ask the user when a fix
@@ -41,11 +43,29 @@ Create functional and technical specifications for a given change.
   documentation.
 - Each concept has a single name across the specifications.
 - Sections do not contradict each other.
+- Specifications contain no non-significant choice.
+
+## Significant choices
+
+A choice is significant only if its options differ in at least one of:
+
+- User-observable behavior (CLI, language syntax, file formats, diagnostics, ...).
+- Breaking changes or platform support.
+- Security, safety or resource limits.
+- Performance targets.
+- Libraries.
+- PR split (see `## Steps`).
+- Hard-to-revert architecture (e.g. new module boundary, shared data structure).
+
+Other choices are neither asked nor written in the specifications: `gpex-implement` takes them.
+A significant choice with a single reasonable option (e.g. dictated by existing code) is written
+without asking.
 
 ## Questions
 
-Ask all necessary questions to fully align with user on the change to perform, especially on the
-following topics, skipping the ones not relevant to the change:
+Scan the following topics, skipping the ones not relevant to the change. Ask only about the
+significant choices they reveal. Ask about an edge case only when several behaviors are plausible:
+obvious ones go straight to `### Testing`.
 
 - Scope.
 - Expected behavior.
@@ -238,7 +258,8 @@ diagrams, GPEx code snippets, ...). Both can start with free subsections for eac
 the change, placed before the predefined ones.
 
 Functional design describes only what the user of the change observes. Anything describing how it
-is implemented (e.g. algorithms, internal strategy, ...) goes in technical design.
+is implemented (e.g. algorithms, internal strategy, ...) goes in technical design. Technical design
+is derived from codebase exploration and states only significant choices.
 
 Remove every section and subsection that is not relevant (e.g. `## Functional design` for a
 refactoring, `## Technical design` for a documentation-only change). Rejected alternatives appear
@@ -246,7 +267,8 @@ only in `## Decisions`.
 
 `## Decisions`, `## Accepted limitations`, `## Out of scope` and the library choices of
 `### Libraries` are the settled sections. The `Reason` of their rows is the one given by the
-user. Ask for it when missing, even when the user picked a recommended option.
+user. When the user picks the recommended option without a reason, it is the option's main
+advantage. Otherwise, ask for it when missing.
 
 No point is stated twice across the specifications (test cases in `### Testing` excepted).
 Design sections state the behavior. Settled section rows name their point and give the user's
