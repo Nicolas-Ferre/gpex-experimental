@@ -39,8 +39,6 @@ Create functional and technical specifications for a given change.
 - Every functional behavior, `### Diagnostics` row and edge case found during the interview has a
   `### Testing` row, or a `## Decisions` row waiving its test.
 - `### Diagnostics` trigger conditions are concrete (e.g. named variable or file, not "fails").
-- `### Architecture` lists every changed leaf, including tests, fixtures, configuration and
-  documentation.
 - Each concept has a single name across the specifications.
 - Sections do not contradict each other.
 - Specifications contain no non-significant choice.
@@ -141,7 +139,7 @@ User-observable targets, only for performance-sensitive changes:
 
 ### <Major technical aspect of the change>
 
-Expected technical details of this aspect.
+Significant technical choices of this aspect.
 
 ### Libraries
 
@@ -154,7 +152,7 @@ Added, upgraded or removed libraries (`Version` is the target one):
 
 ### Architecture
 
-Folders, files and their scope, only as deep as needed by the change:
+Code modules whose scope is new, changed or removed, with their parent folders:
 
 ```text
 src/
@@ -164,14 +162,13 @@ src/
 └── optimizer.rs    # merged into codegen (removed)
 ```
 
-Only changed leaves, unchanged leaves interacting with them (marked `(unchanged)`), and their parent
-folders are listed. Existing leaves keep their real name (e.g. `lexer.rs`). New leaves that are
-modules (e.g. Rust module) have no trailing `/` or extension, as this is decided at implementation.
+Existing leaves keep their real name (e.g. `lexer.rs`). New leaves have no trailing `/` or
+extension, as this is decided at implementation.
 
 ### Module interactions
 
-Data flow representing the interactions between architecture modules (code leaves of
-`### Architecture`, configuration and documentation excluded; arrow from producer to consumer),
+Only when module interactions are added, changed or removed. Data flow between the modules of
+`### Architecture` and the modules they interact with (arrow from producer to consumer),
 one edge per direction between two modules, labeled with a high-level summary of the passed data
 or operation, new or changed links using thick arrows (`==>`), removed links using dotted arrows
 (`-.->`):
@@ -183,7 +180,8 @@ graph LR
   optimizer -. optimized AST .-> codegen
 ```
 
-Then each main data structure described in its own bullet point, without fields:
+Then each new or changed data structure shared between modules, in its own bullet point, without
+fields:
 
 - AST: tree of parsed source items
 
@@ -192,10 +190,10 @@ Then each main data structure described in its own bullet point, without fields:
 Automated test cases, as exhaustive as possible, derived from the functional design (or the existing
 behavior to preserve) and the edge cases found during the interview:
 
-| Type     | Location           | Case                                      |
-|----------|--------------------|-------------------------------------------|
-| Snapshot | tests/diagnostics/ | Diagnostic message for a missing argument |
-| Snapshot | tests/diagnostics/ | Diagnostic message for an extra argument  |
+| Type     | Case                                      |
+|----------|-------------------------------------------|
+| Snapshot | Diagnostic message for a missing argument |
+| Snapshot | Diagnostic message for an extra argument  |
 
 ### Platform support
 
@@ -209,12 +207,6 @@ Only when the change allocates GPU resources, runs user code, parses input or ne
 
 - Storage buffers released as soon as the dispatch completes
 - No `unsafe` code
-
-### Performance
-
-Required algorithmic constraints, only for performance-sensitive changes:
-
-- Symbol lookup algorithm: O(log n)
 
 ## Decisions
 
