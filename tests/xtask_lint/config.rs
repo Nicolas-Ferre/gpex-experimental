@@ -57,7 +57,7 @@ impl CaseConfig {
         let folder = repo.join(&self.file.current_dir);
         if !folder.is_dir() {
             return Err(common::path_error(&self.path)(format!(
-                "current folder `{}` not found",
+                "current folder `{}` not found or not a folder",
                 self.file.current_dir.display()
             )));
         }

@@ -52,7 +52,7 @@ All fields are optional.
 | `non_executable_commands` | Commands added first in `PATH` as non-executable files (hide host ones with `unavailable_commands`)                    | `["zizmor"]`           |
 | `origin_main`             | `origin/main` ref: `base` (base commit, default), `none` (not created) or `unrelated` (commit without common ancestor) | `"none"`               |
 | `unavailable_commands`    | Host commands hidden from the lints                                                                                    | `["zizmor"]`           |
-| `worktree`                | Whether to run the lints from a linked worktree of the repository                                                      | `true`                 |
+| `worktree`                | Whether to run the lints from a linked worktree of the repository (only committed input files are present)             | `true`                 |
 
 ### Input files
 
