@@ -10,12 +10,14 @@ env:
   # Excluded files count 0. They win over reduced files.
   EXCLUDED_FILES: |
     **/Cargo.lock
-  # Reduced files count REDUCED_FILES_WEIGHT per changed line.
+  # Reduced files multiply each changed line's weight by REDUCED_FILES_WEIGHT.
   REDUCED_FILES: |
     test_cases/**
     doc/**
     .agents/skills/**
   REDUCED_FILES_WEIGHT: 0.25
+  # Removed lines are easier to review: they count REMOVED_LINES_WEIGHT.
+  REMOVED_LINES_WEIGHT: 0.25
   # PRs with this label pass whatever their counted size.
   LARGE_PR_LABEL: large-pr
 
@@ -48,7 +50,7 @@ jobs:
           mapfile -t reduced < <(to_list "$REDUCED_FILES")
 
           diff_stats() { git diff --numstat -M HEAD^1 HEAD -- "$@" "${excluded[@]/#/:(exclude,glob)}"; }
-          count_lines() { awk '{ lines += $1 + $2 } END { print lines + 0 }' <<< "$1"; }
+          weighted_lines() { awk -v removed_weight="$REMOVED_LINES_WEIGHT" '{ lines += $1 + $2 * removed_weight } END { print lines + 0 }' <<< "$1"; }
 
           reduced_stats=""
           if (( ${#reduced[@]} > 0 )); then
@@ -56,14 +58,15 @@ jobs:
           fi
           other_stats=$(diff_stats . "${reduced[@]/#/:(exclude,glob)}")
 
+          echo "Deletions weight: $REMOVED_LINES_WEIGHT"
           echo "Reduced files (additions, deletions, path), weight $REDUCED_FILES_WEIGHT:"
           echo "$reduced_stats"
-          echo "Other files (additions, deletions, path):"
+          echo "Other files (additions, deletions, path), weight 1:"
           echo "$other_stats"
 
           size=$(awk \
-            -v reduced="$(count_lines "$reduced_stats")" \
-            -v other="$(count_lines "$other_stats")" \
+            -v reduced="$(weighted_lines "$reduced_stats")" \
+            -v other="$(weighted_lines "$other_stats")" \
             -v weight="$REDUCED_FILES_WEIGHT" \
             'BEGIN { printf "%d", other + reduced * weight }')
 
