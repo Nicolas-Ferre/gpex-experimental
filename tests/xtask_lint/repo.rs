@@ -9,6 +9,7 @@ use crate::config::{self, CaseConfig, OriginMain};
 const BASE_FILES: &[&str] = &[".editorconfig"];
 const BASE_WORKFLOW: &str = include_str!("base-workflow.yml");
 const BASE_WORKFLOW_PATH: &str = ".github/workflows/base.yml";
+const WORKTREE_FOLDER: &str = "worktree";
 
 /// Base commit, by default on `origin/main`, then HEAD commit adding the case input files.
 pub(crate) struct TestRepo {
@@ -36,13 +37,14 @@ impl TestRepo {
         }
         copy_inputs(case_folder, &git.repo)?;
         git.commit("head")?;
-        if !config.worktree() {
-            return Ok(Self { path: git.repo });
+        if config.worktree() {
+            let worktree = format!("../{WORKTREE_FOLDER}");
+            git.run(&["worktree", "add", "--quiet", "--detach", &worktree])?;
+            return Ok(Self {
+                path: tmp.join(WORKTREE_FOLDER),
+            });
         }
-        git.run(&["worktree", "add", "--quiet", "--detach", "../worktree"])?;
-        Ok(Self {
-            path: tmp.join("worktree"),
-        })
+        Ok(Self { path: git.repo })
     }
 }
 

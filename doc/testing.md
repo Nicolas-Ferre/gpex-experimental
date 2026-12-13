@@ -47,7 +47,7 @@ All fields are optional.
 | Field                     | Content                                                                                                                | Example                |
 |---------------------------|------------------------------------------------------------------------------------------------------------------------|------------------------|
 | `ambiguous_origin_main`   | Whether to add a local `origin/main` branch on the `origin/main` commit, making `origin/main` ambiguous                | `true`                 |
-| `current_dir`             | Folder to run the lints from, relative to the repository root (worktree root with `worktree`), without `..`            | `"subfolder"`          |
+| `current_dir`             | Input folder to run the lints from, relative to the repository root (worktree root with `worktree`), without `..`      | `"subfolder"`          |
 | `env`                     | Extra environment variables for the lints                                                                              | `{"BASE_REF": "HEAD"}` |
 | `non_executable_commands` | Commands added first in `PATH` as non-executable files (hide host ones with `unavailable_commands`)                    | `["zizmor"]`           |
 | `origin_main`             | `origin/main` ref: `base` (base commit, default), `none` (not created) or `unrelated` (commit without common ancestor) | `"none"`               |

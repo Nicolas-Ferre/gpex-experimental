@@ -53,8 +53,15 @@ impl CaseConfig {
         self.file.ambiguous_origin_main
     }
 
-    pub(super) fn current_dir(&self) -> &Path {
-        &self.file.current_dir
+    pub(super) fn run_folder(&self, repo: &Path) -> Result<PathBuf, String> {
+        let folder = repo.join(&self.file.current_dir);
+        if !folder.is_dir() {
+            return Err(common::path_error(&self.path)(format!(
+                "current folder `{}` not found",
+                self.file.current_dir.display()
+            )));
+        }
+        Ok(folder)
     }
 
     pub(super) fn non_executable_commands(&self) -> &[String] {

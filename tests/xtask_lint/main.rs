@@ -37,7 +37,7 @@ fn run_case(xtask: &Path, case_folder: &Path) -> Result<BTreeMap<String, String>
     let mut command = common::isolated_command(xtask, &lint_path_var, tmp.path());
     command
         .arg("lint")
-        .current_dir(repo.path.join(config.current_dir()))
+        .current_dir(config.run_folder(&repo.path)?)
         .env("NO_COLOR", "1")
         .env("ZIZMOR_OFFLINE", "true");
     config.add_env(&mut command)?;

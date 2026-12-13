@@ -5,6 +5,7 @@ mod zizmor;
 
 use std::env;
 use std::fs;
+use std::io::ErrorKind;
 use std::os::unix::fs::PermissionsExt;
 use std::path::Path;
 use std::process::ExitCode;
@@ -14,7 +15,7 @@ use step::Step;
 const STEPS: &[Step] = &[git_diff::STEP, editorconfig_checker::STEP, zizmor::STEP];
 
 pub(super) fn run() -> ExitCode {
-    if !Path::new(".git").exists() {
+    if fs::symlink_metadata(".git").is_err_and(|e| e.kind() == ErrorKind::NotFound) {
         eprintln!("error: current folder is not a repository root (no `.git` found)");
         return ExitCode::FAILURE;
     }
