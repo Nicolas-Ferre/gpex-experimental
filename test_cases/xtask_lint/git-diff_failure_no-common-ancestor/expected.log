@@ -1,5 +1,5 @@
 ── git-diff
-    error: no common ancestor between HEAD and origin/main
+    error: no common ancestor between HEAD and origin/main (shallow clone? fetch more history or set BASE_REF)
 ✗ git-diff
 ✓ editorconfig-checker
 ── zizmor

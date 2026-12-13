@@ -28,6 +28,7 @@ fn run_case(xtask: &Path, case_folder: &Path) -> Result<BTreeMap<String, String>
         &path_var::join(&host_folders)?,
         case_folder,
         config.origin_main(),
+        config.ambiguous_origin_main(),
     )?;
     let lint_path_var = path_var::with_non_executable_files(
         path_var::without_commands(&host_folders, config.unavailable_commands(), tmp.path())?,

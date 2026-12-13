@@ -15,9 +15,17 @@ pub(super) struct Outcome {
 }
 
 pub(super) fn run<'a>(tool: &str, args: impl IntoIterator<Item = &'a OsStr>) -> Outcome {
+    run_after(tool, args, Vec::new())
+}
+
+/// `logs` are the step logs written before running `tool`.
+pub(super) fn run_after<'a>(
+    tool: &str,
+    args: impl IntoIterator<Item = &'a OsStr>,
+    mut logs: Vec<u8>,
+) -> Outcome {
     let mut command = Command::new(tool);
     command.args(args);
-    let mut logs = Vec::new();
     let result = run_with_logs(command, &mut logs);
     outcome(tool, &logs, result)
 }

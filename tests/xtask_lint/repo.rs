@@ -21,6 +21,7 @@ impl TestRepo {
         path_var: &OsStr,
         case_folder: &Path,
         origin_main: OriginMain,
+        ambiguous_origin_main: bool,
     ) -> Result<Self, String> {
         let git = Git {
             tmp,
@@ -30,6 +31,9 @@ impl TestRepo {
         fs::create_dir(&git.repo).map_err(common::path_error(&git.repo))?;
         git.run(&["init", "--quiet", "--initial-branch=main"])?;
         commit_base(&git, origin_main)?;
+        if ambiguous_origin_main {
+            git.run(&["branch", "origin/main", "refs/remotes/origin/main"])?;
+        }
         copy_inputs(case_folder, &git.repo)?;
         git.commit("head")?;
         Ok(Self { path: git.repo })
@@ -53,7 +57,8 @@ fn commit_unrelated_origin_main(git: &Git<'_>) -> Result<(), String> {
     git.run(&["checkout", "--quiet", "--orphan", "unrelated"])?;
     git.commit("unrelated")?;
     git.run(&["update-ref", "refs/remotes/origin/main", "HEAD"])?;
-    git.run(&["checkout", "--quiet", "main"])
+    git.run(&["checkout", "--quiet", "main"])?;
+    git.run(&["branch", "--quiet", "--delete", "--force", "unrelated"])
 }
 
 struct Git<'a> {

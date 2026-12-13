@@ -1,0 +1,10 @@
+── git-diff
+    warning: refname 'origin/main' is ambiguous.
+    file.txt:2: new blank line at EOF.
+✗ git-diff
+✓ editorconfig-checker
+── zizmor
+    No findings to report. Good job!
+✓ zizmor
+
+exit code: 2
