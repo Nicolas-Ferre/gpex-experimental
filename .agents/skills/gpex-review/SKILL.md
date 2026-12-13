@@ -199,12 +199,13 @@ Apply all the `changes` sub-agent definitions except `Simplification` to the spe
 instead of code changes, ignoring code-only checks. Also check that:
 
 - No statement is ambiguous or contradicts another.
-- `### Testing` lists only automated tests, and covers every automatable case of the functional
-  design and the edge cases.
+- The design covers every edge case of the change.
 - `### Architecture` and `### Module interactions` match real files and the existing organization.
 - Listed libraries exist on their registry with the stated version, and present no risk or better
   alternative.
 - The solution is the simplest possible.
+- Findings and questions only concern significant choices (see `## Significant choices` of
+  `gpex-specify`).
 
 You can challenge certain decisions if it makes sense. Entries of the settled sections (see
 `gpex-specify`) are already agreed with the user. Only challenge an entry with a `BLOCKER`, and
@@ -323,8 +324,8 @@ It refuses a finding when it is:
 - A finding objecting that a convention change (`AGENTS.md`, `doc/conventions/`) is outside the
   change scope: conventions can be improved in any branch.
 - A remedy whose only form is a new test runner, linter, or dependency.
-- `specs`: a finding adding a choice that is not significant (see `## Significant choices` of
-  `gpex-specify`).
+- `specs`: a finding or question about a choice that is not significant (see
+  `## Significant choices` of `gpex-specify`).
 
 For `specs`, code-only refusal criteria are ignored.
 
@@ -360,8 +361,8 @@ For `specs`, code-only refusal criteria are ignored.
         2. If the finding is accepted, replace its `Fix:` and snippet in the accepted file with the
            selected solution.
     4. `specs` only: when the user's refusal, answer or selected solution settles a point a
-       reviewer could raise again, record it in the matching settled section (see
-       `gpex-specify`) of the reviewed file, with its reason following the `gpex-specify` rules.
+       reviewer could raise again, record it with its reason in the matching settled section (see
+       `gpex-specify`) of the reviewed file.
 2. List the findings kept without asking, with the reason or category applied, so the user can
    still review them.
 

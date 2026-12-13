@@ -52,11 +52,10 @@ Each skill defines what it does when no change is found.
 
 ## Taken decisions
 
-Any decision taken by this skill or an inner sub-agent that is not provided by the user should be
-documented in `./tmp/implement-decisions.md`, and user should be notified at the end of the skill
-running that the file is not empty.
-
-Only significant choices (see `## Significant choices` of `gpex-specify`) should be documented.
+Any significant choice (see `## Significant choices` of `gpex-specify`) taken by this skill or an
+inner sub-agent that is not provided by the user should be documented in
+`./tmp/implement-decisions.md`, and user should be notified at the end of the skill running that
+the file is not empty.
 
 ## Conventions
 

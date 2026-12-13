@@ -22,8 +22,7 @@ Create functional and technical specifications for a given change.
    `## Example scenario`, `Refuse` option). Prefer defining functional specifications before
    technical ones. Before asking technical questions, explore the codebase. Each technical question
    proposes options, including a recommended one consistent with the existing organization. Merge
-   closely related questions (same decision or module) unless it hides an option or the recommended
-   one.
+   questions following `## Rules` of `gpex-review`.
 4. Save specifications in `./tmp/specs.md` following the template defined below. When refining,
    first remove with the user the settled section rows made obsolete by the answers.
 5. Fix `./tmp/specs.md` until every point of the self-check below holds. Ask the user when a fix
@@ -34,36 +33,35 @@ Create functional and technical specifications for a given change.
 ## Self-check
 
 - Every template rule below holds.
-- No point is stated twice (`### Testing` cases excepted), including across settled sections.
+- No point is stated twice, including across settled sections.
 - Functional design contains no implementation detail.
-- Every functional behavior, `### Diagnostics` row and edge case found during the interview has a
-  `### Testing` row, or a `## Decisions` row waiving its test.
+- Every edge case found during the interview is stated in the design.
 - `### Diagnostics` trigger conditions are concrete (e.g. named variable or file, not "fails").
 - Each concept has a single name across the specifications.
 - Sections do not contradict each other.
-- Specifications contain no non-significant choice.
+- Every choice in the specifications is significant.
 
 ## Significant choices
 
 A choice is significant only if its options differ in at least one of:
 
-- User-observable behavior (CLI, language syntax, file formats, diagnostics, ...).
+- User-observable behavior or public interfaces (CLI, language syntax, file formats,
+  diagnostics, developer tooling, ...).
 - Breaking changes or platform support.
 - Security, safety or resource limits.
 - Performance (targets, or significant complexity or resource-usage differences).
 - Libraries.
 - PR split (see `## Steps`).
 - Hard-to-revert architecture (e.g. new module boundary, shared data structure).
+- Scope, and waivers of `gpex-implement` conventions (e.g. an untested behavior).
 
 Other choices are neither asked nor written in the specifications: `gpex-implement` takes them.
 A significant choice with a single reasonable option (e.g. dictated by existing code) is written
-without asking, unless it goes in a settled section.
+without asking. It is still asked when it goes in a settled section.
 
 ## Questions
 
-Scan the following topics, skipping the ones not relevant to the change. Ask only about the
-significant choices they reveal (see `## Significant choices`). Obvious edge cases go straight to
-`### Testing`.
+Scan the following topics for significant choices, skipping the ones not relevant to the change.
 
 - Scope.
 - Expected behavior.
@@ -152,47 +150,39 @@ Added, upgraded or removed libraries (`Version` is the target one):
 
 ### Architecture
 
-Code modules that are added, removed or whose responsibility changes, with their parent folders:
+Code modules affected by a significant architecture choice (added, removed or whose
+responsibility changes), with their parent folders:
 
 ```text
 src/
 ├── lexer.rs        # also resolves identifiers (changed)
 ├── parser          # builds AST from tokens (new)
-├── codegen.rs      # generates WGSL from AST (changed)
+├── codegen.rs      # also optimizes AST (changed)
 └── optimizer.rs    # merged into codegen (removed)
 ```
 
 Existing modules, here and in `### Module interactions`, keep their real name (e.g. `lexer.rs`).
-New leaves have no trailing `/` or extension, as this is decided at implementation.
+New modules have no trailing `/` or extension, as this is decided at implementation.
 
 ### Module interactions
 
-Only when module interactions are added, changed or removed. Data flow between the modules of
-`### Architecture` and the modules they interact with (arrow from producer to consumer). One edge
-per direction between two modules, labeled with a high-level summary of the passed data or
-operation. New or changed links use thick arrows (`==>`). Removed links use dotted arrows (`-.->`):
+Only when module interactions or shared data structures are added, changed or removed. Data flow
+between the modules of `### Architecture` and the modules they interact with (arrow from producer
+to consumer). One edge per direction between two modules, labeled with a high-level summary of the
+passed data or operation. New or changed links use thick arrows (`==>`). Removed links use dotted
+arrows (`-.->`):
 
 ```mermaid
 graph LR
-  lexer == tokens ==> parser
-  parser == AST ==> codegen
-  optimizer -. optimized AST .-> codegen
+  lexer[lexer.rs] == tokens ==> parser
+  parser == AST ==> codegen[codegen.rs]
+  optimizer[optimizer.rs] -. optimized AST .-> codegen
 ```
 
 Then each new or changed data structure shared between modules, in its own bullet point, without
 fields:
 
 - AST: tree of parsed source items
-
-### Testing
-
-Automated test cases, as exhaustive as possible, derived from the functional design (or the existing
-behavior to preserve) and the edge cases found during the interview:
-
-| Case                                      |
-|-------------------------------------------|
-| Diagnostic message for a missing argument |
-| Diagnostic message for an extra argument  |
 
 ### Platform support
 
@@ -206,6 +196,12 @@ Only when the change allocates GPU resources, runs user code, parses input or ne
 
 - Storage buffers released as soon as the dispatch completes
 - No `unsafe` code
+
+### Performance
+
+Required algorithmic constraints, only for performance-sensitive changes:
+
+- Symbol lookup algorithm: O(log n)
 
 ## Decisions
 
@@ -257,12 +253,11 @@ only in `## Decisions`.
 
 `## Decisions`, `## Accepted limitations`, `## Out of scope` and the library choices of
 `### Libraries` are the settled sections. The `Reason` of their rows is the one given by the
-user, else the main advantage of the recommended option they picked. In other cases, ask the user
-for the missing reason.
+user, else the main advantage of the recommended option they picked, else ask the user for it.
 
-No point is stated twice across the specifications (test cases in `### Testing` excepted).
-Design sections state the behavior. Settled section rows name their point and give the user's
-reason, without restating design details. Avoid unnecessary verbosity without losing information.
+No point is stated twice across the specifications. Design sections state the behavior. Settled
+section rows name their point and give their reason, without restating design details. Avoid
+unnecessary verbosity without losing information.
 
 `## Steps` rules:
 
