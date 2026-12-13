@@ -1,5 +1,3 @@
-use std::process::ExitCode;
-
 use super::step::{self, Outcome, Step};
 
 const TOOL: &str = "editorconfig-checker";
@@ -10,6 +8,6 @@ pub(super) const STEP: Step = Step {
     run,
 };
 
-fn run() -> Result<Outcome, ExitCode> {
-    Ok(step::run(TOOL, []))
+fn run() -> Outcome {
+    step::run(TOOL, [])
 }

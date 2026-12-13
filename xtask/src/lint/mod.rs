@@ -19,10 +19,9 @@ pub(super) fn run() -> ExitCode {
     }
     let mut exit_code = 0;
     for step in STEPS {
-        match run_step(step) {
-            Ok(0) => {}
-            Ok(step_exit_code) => exit_code = step_exit_code,
-            Err(stop_exit_code) => return stop_exit_code,
+        let step_exit_code = run_step(step);
+        if step_exit_code != 0 {
+            exit_code = step_exit_code;
         }
     }
     ExitCode::from(exit_code)
@@ -51,14 +50,14 @@ fn is_executable_file(path: &Path) -> bool {
         .is_ok_and(|metadata| metadata.is_file() && metadata.permissions().mode() & 0o111 != 0)
 }
 
-fn run_step(step: &Step) -> Result<u8, ExitCode> {
-    let outcome = (step.run)()?;
+fn run_step(step: &Step) -> u8 {
+    let outcome = (step.run)();
     if !outcome.logs.is_empty() {
         print_logs(step.name, &outcome.logs);
     }
     let mark = if outcome.exit_code == 0 { '✓' } else { '✗' };
     println!("{mark} {}", step.name);
-    Ok(outcome.exit_code)
+    outcome.exit_code
 }
 
 fn print_logs(step_name: &str, logs: &str) {

@@ -18,18 +18,20 @@ pub(crate) struct CaseConfig {
 #[derive(Default, Deserialize)]
 #[serde(default, deny_unknown_fields)]
 struct ConfigFile {
+    ambiguous_origin_main: bool,
     env: BTreeMap<String, String>,
     non_executable_commands: Vec<String>,
     origin_main: OriginMain,
     unavailable_commands: Vec<String>,
 }
 
-#[derive(Default, Deserialize, Clone, Copy, PartialEq, Eq)]
+#[derive(Default, Deserialize, Clone, Copy)]
 #[serde(rename_all = "lowercase")]
 pub(super) enum OriginMain {
     #[default]
     Base,
     None,
+    Unrelated,
 }
 
 impl CaseConfig {
@@ -43,6 +45,10 @@ impl CaseConfig {
         file.check(host_folders)
             .map_err(common::path_error(&path))?;
         Ok(Self { path, file })
+    }
+
+    pub(super) fn ambiguous_origin_main(&self) -> bool {
+        self.file.ambiguous_origin_main
     }
 
     pub(super) fn non_executable_commands(&self) -> &[String] {
