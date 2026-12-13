@@ -44,7 +44,6 @@ if they still exist. They help improve development workflow, skills and quality 
 
 | File                                           | Description                                                                                                  | Producer skill                             |
 |------------------------------------------------|--------------------------------------------------------------------------------------------------------------|--------------------------------------------|
-| `./tmp/implement-decisions.md`                 | Decisions taken by AI during an implementation                                                               | `gpex-implement` and `gpex-review changes` |
 | `./tmp/review-specs-findings-refused.md`       | Any specification review finding rejected for the specs file in its header (deleted on publish)              | `gpex-review specs`                        |
 | `./tmp/review-specs-findings-accepted.md`      | Any specification review finding accepted by the AI, then by the developer if confirmed (deleted on publish) | `gpex-review specs`                        |
 | `./tmp/review-changes-improvements-delayed.md` | Any deterministic check that could be enforced in the CI workflow                                            | `gpex-review changes`                      |

@@ -1,6 +1,6 @@
 ---
 name: gpex-specify
-description: Define all necessary open points to specify a change.
+description: Define the significant choices needed to specify a change.
 ---
 
 ## Task
@@ -17,12 +17,12 @@ Create functional and technical specifications for a given change.
 2. If `./tmp/specs.md` does not exist, delete `./tmp/review-specs-findings-*.md` if existing,
    without reading them, as they no longer apply.
 3. Ask all open questions one by one on topics defined below. Show each question of steps 3 to 5
-   with the question file, following the question file rule of `## Rules` in `gpex-review`. Skip
-   the template parts specific to findings (finding numbers and classes, `## Impact`,
-   `## Example scenario`, `Refuse` option). Prefer defining functional specifications before
-   technical ones. Before asking technical questions, explore the codebase. Each technical question
-   proposes options, including a recommended one consistent with the existing organization. Merge
-   questions following `## Rules` of `gpex-review`.
+   with the question file and merge questions, both following `## Rules` of `gpex-review` with
+   choices in place of findings. Skip the template parts specific to findings (finding numbers and
+   classes, `## Impact`, `## Example scenario`, `Refuse` option). Prefer defining functional
+   specifications before technical ones. Before asking technical questions, explore the codebase.
+   Each technical question proposes options, including a recommended one consistent with the
+   existing organization.
 4. Save specifications in `./tmp/specs.md` following the template defined below. When refining,
    first remove with the user the settled section rows made obsolete by the answers.
 5. Fix `./tmp/specs.md` until every point of the self-check below holds. Ask the user when a fix
@@ -33,33 +33,36 @@ Create functional and technical specifications for a given change.
 ## Self-check
 
 - Every template rule below holds.
-- No point is stated twice, including across settled sections.
 - Functional design contains no implementation detail.
-- Every edge case found during the interview is stated in the design.
+- Every edge case found during the interview whose handling is a significant choice is stated in
+  the design.
 - `### Diagnostics` trigger conditions are concrete (e.g. named variable or file, not "fails").
 - Each concept has a single name across the specifications.
 - Sections do not contradict each other.
 - Every choice in the specifications is significant.
+- Every behavior that cannot be covered by automated tests has a `## Decisions` row waiving the
+  `gpex-implement` test rule.
 
 ## Significant choices
 
 A choice is significant only if its options differ in at least one of:
 
 - User-observable behavior or public interfaces (CLI, language syntax, file formats,
-  diagnostics, developer tooling, ...).
+  diagnostics, developer tooling commands, flags and config files, ...).
 - Breaking changes or platform support.
 - Security, safety or resource limits.
 - Performance (targets, or significant complexity or resource-usage differences).
 - Libraries.
 - PR split (see `## Steps`).
 - Hard-to-revert architecture (e.g. new module boundary, shared data structure).
-- Scope, and waivers of `gpex-implement` conventions (e.g. an untested behavior).
+- Scope.
+- Waivers of `gpex-implement` conventions (e.g. an untested behavior).
+
+## Questions
 
 Other choices are neither asked nor written in the specifications: `gpex-implement` takes them.
 A significant choice with a single reasonable option (e.g. dictated by existing code) is written
-without asking. It is still asked when it goes in a settled section.
-
-## Questions
+without asking, except libraries, scope limits, accepted limitations and convention waivers.
 
 Scan the following topics for significant choices, skipping the ones not relevant to the change.
 
@@ -253,10 +256,11 @@ only in `## Decisions`.
 
 `## Decisions`, `## Accepted limitations`, `## Out of scope` and the library choices of
 `### Libraries` are the settled sections. The `Reason` of their rows is the one given by the
-user, else the main advantage of the recommended option they picked, else ask the user for it.
+user. Without it, use the main advantage of the recommended option they picked. Otherwise, ask
+the user for it.
 
 No point is stated twice across the specifications. Design sections state the behavior. Settled
-section rows name their point and give their reason, without restating design details. Avoid
+section rows name their point without restating design details. Avoid
 unnecessary verbosity without losing information.
 
 `## Steps` rules:

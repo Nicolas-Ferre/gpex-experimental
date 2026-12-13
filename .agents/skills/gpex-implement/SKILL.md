@@ -15,13 +15,12 @@ Implement a change autonomously.
 
 1. Resolve the change context (see `## Change context`). Stop and inform the user if no change is
    found.
-2. Delete `./tmp/implement-decisions.md` if existing.
-3. Delete `./tmp/implement-plan.md` if existing.
-4. Explore the codebase and create a detailed plan of the requested change in
+2. Delete `./tmp/implement-plan.md` if existing.
+3. Explore the codebase and create a detailed plan of the requested change in
    `./tmp/implement-plan.md`.
-5. Apply the plan from `./tmp/implement-plan.md`.
-6. Simplify the applied change following `#### Simplification` of `gpex-review`.
-7. Check the applied change against `## Conventions` and fix every violation.
+4. Apply the plan from `./tmp/implement-plan.md`.
+5. Simplify the applied change following `#### Simplification` of `gpex-review`.
+6. Check the applied change against `## Conventions` and fix every violation.
 
 ## Change context
 
@@ -49,13 +48,6 @@ Skills resolve the change of a branch from the given text (arguments or conversa
    the scope: the change becomes the branch issue restricted to it.
 
 Each skill defines what it does when no change is found.
-
-## Taken decisions
-
-Any significant choice (see `## Significant choices` of `gpex-specify`) taken by this skill or an
-inner sub-agent that is not provided by the user should be documented in
-`./tmp/implement-decisions.md`, and user should be notified at the end of the skill running that
-the file is not empty.
 
 ## Conventions
 
