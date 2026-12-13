@@ -27,8 +27,7 @@ fn run_case(xtask: &Path, case_folder: &Path) -> Result<BTreeMap<String, String>
         tmp.path(),
         &path_var::join(&host_folders)?,
         case_folder,
-        config.origin_main(),
-        config.ambiguous_origin_main(),
+        &config,
     )?;
     let lint_path_var = path_var::with_non_executable_files(
         path_var::without_commands(&host_folders, config.unavailable_commands(), tmp.path())?,
@@ -38,7 +37,7 @@ fn run_case(xtask: &Path, case_folder: &Path) -> Result<BTreeMap<String, String>
     let mut command = common::isolated_command(xtask, &lint_path_var, tmp.path());
     command
         .arg("lint")
-        .current_dir(&repo.path)
+        .current_dir(repo.path.join(config.current_dir()))
         .env("NO_COLOR", "1")
         .env("ZIZMOR_OFFLINE", "true");
     config.add_env(&mut command)?;

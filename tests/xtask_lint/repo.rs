@@ -3,7 +3,7 @@ use std::fs;
 use std::path::{Path, PathBuf};
 
 use crate::common;
-use crate::config::{self, OriginMain};
+use crate::config::{self, CaseConfig, OriginMain};
 
 /// Copied from the real repository. Must follow `cargo xtask lint` dependencies.
 const BASE_FILES: &[&str] = &[".editorconfig"];
@@ -12,6 +12,7 @@ const BASE_WORKFLOW_PATH: &str = ".github/workflows/base.yml";
 
 /// Base commit, by default on `origin/main`, then HEAD commit adding the case input files.
 pub(crate) struct TestRepo {
+    /// Linked worktree root when the case config asks for one, else repository root.
     pub(crate) path: PathBuf,
 }
 
@@ -20,8 +21,7 @@ impl TestRepo {
         tmp: &Path,
         path_var: &OsStr,
         case_folder: &Path,
-        origin_main: OriginMain,
-        ambiguous_origin_main: bool,
+        config: &CaseConfig,
     ) -> Result<Self, String> {
         let git = Git {
             tmp,
@@ -30,13 +30,19 @@ impl TestRepo {
         };
         fs::create_dir(&git.repo).map_err(common::path_error(&git.repo))?;
         git.run(&["init", "--quiet", "--initial-branch=main"])?;
-        commit_base(&git, origin_main)?;
-        if ambiguous_origin_main {
+        commit_base(&git, config.origin_main())?;
+        if config.ambiguous_origin_main() {
             git.run(&["branch", "origin/main", "refs/remotes/origin/main"])?;
         }
         copy_inputs(case_folder, &git.repo)?;
         git.commit("head")?;
-        Ok(Self { path: git.repo })
+        if !config.worktree() {
+            return Ok(Self { path: git.repo });
+        }
+        git.run(&["worktree", "add", "--quiet", "--detach", "../worktree"])?;
+        Ok(Self {
+            path: tmp.join("worktree"),
+        })
     }
 }
 

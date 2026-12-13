@@ -14,6 +14,10 @@ use step::Step;
 const STEPS: &[Step] = &[git_diff::STEP, editorconfig_checker::STEP, zizmor::STEP];
 
 pub(super) fn run() -> ExitCode {
+    if !Path::new(".git").exists() {
+        eprintln!("error: current folder is not a repository root (no `.git` found)");
+        return ExitCode::FAILURE;
+    }
     if !check_tools() {
         return ExitCode::FAILURE;
     }
