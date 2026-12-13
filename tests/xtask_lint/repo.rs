@@ -3,15 +3,17 @@ use std::fs;
 use std::path::{Path, PathBuf};
 
 use crate::common;
-use crate::config::{self, OriginMain};
+use crate::config::{self, CaseConfig, OriginMain};
 
 /// Copied from the real repository. Must follow `cargo xtask lint` dependencies.
 const BASE_FILES: &[&str] = &[".editorconfig"];
 const BASE_WORKFLOW: &str = include_str!("base-workflow.yml");
 const BASE_WORKFLOW_PATH: &str = ".github/workflows/base.yml";
+const WORKTREE_FOLDER: &str = "worktree";
 
 /// Base commit, by default on `origin/main`, then HEAD commit adding the case input files.
 pub(crate) struct TestRepo {
+    /// Linked worktree root when the case config asks for one, else repository root.
     pub(crate) path: PathBuf,
 }
 
@@ -20,8 +22,7 @@ impl TestRepo {
         tmp: &Path,
         path_var: &OsStr,
         case_folder: &Path,
-        origin_main: OriginMain,
-        ambiguous_origin_main: bool,
+        config: &CaseConfig,
     ) -> Result<Self, String> {
         let git = Git {
             tmp,
@@ -30,27 +31,40 @@ impl TestRepo {
         };
         fs::create_dir(&git.repo).map_err(common::path_error(&git.repo))?;
         git.run(&["init", "--quiet", "--initial-branch=main"])?;
-        commit_base(&git, origin_main)?;
-        if ambiguous_origin_main {
-            git.run(&["branch", "origin/main", "refs/remotes/origin/main"])?;
-        }
+        commit_base(&git, config)?;
         copy_inputs(case_folder, &git.repo)?;
         git.commit("head")?;
-        Ok(Self { path: git.repo })
+        let path = if config.worktree() {
+            add_worktree(&git)?
+        } else {
+            git.repo
+        };
+        Ok(Self { path })
     }
 }
 
-fn commit_base(git: &Git<'_>, origin_main: OriginMain) -> Result<(), String> {
+fn add_worktree(git: &Git<'_>) -> Result<PathBuf, String> {
+    let worktree = git.tmp.join(WORKTREE_FOLDER);
+    let arg = worktree.to_str().ok_or("non-UTF-8 temporary path")?;
+    git.run(&["worktree", "add", "--quiet", "--detach", arg])?;
+    Ok(worktree)
+}
+
+fn commit_base(git: &Git<'_>, config: &CaseConfig) -> Result<(), String> {
     for file in BASE_FILES {
         copy_file(Path::new(file), &git.repo.join(file))?;
     }
     write_file(&git.repo.join(BASE_WORKFLOW_PATH), BASE_WORKFLOW)?;
     git.commit("base")?;
-    match origin_main {
-        OriginMain::Base => git.run(&["update-ref", "refs/remotes/origin/main", "HEAD"]),
-        OriginMain::None => Ok(()),
-        OriginMain::Unrelated => commit_unrelated_origin_main(git),
+    match config.origin_main() {
+        OriginMain::Base => git.run(&["update-ref", "refs/remotes/origin/main", "HEAD"])?,
+        OriginMain::None => {}
+        OriginMain::Unrelated => commit_unrelated_origin_main(git)?,
     }
+    if config.ambiguous_origin_main() {
+        git.run(&["branch", "origin/main", "refs/remotes/origin/main"])?;
+    }
+    Ok(())
 }
 
 fn commit_unrelated_origin_main(git: &Git<'_>) -> Result<(), String> {

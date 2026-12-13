@@ -1,7 +1,7 @@
 use std::collections::BTreeMap;
 use std::fs;
 use std::io::ErrorKind;
-use std::path::{Path, PathBuf};
+use std::path::{Component, Path, PathBuf};
 use std::process::Command;
 
 use serde::Deserialize;
@@ -19,10 +19,12 @@ pub(crate) struct CaseConfig {
 #[serde(default, deny_unknown_fields)]
 struct ConfigFile {
     ambiguous_origin_main: bool,
+    current_dir: PathBuf,
     env: BTreeMap<String, String>,
     non_executable_commands: Vec<String>,
     origin_main: OriginMain,
     unavailable_commands: Vec<String>,
+    worktree: bool,
 }
 
 #[derive(Default, Deserialize, Clone, Copy)]
@@ -51,6 +53,17 @@ impl CaseConfig {
         self.file.ambiguous_origin_main
     }
 
+    pub(super) fn run_folder(&self, repo: &Path) -> Result<PathBuf, String> {
+        let folder = repo.join(&self.file.current_dir);
+        if !folder.is_dir() {
+            return Err(common::path_error(&self.path)(format!(
+                "current folder `{}` not found or not a folder",
+                self.file.current_dir.display()
+            )));
+        }
+        Ok(folder)
+    }
+
     pub(super) fn non_executable_commands(&self) -> &[String] {
         &self.file.non_executable_commands
     }
@@ -61,6 +74,10 @@ impl CaseConfig {
 
     pub(crate) fn unavailable_commands(&self) -> &[String] {
         &self.file.unavailable_commands
+    }
+
+    pub(super) fn worktree(&self) -> bool {
+        self.file.worktree
     }
 
     /// Variables already set on `command` by the harness are reserved, so call it after setting them.
@@ -82,6 +99,7 @@ impl CaseConfig {
 
 impl ConfigFile {
     fn check(&self, host_folders: &[PathBuf]) -> Result<(), String> {
+        check_current_dir(&self.current_dir)?;
         if let Some(name) = self
             .env
             .keys()
@@ -103,6 +121,16 @@ impl ConfigFile {
         }
         Ok(())
     }
+}
+
+fn check_current_dir(path: &Path) -> Result<(), String> {
+    if !path
+        .components()
+        .all(|component| matches!(component, Component::Normal(_) | Component::CurDir))
+    {
+        return Err(format!("invalid current folder `{}`", path.display()));
+    }
+    Ok(())
 }
 
 fn check_command_name(name: &str) -> Result<(), String> {
