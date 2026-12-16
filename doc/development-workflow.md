@@ -8,7 +8,7 @@ This part is done for all changes (functional or purely technical), except simpl
 implemented directly (see "Implementation").
 
 1. Run `gpex-specify` AI skill (generally `/gpex-specify <change description>`).
-    - Developer is interviewed by AI to obtain full functional and technical specifications.
+    - Developer is interviewed by AI on the significant functional and technical choices.
     - If the change needs several PRs, the specifications end with a `## Steps` section.
 2. Run `/gpex-review specs` until the skill reports that the review cycle can stop. Each run
    reviews `./tmp/specs.md`, confirms findings with the developer and applies them.
@@ -44,7 +44,6 @@ if they still exist. They help improve development workflow, skills and quality 
 
 | File                                           | Description                                                                                                  | Producer skill                             |
 |------------------------------------------------|--------------------------------------------------------------------------------------------------------------|--------------------------------------------|
-| `./tmp/implement-decisions.md`                 | Decisions taken by AI during an implementation                                                               | `gpex-implement` and `gpex-review changes` |
 | `./tmp/review-specs-findings-refused.md`       | Any specification review finding rejected for the specs file in its header (deleted on publish)              | `gpex-review specs`                        |
 | `./tmp/review-specs-findings-accepted.md`      | Any specification review finding accepted by the AI, then by the developer if confirmed (deleted on publish) | `gpex-review specs`                        |
 | `./tmp/review-changes-improvements-delayed.md` | Any deterministic check that could be enforced in the CI workflow                                            | `gpex-review changes`                      |

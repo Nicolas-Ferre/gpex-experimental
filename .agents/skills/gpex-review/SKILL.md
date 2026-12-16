@@ -196,15 +196,20 @@ A single sub-agent reads the specifications, explores the codebase and reviews t
 against all the criteria below, without starting other sub-agents.
 
 Apply all the `changes` sub-agent definitions except `Simplification` to the specifications
-instead of code changes, ignoring code-only checks. Also check that:
+instead of code changes, ignoring code-only checks. For specs, `Tests review` only checks that
+behaviors that cannot be covered by automated tests are waived in `## Decisions`. Also check
+that:
 
 - No statement is ambiguous or contradicts another.
-- `### Testing` lists only automated tests, and covers every automatable case of the functional
-  design and the edge cases.
+- The design covers every edge case of the change whose handling is a significant choice.
 - `### Architecture` and `### Module interactions` match real files and the existing organization.
 - Listed libraries exist on their registry with the stated version, and present no risk or better
   alternative.
 - The solution is the simplest possible.
+
+Findings adding or changing a choice only concern significant choices (see
+`## Significant choices` of `gpex-specify`). Non-significant choices stated in the specifications
+are reported for removal.
 
 You can challenge certain decisions if it makes sense. Entries of the settled sections (see
 `gpex-specify`) are already agreed with the user. Only challenge an entry with a `BLOCKER`, and
@@ -323,6 +328,8 @@ It refuses a finding when it is:
 - A finding objecting that a convention change (`AGENTS.md`, `doc/conventions/`) is outside the
   change scope: conventions can be improved in any branch.
 - A remedy whose only form is a new test runner, linter, or dependency.
+- `specs`: a finding adding or changing a choice that is not significant (see
+  `## Significant choices` of `gpex-specify`).
 
 For `specs`, code-only refusal criteria are ignored.
 
@@ -358,8 +365,8 @@ For `specs`, code-only refusal criteria are ignored.
         2. If the finding is accepted, replace its `Fix:` and snippet in the accepted file with the
            selected solution.
     4. `specs` only: when the user's refusal, answer or selected solution settles a point a
-       reviewer could raise again, ask for its reason if not given. Then record it in the matching
-       settled section (see `gpex-specify`) of the reviewed file.
+       reviewer could raise again, record it in the matching settled section of the reviewed
+       file, with its reason following the settled section rules of `gpex-specify`.
 2. List the findings kept without asking, with the reason or category applied, so the user can
    still review them.
 
