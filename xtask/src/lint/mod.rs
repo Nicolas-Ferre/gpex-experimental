@@ -1,3 +1,4 @@
+mod architecture;
 mod editorconfig_checker;
 mod git_diff;
 mod step;
@@ -12,7 +13,12 @@ use std::process::ExitCode;
 
 use step::Step;
 
-const STEPS: &[Step] = &[git_diff::STEP, editorconfig_checker::STEP, zizmor::STEP];
+const STEPS: &[Step] = &[
+    git_diff::STEP,
+    editorconfig_checker::STEP,
+    zizmor::STEP,
+    architecture::STEP,
+];
 
 pub(super) fn run() -> ExitCode {
     if fs::symlink_metadata(".git").is_err_and(|e| e.kind() == ErrorKind::NotFound) {

@@ -19,5 +19,8 @@
 
     1 finding: 0 informational, 0 low, 0 medium, 1 high
 ✗ zizmor
+── architecture
+    doc/architecture: not a folder
+✗ architecture
 
-exit code: 14
+exit code: 1

@@ -10,8 +10,6 @@ Snapshot tests compare a run output with expected files stored in the repository
 | `tests/<suite>/`             | Suite harness                                                    |
 | `tests/common/`              | Snapshot test runner and helpers shared by suite harnesses       |
 
-Case folder names: levels separated by `_`, words inside a level separated by `-`.
-
 ## Commands
 
 | Action               | Command                                                                 |
@@ -56,9 +54,7 @@ All fields are optional.
 
 ### Input files
 
-- Name hidden entries `dot_<name>` at top level: they are renamed to `.<name>`.
-- Do not add `action.y[a]ml` or `dependabot.y[a]ml` files: this repository's own zizmor run
-  would collect them.
+- Entries named `dot_<name>` are renamed to `.<name>`.
 
 ## `xtask` suite
 

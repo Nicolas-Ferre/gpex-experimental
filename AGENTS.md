@@ -16,7 +16,7 @@ Here are relevant folders and files:
 ├── .github/workflows/           # GitHub Actions workflows
 ├── doc/                         # Repository documentation
 │   ├── architecture/            # Module coupling diagrams
-│   ├── conventions/             # Coding and git conventions
+│   ├── conventions/             # Repository conventions
 │   └── testing.md               # Snapshot tests
 ├── test_cases/                  # Snapshot test cases
 ├── tests/                       # Snapshot test harnesses
@@ -37,7 +37,7 @@ Any documentation, comment or answer you write must follow these rules:
 
 ## Misc
 
-- Follow `doc/testing.md` for snapshot tests.
+- Follow `doc/testing.md` and `doc/conventions/test-cases.md` for snapshot tests.
 - Some of the `gh` commands are interactive, so use `--json` when possible.
 - Run the following configured checks from the repository root before finishing any change task:
     - `cargo xtask lint`
