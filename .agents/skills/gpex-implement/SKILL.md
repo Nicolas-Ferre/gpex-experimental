@@ -5,8 +5,6 @@ description: Implement a change.
 
 ## Preconditions
 
-- Never run the skill if not explicitly referenced by another skill or the user.
-
 ## Task
 
 Implement a change autonomously.

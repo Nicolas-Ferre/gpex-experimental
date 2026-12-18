@@ -1,4 +1,4 @@
-use std::ffi::OsStr;
+use std::ffi::{OsStr, OsString};
 use std::fs;
 use std::path::{Path, PathBuf};
 
@@ -121,20 +121,12 @@ fn copy_inputs(case_folder: &Path, repo: &Path) -> Result<(), String> {
         if lossy_name == config::FILE_NAME || common::is_expected_file(&lossy_name) {
             continue;
         }
-        let source = case_folder.join(&name);
-        let target_name = match name.to_str().and_then(|name| name.strip_prefix("dot_")) {
-            Some(suffix) if suffix.is_empty() || suffix == "git" || suffix.starts_with('.') => {
-                return Err(forbidden_input_error(&source));
-            }
-            Some(suffix) => format!(".{suffix}").into(),
-            None => name,
-        };
-        copy_entry(&source, &repo.join(target_name))?;
+        copy_entry(&case_folder.join(name), repo)?;
     }
     Ok(())
 }
 
-fn copy_entry(source: &Path, target: &Path) -> Result<(), String> {
+fn copy_entry(source: &Path, target_folder: &Path) -> Result<(), String> {
     let name = source.file_name().expect("input path has a file name");
     if name == ".DS_Store" {
         return Ok(());
@@ -142,15 +134,26 @@ fn copy_entry(source: &Path, target: &Path) -> Result<(), String> {
     if common::is_hidden(name) {
         return Err(forbidden_input_error(source));
     }
+    let target = target_folder.join(target_name(source, name)?);
     if !source.is_dir() {
-        return copy_file(source, target);
+        return copy_file(source, &target);
     }
-    fs::create_dir_all(target).map_err(common::path_error(target))?;
+    fs::create_dir_all(&target).map_err(common::path_error(&target))?;
     for entry in fs::read_dir(source).map_err(common::path_error(source))? {
         let name = entry.map_err(common::path_error(source))?.file_name();
-        copy_entry(&source.join(&name), &target.join(name))?;
+        copy_entry(&source.join(name), &target)?;
     }
     Ok(())
+}
+
+fn target_name(source: &Path, name: &OsStr) -> Result<OsString, String> {
+    match name.to_str().and_then(|name| name.strip_prefix("dot_")) {
+        Some(suffix) if suffix.is_empty() || suffix == "git" || suffix.starts_with('.') => {
+            Err(forbidden_input_error(source))
+        }
+        Some(suffix) => Ok(format!(".{suffix}").into()),
+        None => Ok(name.to_owned()),
+    }
 }
 
 fn forbidden_input_error(path: &Path) -> String {

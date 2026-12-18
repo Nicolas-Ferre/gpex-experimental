@@ -1,0 +1,10 @@
+✓ git-diff
+✓ editorconfig-checker
+── zizmor
+    No findings to report. Good job!
+✓ zizmor
+── architecture
+    doc/architecture: Not a directory (os error 20)
+✗ architecture
+
+exit code: 1
