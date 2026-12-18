@@ -1,6 +1,6 @@
-use std::fs;
+use std::ffi::OsStr;
+use std::fs::{self, DirEntry};
 use std::io::ErrorKind;
-use std::path::Path;
 
 use super::step::{Outcome, Step};
 
@@ -13,36 +13,50 @@ pub(super) const STEP: Step = Step {
 };
 
 fn run() -> Outcome {
-    let errors = entry_errors().unwrap_or_else(|error| vec![error]);
+    let mut errors = Vec::new();
+    let mut entries = folder_entries(&mut errors);
+    entries.sort_by_key(DirEntry::path);
+    errors.extend(entries.iter().filter_map(entry_error));
     Outcome {
         logs: errors.join("\n"),
         exit_code: u8::from(!errors.is_empty()),
     }
 }
 
-fn entry_errors() -> Result<Vec<String>, String> {
-    let folder_error = |e| format!("{FOLDER}: {e}");
+fn folder_entries(errors: &mut Vec<String>) -> Vec<DirEntry> {
     let entries = match fs::read_dir(FOLDER) {
         Ok(entries) => entries,
-        Err(e) if e.kind() == ErrorKind::NotFound => return Ok(Vec::new()),
-        Err(e) => return Err(folder_error(e)),
-    };
-    let mut errors = Vec::new();
-    for entry in entries {
-        let path = entry.map_err(folder_error)?.path();
-        if !is_hidden(&path) && !is_markdown_file(&path) {
-            errors.push(format!("{}: not a `*.md` file", path.display()));
+        Err(e) if e.kind() == ErrorKind::NotFound => return Vec::new(),
+        Err(e) if e.kind() == ErrorKind::NotADirectory => {
+            errors.push(format!("{FOLDER}: not a folder"));
+            return Vec::new();
         }
+        Err(e) => {
+            errors.push(format!("{FOLDER}: {e}"));
+            return Vec::new();
+        }
+    };
+    entries
+        .filter_map(|entry| {
+            entry
+                .map_err(|e| errors.push(format!("{FOLDER}: {e}")))
+                .ok()
+        })
+        .collect()
+}
+
+fn entry_error(entry: &DirEntry) -> Option<String> {
+    let path = entry.path();
+    let is_markdown = path.extension().is_some_and(|extension| extension == "md");
+    match entry.file_type() {
+        _ if is_hidden(&entry.file_name()) => None,
+        Ok(file_type) if file_type.is_symlink() => None,
+        Ok(file_type) if file_type.is_file() && is_markdown => None,
+        Ok(_) => Some(format!("{}: not a `*.md` file", path.display())),
+        Err(e) => Some(format!("{}: {e}", path.display())),
     }
-    errors.sort();
-    Ok(errors)
 }
 
-fn is_hidden(path: &Path) -> bool {
-    path.file_name()
-        .is_some_and(|name| name.as_encoded_bytes().starts_with(b"."))
-}
-
-fn is_markdown_file(path: &Path) -> bool {
-    path.extension().is_some_and(|extension| extension == "md") && path.is_file()
+fn is_hidden(name: &OsStr) -> bool {
+    name.as_encoded_bytes().starts_with(b".")
 }

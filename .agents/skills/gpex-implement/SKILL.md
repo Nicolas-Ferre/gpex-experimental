@@ -3,8 +3,6 @@ name: gpex-implement
 description: Implement a change.
 ---
 
-## Preconditions
-
 ## Task
 
 Implement a change autonomously.

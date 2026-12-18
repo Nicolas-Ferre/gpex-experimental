@@ -131,9 +131,6 @@ fn copy_entry(source: &Path, target_folder: &Path) -> Result<(), String> {
     if name == ".DS_Store" {
         return Ok(());
     }
-    if common::is_hidden(name) {
-        return Err(forbidden_input_error(source));
-    }
     let target = target_folder.join(target_name(source, name)?);
     if !source.is_dir() {
         return copy_file(source, &target);
@@ -152,6 +149,7 @@ fn target_name(source: &Path, name: &OsStr) -> Result<OsString, String> {
             Err(forbidden_input_error(source))
         }
         Some(suffix) => Ok(format!(".{suffix}").into()),
+        None if common::is_hidden(name) => Err(forbidden_input_error(source)),
         None => Ok(name.to_owned()),
     }
 }

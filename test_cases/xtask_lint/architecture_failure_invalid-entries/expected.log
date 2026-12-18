@@ -4,8 +4,8 @@
     No findings to report. Good job!
 ✓ zizmor
 ── architecture
-    doc/architecture/folder.md: not a `*.md` file
     doc/architecture/folder: not a `*.md` file
+    doc/architecture/folder.md: not a `*.md` file
     doc/architecture/uppercase-extension.MD: not a `*.md` file
     doc/architecture/wrong-extension.txt: not a `*.md` file
 ✗ architecture
