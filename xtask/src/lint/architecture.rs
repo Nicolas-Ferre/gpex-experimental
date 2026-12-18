@@ -1,6 +1,6 @@
 use std::ffi::OsStr;
 use std::fs::{self, DirEntry};
-use std::io::ErrorKind;
+use std::io::{self, ErrorKind};
 
 use super::step::{Outcome, Step};
 
@@ -13,8 +13,7 @@ pub(super) const STEP: Step = Step {
 };
 
 fn run() -> Outcome {
-    let mut errors = Vec::new();
-    let mut entries = folder_entries(&mut errors);
+    let (mut entries, mut errors) = folder_entries();
     entries.sort_by_key(DirEntry::path);
     errors.extend(entries.iter().filter_map(entry_error));
     Outcome {
@@ -23,26 +22,30 @@ fn run() -> Outcome {
     }
 }
 
-fn folder_entries(errors: &mut Vec<String>) -> Vec<DirEntry> {
-    let entries = match fs::read_dir(FOLDER) {
-        Ok(entries) => entries,
-        Err(e) if e.kind() == ErrorKind::NotFound => return Vec::new(),
-        Err(e) if e.kind() == ErrorKind::NotADirectory => {
-            errors.push(format!("{FOLDER}: not a folder"));
-            return Vec::new();
-        }
-        Err(e) => {
-            errors.push(format!("{FOLDER}: {e}"));
-            return Vec::new();
-        }
+/// Returns the readable entries, then the read errors.
+fn folder_entries() -> (Vec<DirEntry>, Vec<String>) {
+    let read_dir = match fs::read_dir(FOLDER) {
+        Ok(read_dir) => read_dir,
+        Err(e) => return (Vec::new(), folder_error(&e).into_iter().collect()),
     };
-    entries
-        .filter_map(|entry| {
-            entry
-                .map_err(|e| errors.push(format!("{FOLDER}: {e}")))
-                .ok()
-        })
-        .collect()
+    let mut entries = Vec::new();
+    let mut errors = Vec::new();
+    for entry in read_dir {
+        match entry {
+            Ok(entry) => entries.push(entry),
+            Err(e) => errors.push(format!("{FOLDER}: {e}")),
+        }
+    }
+    (entries, errors)
+}
+
+/// A missing folder is not an error.
+fn folder_error(error: &io::Error) -> Option<String> {
+    match error.kind() {
+        ErrorKind::NotFound => None,
+        ErrorKind::NotADirectory => Some(format!("{FOLDER}: not a folder")),
+        _ => Some(format!("{FOLDER}: {error}")),
+    }
 }
 
 fn entry_error(entry: &DirEntry) -> Option<String> {
