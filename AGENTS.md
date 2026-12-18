@@ -15,6 +15,7 @@ Here are relevant folders and files:
 ├── .github/actions/             # Reusable composite actions
 ├── .github/workflows/           # GitHub Actions workflows
 ├── doc/                         # Repository documentation
+│   ├── architecture/            # Module coupling diagrams
 │   ├── conventions/             # Coding and git conventions
 │   └── testing.md               # Snapshot tests
 ├── test_cases/                  # Snapshot test cases
