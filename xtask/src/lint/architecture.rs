@@ -13,30 +13,21 @@ pub(super) const STEP: Step = Step {
 };
 
 fn run() -> Outcome {
-    let (mut entries, mut errors) = folder_entries();
-    entries.sort_by_key(DirEntry::path);
-    errors.extend(entries.iter().filter_map(entry_error));
+    let errors: Vec<String> = match folder_entries() {
+        Ok(entries) => entries.iter().filter_map(entry_error).collect(),
+        Err(e) => folder_error(&e).into_iter().collect(),
+    };
     Outcome {
         logs: errors.join("\n"),
         exit_code: u8::from(!errors.is_empty()),
     }
 }
 
-/// Returns the readable entries, then the read errors.
-fn folder_entries() -> (Vec<DirEntry>, Vec<String>) {
-    let read_dir = match fs::read_dir(FOLDER) {
-        Ok(read_dir) => read_dir,
-        Err(e) => return (Vec::new(), folder_error(&e).into_iter().collect()),
-    };
-    let mut entries = Vec::new();
-    let mut errors = Vec::new();
-    for entry in read_dir {
-        match entry {
-            Ok(entry) => entries.push(entry),
-            Err(e) => errors.push(format!("{FOLDER}: {e}")),
-        }
-    }
-    (entries, errors)
+/// Returns the entries sorted by path, unreadable ones first.
+fn folder_entries() -> io::Result<Vec<io::Result<DirEntry>>> {
+    let mut entries: Vec<_> = fs::read_dir(FOLDER)?.collect();
+    entries.sort_by_key(|entry| entry.as_ref().ok().map(DirEntry::path));
+    Ok(entries)
 }
 
 /// A missing folder is not an error.
@@ -48,7 +39,14 @@ fn folder_error(error: &io::Error) -> Option<String> {
     }
 }
 
-fn entry_error(entry: &DirEntry) -> Option<String> {
+fn entry_error(entry: &io::Result<DirEntry>) -> Option<String> {
+    match entry {
+        Ok(entry) => readable_entry_error(entry),
+        Err(e) => Some(format!("{FOLDER}: {e}")),
+    }
+}
+
+fn readable_entry_error(entry: &DirEntry) -> Option<String> {
     let path = entry.path();
     let is_markdown = path.extension().is_some_and(|extension| extension == "md");
     match entry.file_type() {
