@@ -1,7 +1,7 @@
 use std::env;
-use std::ffi::OsString;
+use std::ffi::{OsStr, OsString};
 use std::fs;
-use std::os::unix::fs::{self as unix_fs, PermissionsExt};
+use std::io;
 use std::path::{Path, PathBuf};
 
 use crate::common;
@@ -16,9 +16,8 @@ pub(crate) fn join(folders: &[PathBuf]) -> Result<OsString, String> {
     env::join_paths(folders).map_err(|e| format!("PATH: {e}"))
 }
 
-pub(crate) fn contains_command(folder: &Path, name: impl AsRef<Path>) -> bool {
-    fs::metadata(folder.join(name))
-        .is_ok_and(|metadata| metadata.is_file() && metadata.permissions().mode() & 0o111 != 0)
+pub(crate) fn contains_command(folder: &Path, name: impl AsRef<OsStr>) -> bool {
+    which::which_in(name, Some(folder), folder).is_ok()
 }
 
 pub(crate) fn without_commands(
@@ -52,9 +51,8 @@ pub(super) fn with_non_executable_files(
     fs::create_dir(&folder).map_err(common::path_error(&folder))?;
     for name in names {
         let file = folder.join(name);
+        // Only Unix has an execute bit: Windows sees them as commands only with an extension.
         fs::write(&file, "").map_err(common::path_error(&file))?;
-        fs::set_permissions(&file, fs::Permissions::from_mode(0o644))
-            .map_err(common::path_error(&file))?;
     }
     let mut folders = vec![folder];
     folders.extend(env::split_paths(&path_var));
@@ -66,11 +64,32 @@ fn link_executables(folder: &Path, target: &Path, excluded: &[String]) -> Result
     for entry in fs::read_dir(folder).map_err(common::path_error(folder))? {
         let name = entry.map_err(common::path_error(folder))?.file_name();
         if contains_command(folder, &name)
-            && !excluded.iter().any(|command| name == command.as_str())
+            && !excluded
+                .iter()
+                .any(|command| is_command_file(&name, command))
         {
             let link = target.join(&name);
-            unix_fs::symlink(folder.join(&name), &link).map_err(common::path_error(&link))?;
+            symlink(&folder.join(&name), &link).map_err(common::path_error(&link))?;
         }
     }
     Ok(())
+}
+
+/// On Windows, `PATHEXT` executables also match (e.g. `zizmor.exe` for `zizmor`).
+fn is_command_file(name: &OsStr, command: &str) -> bool {
+    name == command
+        || (cfg!(windows)
+            && Path::new(name)
+                .file_stem()
+                .is_some_and(|stem| stem.eq_ignore_ascii_case(command)))
+}
+
+#[cfg(unix)]
+fn symlink(original: &Path, link: &Path) -> io::Result<()> {
+    std::os::unix::fs::symlink(original, link)
+}
+
+#[cfg(windows)]
+fn symlink(original: &Path, link: &Path) -> io::Result<()> {
+    std::os::windows::fs::symlink_file(original, link)
 }

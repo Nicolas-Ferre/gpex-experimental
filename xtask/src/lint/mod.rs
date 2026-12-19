@@ -4,11 +4,8 @@ mod git_diff;
 mod step;
 mod zizmor;
 
-use std::env;
 use std::fs;
 use std::io::ErrorKind;
-use std::os::unix::fs::PermissionsExt;
-use std::path::Path;
 use std::process::ExitCode;
 
 use step::Step;
@@ -42,23 +39,12 @@ fn check_tools() -> bool {
     let missing_tools: Vec<_> = STEPS
         .iter()
         .filter_map(|step| step.tool)
-        .filter(|tool| !is_installed(tool))
+        .filter(|tool| step::resolve(tool).is_none())
         .collect();
     for tool in &missing_tools {
         eprintln!("error: {tool} is not installed");
     }
     missing_tools.is_empty()
-}
-
-fn is_installed(tool: &str) -> bool {
-    env::var_os("PATH").is_some_and(|path| {
-        env::split_paths(&path).any(|folder| is_executable_file(&folder.join(tool)))
-    })
-}
-
-fn is_executable_file(path: &Path) -> bool {
-    fs::metadata(path)
-        .is_ok_and(|metadata| metadata.is_file() && metadata.permissions().mode() & 0o111 != 0)
 }
 
 fn run_step(step: &Step) -> u8 {

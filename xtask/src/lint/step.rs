@@ -1,6 +1,7 @@
 use std::ffi::OsStr;
 use std::fmt::Write;
 use std::io::{self, Read};
+use std::path::PathBuf;
 use std::process::{Command, ExitStatus};
 
 pub(super) struct Step {
@@ -24,10 +25,19 @@ pub(super) fn run_after<'a>(
     args: impl IntoIterator<Item = &'a OsStr>,
     mut logs: Vec<u8>,
 ) -> Outcome {
-    let mut command = Command::new(tool);
+    let mut command = command(tool);
     command.args(args);
     let result = run_with_logs(command, &mut logs);
     outcome(tool, &logs, result)
+}
+
+/// Unlike `Command::new`, also finds `PATHEXT` programs (e.g. `*.cmd`) on Windows.
+pub(super) fn resolve(tool: &str) -> Option<PathBuf> {
+    which::which(tool).ok().filter(|path| path.is_file())
+}
+
+pub(super) fn command(tool: &str) -> Command {
+    Command::new(resolve(tool).unwrap_or_else(|| tool.into()))
 }
 
 pub(super) fn outcome(tool: &str, logs: &[u8], result: io::Result<ExitStatus>) -> Outcome {
