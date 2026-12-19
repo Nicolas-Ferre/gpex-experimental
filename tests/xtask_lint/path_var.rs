@@ -17,7 +17,7 @@ pub(crate) fn join(folders: &[PathBuf]) -> Result<OsString, String> {
 }
 
 pub(crate) fn contains_command(folder: &Path, name: impl AsRef<OsStr>) -> bool {
-    env::join_paths([folder]).is_ok_and(|path| which::which_in(name, Some(path), folder).is_ok())
+    which::which_in(name, Some(folder), folder).is_ok()
 }
 
 pub(crate) fn without_commands(

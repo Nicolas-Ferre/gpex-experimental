@@ -1,6 +1,7 @@
 use std::ffi::OsStr;
 use std::fmt::Write;
 use std::io::{self, Read};
+use std::path::PathBuf;
 use std::process::{Command, ExitStatus};
 
 pub(super) struct Step {
@@ -30,9 +31,13 @@ pub(super) fn run_after<'a>(
     outcome(tool, &logs, result)
 }
 
-/// Resolved like the tool check, so `PATHEXT` programs also run on Windows.
+/// Unlike `Command::new`, also finds `PATHEXT` programs (e.g. `*.cmd`) on Windows.
+pub(super) fn resolve(tool: &str) -> Option<PathBuf> {
+    which::which(tool).ok().filter(|path| path.is_file())
+}
+
 pub(super) fn command(tool: &str) -> Command {
-    Command::new(which::which(tool).unwrap_or_else(|_| tool.into()))
+    Command::new(resolve(tool).unwrap_or_else(|| tool.into()))
 }
 
 pub(super) fn outcome(tool: &str, logs: &[u8], result: io::Result<ExitStatus>) -> Outcome {
