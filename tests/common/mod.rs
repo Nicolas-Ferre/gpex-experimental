@@ -68,6 +68,12 @@ pub(super) fn isolated_command(
         .env("HOME", home)
         .env("LC_ALL", "C")
         .env("GIT_CONFIG_NOSYSTEM", "1");
+    // Windows needs them to find executables (`PATHEXT`) and to run most programs (`SystemRoot`).
+    for name in ["PATHEXT", "SystemRoot"] {
+        if let Some(value) = env::var_os(name) {
+            command.env(name, value);
+        }
+    }
     command
 }
 
