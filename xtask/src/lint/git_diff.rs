@@ -1,7 +1,6 @@
 use std::env;
 use std::ffi::{OsStr, OsString};
 use std::fmt::Write;
-use std::process::Command;
 
 use super::step::{self, Outcome, Step};
 
@@ -30,7 +29,7 @@ fn diff_base() -> Result<(OsString, Vec<u8>), Outcome> {
     if let Some(base_ref) = env::var_os("BASE_REF").filter(|base_ref| !base_ref.is_empty()) {
         return Ok((base_ref, Vec::new()));
     }
-    let output = Command::new(TOOL)
+    let output = step::command(TOOL)
         .args(["merge-base", "HEAD", DEFAULT_BASE])
         .output()
         .map_err(|e| step::outcome(TOOL, &[], Err(e)))?;

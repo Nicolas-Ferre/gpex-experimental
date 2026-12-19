@@ -13,18 +13,15 @@ rustup toolchain install
 brew install editorconfig-checker
 ```
 
-### Linux
+### Linux (Debian, Ubuntu)
 
 ```shell
-sudo apt-get install -y build-essential
+sudo apt-get update
+sudo apt-get install -y build-essential curl
 curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh -s -- --default-toolchain none
 . "$HOME/.cargo/env"
 rustup toolchain install
-sudo rm -rf /usr/local/go
-curl --proto '=https' --tlsv1.2 -sSfL https://go.dev/dl/go1.27.5.linux-amd64.tar.gz | sudo tar -C /usr/local -xz
-grep -qs 'go/bin' "$HOME/.profile" || echo 'export PATH="$PATH:/usr/local/go/bin:$HOME/go/bin"' >> "$HOME/.profile"
-. "$HOME/.profile"
-go install github.com/editorconfig-checker/editorconfig-checker/v4/cmd/editorconfig-checker@latest
+curl --proto '=https' --tlsv1.2 -sSfL https://github.com/editorconfig-checker/editorconfig-checker/releases/download/v4.0.2/editorconfig-checker-linux-amd64.tar.gz | sudo tar -C /usr/local/bin -xz editorconfig-checker
 ```
 
 ### Windows

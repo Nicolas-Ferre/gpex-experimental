@@ -24,10 +24,15 @@ pub(super) fn run_after<'a>(
     args: impl IntoIterator<Item = &'a OsStr>,
     mut logs: Vec<u8>,
 ) -> Outcome {
-    let mut command = Command::new(which::which(tool).unwrap_or_else(|_| tool.into()));
+    let mut command = command(tool);
     command.args(args);
     let result = run_with_logs(command, &mut logs);
     outcome(tool, &logs, result)
+}
+
+/// Resolved like the tool check, so `PATHEXT` programs also run on Windows.
+pub(super) fn command(tool: &str) -> Command {
+    Command::new(which::which(tool).unwrap_or_else(|_| tool.into()))
 }
 
 pub(super) fn outcome(tool: &str, logs: &[u8], result: io::Result<ExitStatus>) -> Outcome {

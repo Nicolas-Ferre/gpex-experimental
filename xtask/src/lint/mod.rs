@@ -39,7 +39,7 @@ fn check_tools() -> bool {
     let missing_tools: Vec<_> = STEPS
         .iter()
         .filter_map(|step| step.tool)
-        .filter(|tool| which::which(tool).is_err())
+        .filter(|tool| !which::which(tool).is_ok_and(|path| path.is_file()))
         .collect();
     for tool in &missing_tools {
         eprintln!("error: {tool} is not installed");

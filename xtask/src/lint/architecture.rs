@@ -1,6 +1,7 @@
 use std::ffi::OsStr;
 use std::fs::{self, DirEntry};
 use std::io::{self, ErrorKind};
+use std::path::Path;
 
 use super::step::{Outcome, Step};
 
@@ -47,12 +48,14 @@ fn entry_error(entry: &io::Result<DirEntry>) -> Option<String> {
 }
 
 fn listed_entry_error(entry: &DirEntry) -> Option<String> {
-    if is_hidden(&entry.file_name()) {
+    let name = entry.file_name();
+    if is_hidden(&name) {
         return None;
     }
-    let path = entry.path();
-    let is_markdown = path.extension().is_some_and(|extension| extension == "md");
-    let shown_path = format!("{FOLDER}/{}", entry.file_name().display());
+    let is_markdown = Path::new(&name)
+        .extension()
+        .is_some_and(|extension| extension == "md");
+    let shown_path = format!("{FOLDER}/{}", name.display());
     match entry.file_type() {
         Ok(file_type) if file_type.is_symlink() => None,
         Ok(file_type) if file_type.is_file() && is_markdown => None,

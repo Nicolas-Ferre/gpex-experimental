@@ -17,7 +17,7 @@ pub(crate) fn join(folders: &[PathBuf]) -> Result<OsString, String> {
 }
 
 pub(crate) fn contains_command(folder: &Path, name: impl AsRef<OsStr>) -> bool {
-    which::which_in(name, Some(folder), folder).is_ok()
+    env::join_paths([folder]).is_ok_and(|path| which::which_in(name, Some(path), folder).is_ok())
 }
 
 pub(crate) fn without_commands(
@@ -50,8 +50,8 @@ pub(super) fn with_non_executable_files(
     let folder = tmp.join("non-executable");
     fs::create_dir(&folder).map_err(common::path_error(&folder))?;
     for name in names {
-        // Only Unix has an execute bit: Windows never sees these files as commands.
         let file = folder.join(name);
+        // Only Unix has an execute bit: Windows sees them as commands only with an extension.
         fs::write(&file, "").map_err(common::path_error(&file))?;
     }
     let mut folders = vec![folder];
@@ -78,10 +78,10 @@ fn link_executables(folder: &Path, target: &Path, excluded: &[String]) -> Result
 /// On Windows, `PATHEXT` executables also match (e.g. `zizmor.exe` for `zizmor`).
 fn is_command_file(name: &OsStr, command: &str) -> bool {
     name == command
-        || cfg!(windows)
+        || (cfg!(windows)
             && Path::new(name)
                 .file_stem()
-                .is_some_and(|stem| stem == command)
+                .is_some_and(|stem| stem.eq_ignore_ascii_case(command)))
 }
 
 #[cfg(unix)]

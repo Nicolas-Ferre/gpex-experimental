@@ -32,11 +32,11 @@ Format: `<step>_<situation>[_<variant>]` (e.g. `git-diff_failure_base-ref-head`)
 
 ### Case folder content
 
-| Entry          | Content                                                                                                                                                  |
-|----------------|----------------------------------------------------------------------------------------------------------------------------------------------------------|
-| `expected.log` | stdout and stderr (with `\` replaced by `/` on Windows), then `exit code: <n>`. Created with the CI linter versions (`.github/actions/install-linters/`) |
-| `case.json`    | Optional config                                                                                                                                          |
-| Others         | Input files                                                                                                                                              |
+| Entry          | Content                                                                                                            |
+|----------------|--------------------------------------------------------------------------------------------------------------------|
+| `expected.log` | stdout and stderr, then `exit code: <n>`. Created with the CI linter versions (`.github/actions/install-linters/`) |
+| `case.json`    | Optional config                                                                                                    |
+| Others         | Input files                                                                                                        |
 
 ### `case.json`
 

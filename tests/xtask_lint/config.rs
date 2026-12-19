@@ -1,7 +1,7 @@
 use std::collections::BTreeMap;
 use std::fs;
 use std::io::ErrorKind;
-use std::path::{Component, Path, PathBuf};
+use std::path::{self, Component, Path, PathBuf};
 use std::process::Command;
 
 use serde::Deserialize;
@@ -134,7 +134,7 @@ fn check_current_dir(path: &Path) -> Result<(), String> {
 }
 
 fn check_command_name(name: &str) -> Result<(), String> {
-    if matches!(name, "" | "." | "..") || name.contains(std::path::is_separator) {
+    if matches!(name, "" | "." | "..") || name.contains(path::is_separator) {
         return Err(format!("invalid command name `{name}`"));
     }
     Ok(())
