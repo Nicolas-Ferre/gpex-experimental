@@ -50,13 +50,16 @@ fn listed_entry_error(entry: &DirEntry) -> Option<String> {
     if is_hidden(&entry.file_name()) {
         return None;
     }
-    let path = entry.path();
-    let is_markdown = path.extension().is_some_and(|extension| extension == "md");
+    let is_markdown = entry
+        .path()
+        .extension()
+        .is_some_and(|extension| extension == "md");
+    let path = format!("{FOLDER}/{}", entry.file_name().display());
     match entry.file_type() {
         Ok(file_type) if file_type.is_symlink() => None,
         Ok(file_type) if file_type.is_file() && is_markdown => None,
-        Ok(_) => Some(format!("{}: not a `*.md` file", path.display())),
-        Err(e) => Some(format!("{}: {e}", path.display())),
+        Ok(_) => Some(format!("{path}: not a `*.md` file")),
+        Err(e) => Some(format!("{path}: {e}")),
     }
 }
 

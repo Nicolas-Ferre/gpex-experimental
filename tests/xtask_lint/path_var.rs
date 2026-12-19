@@ -1,7 +1,7 @@
 use std::env;
-use std::ffi::OsString;
+use std::ffi::{OsStr, OsString};
 use std::fs;
-use std::os::unix::fs::{self as unix_fs, PermissionsExt};
+use std::io;
 use std::path::{Path, PathBuf};
 
 use crate::common;
@@ -16,9 +16,8 @@ pub(crate) fn join(folders: &[PathBuf]) -> Result<OsString, String> {
     env::join_paths(folders).map_err(|e| format!("PATH: {e}"))
 }
 
-pub(crate) fn contains_command(folder: &Path, name: impl AsRef<Path>) -> bool {
-    fs::metadata(folder.join(name))
-        .is_ok_and(|metadata| metadata.is_file() && metadata.permissions().mode() & 0o111 != 0)
+pub(crate) fn contains_command(folder: &Path, name: impl AsRef<OsStr>) -> bool {
+    which::which_in(name, Some(folder), folder).is_ok()
 }
 
 pub(crate) fn without_commands(
@@ -53,8 +52,6 @@ pub(super) fn with_non_executable_files(
     for name in names {
         let file = folder.join(name);
         fs::write(&file, "").map_err(common::path_error(&file))?;
-        fs::set_permissions(&file, fs::Permissions::from_mode(0o644))
-            .map_err(common::path_error(&file))?;
     }
     let mut folders = vec![folder];
     folders.extend(env::split_paths(&path_var));
@@ -65,12 +62,24 @@ fn link_executables(folder: &Path, target: &Path, excluded: &[String]) -> Result
     fs::create_dir(target).map_err(common::path_error(target))?;
     for entry in fs::read_dir(folder).map_err(common::path_error(folder))? {
         let name = entry.map_err(common::path_error(folder))?.file_name();
+        // The stem matches `PATHEXT` executables on Windows (e.g. `zizmor.exe` for `zizmor`).
+        let stem = Path::new(&name).file_stem().unwrap_or_default();
         if contains_command(folder, &name)
-            && !excluded.iter().any(|command| name == command.as_str())
+            && !excluded.iter().any(|command| stem == command.as_str())
         {
             let link = target.join(&name);
-            unix_fs::symlink(folder.join(&name), &link).map_err(common::path_error(&link))?;
+            symlink(&folder.join(&name), &link).map_err(common::path_error(&link))?;
         }
     }
     Ok(())
+}
+
+#[cfg(unix)]
+fn symlink(original: &Path, link: &Path) -> io::Result<()> {
+    std::os::unix::fs::symlink(original, link)
+}
+
+#[cfg(windows)]
+fn symlink(original: &Path, link: &Path) -> io::Result<()> {
+    std::os::windows::fs::symlink_file(original, link)
 }

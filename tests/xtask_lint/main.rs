@@ -41,6 +41,7 @@ fn run_case(xtask: &Path, case_folder: &Path) -> Result<BTreeMap<String, String>
         .env("NO_COLOR", "1")
         .env("ZIZMOR_OFFLINE", "true");
     config.add_env(&mut command)?;
-    let output = common::run_with_shared_output(command)?;
+    // Linters print native paths: snapshots must hold on Windows.
+    let output = common::run_with_shared_output(command)?.replace('\\', "/");
     Ok(BTreeMap::from([(EXPECTED_FILE.into(), output)]))
 }
