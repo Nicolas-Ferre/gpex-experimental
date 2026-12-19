@@ -50,6 +50,7 @@ pub(super) fn with_non_executable_files(
     let folder = tmp.join("non-executable");
     fs::create_dir(&folder).map_err(common::path_error(&folder))?;
     for name in names {
+        // Only Unix has an execute bit: Windows never sees these files as commands.
         let file = folder.join(name);
         fs::write(&file, "").map_err(common::path_error(&file))?;
     }
@@ -62,16 +63,25 @@ fn link_executables(folder: &Path, target: &Path, excluded: &[String]) -> Result
     fs::create_dir(target).map_err(common::path_error(target))?;
     for entry in fs::read_dir(folder).map_err(common::path_error(folder))? {
         let name = entry.map_err(common::path_error(folder))?.file_name();
-        // The stem matches `PATHEXT` executables on Windows (e.g. `zizmor.exe` for `zizmor`).
-        let stem = Path::new(&name).file_stem().unwrap_or_default();
         if contains_command(folder, &name)
-            && !excluded.iter().any(|command| stem == command.as_str())
+            && !excluded
+                .iter()
+                .any(|command| is_command_file(&name, command))
         {
             let link = target.join(&name);
             symlink(&folder.join(&name), &link).map_err(common::path_error(&link))?;
         }
     }
     Ok(())
+}
+
+/// On Windows, `PATHEXT` executables also match (e.g. `zizmor.exe` for `zizmor`).
+fn is_command_file(name: &OsStr, command: &str) -> bool {
+    name == command
+        || cfg!(windows)
+            && Path::new(name)
+                .file_stem()
+                .is_some_and(|stem| stem == command)
 }
 
 #[cfg(unix)]

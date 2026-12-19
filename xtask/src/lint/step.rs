@@ -24,7 +24,7 @@ pub(super) fn run_after<'a>(
     args: impl IntoIterator<Item = &'a OsStr>,
     mut logs: Vec<u8>,
 ) -> Outcome {
-    let mut command = Command::new(tool);
+    let mut command = Command::new(which::which(tool).unwrap_or_else(|_| tool.into()));
     command.args(args);
     let result = run_with_logs(command, &mut logs);
     outcome(tool, &logs, result)

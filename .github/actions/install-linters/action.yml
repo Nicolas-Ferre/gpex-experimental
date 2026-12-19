@@ -11,4 +11,4 @@ runs:
 
     - name: Install zizmor
       shell: bash
-      run: cargo install --locked zizmor --version 1.31.1
+      run: pip install --require-hashes -r .github/requirements-lint.txt

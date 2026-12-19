@@ -134,7 +134,7 @@ fn check_current_dir(path: &Path) -> Result<(), String> {
 }
 
 fn check_command_name(name: &str) -> Result<(), String> {
-    if matches!(name, "" | "." | "..") || name.contains('/') {
+    if matches!(name, "" | "." | "..") || name.contains(std::path::is_separator) {
         return Err(format!("invalid command name `{name}`"));
     }
     Ok(())
