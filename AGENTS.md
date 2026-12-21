@@ -23,21 +23,9 @@ Here are relevant folders and files:
 └── xtask/                       # `cargo xtask` development tasks CLI
 ```
 
-## Writing style
+## Rules
 
-Any documentation, comment or answer you write must follow these rules:
-
-- Be as concise as possible.
-- Be straight to the point.
-- Be readable and easily understandable by a human.
-- Be clear for anyone that has not checked repository content and code.
-- Do not duplicate information.
-- Keep sentences short: split a sentence chaining more than two comma-separated clauses (list
-  items excepted).
-
-## Misc
-
-- Follow `doc/testing.md` and `doc/conventions/test-cases.md` for snapshot tests.
+- Follow `doc/conventions/` in any change, documentation, comment or answer.
 - Some of the `gh` commands are interactive, so use `--json` when possible.
 - Run the following configured checks from the repository root before finishing any change task:
     - `cargo xtask lint`

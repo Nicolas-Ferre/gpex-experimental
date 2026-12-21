@@ -163,9 +163,7 @@ Check local code quality issues, such as:
 - inconsistent styling
 - bad practices
 - performance improvements
-- not followed conventions defined in `AGENTS.md` files
 - not followed conventions defined in `doc/conventions/` files
-- not followed conventions defined in `Conventions` section from `gpex-implement` skill
 - not up-to-date documentation
 - typos or weird formulations
 
@@ -226,10 +224,9 @@ finding must state what its class requires:
   wrong result: bug, crash, security hole, data loss/corruption, broken build or tests,
   legal/compliance breach.
   Must be fixed.
-- `REQUIRED`: the cited written rule that is violated (`AGENTS.md`, `doc/conventions/`,
-  skill conventions such as `Conventions` of `gpex-implement`, API contract, ...). The violation
-  must be objectively checkable: citing a general principle (conciseness, simplicity, readability,
-  style) gives at most `SUGGESTION`.
+- `REQUIRED`: the cited written rule that is violated (`doc/conventions/`, skill rules, API
+  contract, ...). The violation must be objectively checkable: citing a general principle
+  (conciseness, simplicity, readability, style) gives at most `SUGGESTION`.
   Must be fixed, or the rule explicitly waived (refused with a reason naming the waiver, or
   waived in `## Decisions` of the specifications).
 - `SUGGESTION`: a concrete cost the fix avoids (duplication with file X, a function that will
@@ -325,8 +322,8 @@ It refuses a finding when it is:
 - A finding adding a comment that restates the code. A comment that records a non-obvious
   constraint can be kept.
 - An edit to code the change does not need to touch.
-- A finding objecting that a convention change (`AGENTS.md`, `doc/conventions/`) is outside the
-  change scope: conventions can be improved in any branch.
+- A finding objecting that a convention change (`doc/conventions/`) is outside the change
+  scope: conventions can be improved in any branch.
 - A remedy whose only form is a new test runner, linter, or dependency.
 - `specs`: a finding adding or changing a choice that is not significant (see
   `## Significant choices` of `gpex-specify`).
