@@ -16,9 +16,10 @@ Implement a change autonomously.
    `./tmp/implement-plan.md`.
 4. Apply the plan from `./tmp/implement-plan.md`.
 5. Simplify the applied change following `#### Simplification` of `gpex-review`.
-6. Check the applied change against the settled sections (see `gpex-specify`) of the
-   specifications (see `## Change context`), if any, and the conventions of `doc/conventions/`,
-   except those waived in `## Decisions` of the specifications. Fix every violation.
+6. Check the applied change against the following and fix every violation:
+    - The settled sections (see `gpex-specify`) of the specifications (see `## Change context`),
+      if any.
+    - `doc/conventions/`, except rules waived in `## Decisions` of the specifications.
 
 ## Change context
 
