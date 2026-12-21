@@ -11,8 +11,10 @@
     doc/architecture/invalid-paths.md:24: invalid folder path `src/./lint`
     doc/architecture/invalid-paths.md:31: invalid folder path `/src`
     doc/architecture/invalid-paths.md:38: invalid folder path `src//lint`
-    doc/architecture/invalid-paths.md:45: invalid folder path ``
-    doc/architecture/other-file.md:3: duplicate folder heading `src/lint`
+    doc/architecture/invalid-paths.md:45: empty folder path
+    doc/architecture/invalid-paths.md:52: invalid folder path `..\src`
+    doc/architecture/invalid-paths.md:59: invalid folder path `C:/src`
+    doc/architecture/other-file-duplicate.md:3: duplicate folder heading `src/lint`
 ✗ architecture
 
 exit code: 1

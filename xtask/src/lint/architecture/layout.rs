@@ -8,27 +8,27 @@ pub(super) struct Section<'a> {
 }
 
 #[derive(Clone, Copy, PartialEq)]
-enum Expected {
+enum Expected<'a> {
     Title,
     TitleBlank,
     Heading,
-    HeadingBlank,
+    HeadingBlank(&'a str),
     Fence,
     Diagram,
     SectionEnd,
 }
 
-impl Expected {
+impl<'a> Expected<'a> {
     /// `None` when `line` is not the expected one.
-    fn next(self, line: &str) -> Option<Self> {
+    fn next(self, line: &'a str) -> Option<Self> {
         match self {
             Self::Title => line
                 .strip_prefix("# ")
                 .is_some_and(|title| !title.is_empty())
                 .then_some(Self::TitleBlank),
             Self::TitleBlank | Self::SectionEnd => line.is_empty().then_some(Self::Heading),
-            Self::Heading => folder(line).map(|_| Self::HeadingBlank),
-            Self::HeadingBlank => line.is_empty().then_some(Self::Fence),
+            Self::Heading => folder(line).map(Self::HeadingBlank),
+            Self::HeadingBlank(_) => line.is_empty().then_some(Self::Fence),
             Self::Fence => (line == FENCE).then_some(Self::Diagram),
             Self::Diagram if line == CLOSING_FENCE => Some(Self::SectionEnd),
             Self::Diagram => Some(Self::Diagram),
@@ -38,7 +38,7 @@ impl Expected {
     fn description(self) -> &'static str {
         match self {
             Self::Title => "# <title>",
-            Self::TitleBlank | Self::HeadingBlank | Self::SectionEnd => "blank",
+            Self::TitleBlank | Self::HeadingBlank(_) | Self::SectionEnd => "blank",
             Self::Heading => "## `<folder>`",
             Self::Fence => FENCE,
             Self::Diagram => CLOSING_FENCE,
@@ -46,29 +46,26 @@ impl Expected {
     }
 }
 
-/// Error: first line not matching the layout, or last line when the file ends too early.
 pub(super) fn sections<'a>(path: &'a str, content: &'a str) -> Result<Vec<Section<'a>>, String> {
-    let error = |line: usize, expected: Expected| {
+    let error = |line: usize, expected: Expected<'_>| {
         format!("{path}:{line}: expected {} line", expected.description())
     };
     let mut expected = Expected::Title;
     let mut sections = Vec::new();
-    for (index, line) in content.lines().enumerate() {
-        let next = expected
-            .next(line)
-            .ok_or_else(|| error(index + 1, expected))?;
-        if let (Expected::Heading, Some(folder)) = (expected, folder(line)) {
+    let mut last_line = 1;
+    for (number, line) in (1..).zip(content.lines()) {
+        expected = expected.next(line).ok_or_else(|| error(number, expected))?;
+        if let Expected::HeadingBlank(folder) = expected {
             sections.push(Section {
                 path,
-                heading_line: index + 1,
+                heading_line: number,
                 folder,
             });
         }
-        expected = next;
+        last_line = number;
     }
     if expected != Expected::SectionEnd {
-        let line = content.lines().count().max(1);
-        return Err(format!("{}, found end of file", error(line, expected)));
+        return Err(format!("{}, found end of file", error(last_line, expected)));
     }
     Ok(sections)
 }

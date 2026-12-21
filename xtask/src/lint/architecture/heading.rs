@@ -1,14 +1,13 @@
 use super::layout::Section;
 
-/// `earlier`: sections before `section`, in all checked files.
-pub(super) fn error<'a>(
-    section: &Section<'_>,
-    mut earlier: impl Iterator<Item = &'a Section<'a>>,
-) -> Option<String> {
+/// `is_duplicate`: the folder has a heading earlier, in any checked file.
+pub(super) fn error(section: &Section<'_>, is_duplicate: bool) -> Option<String> {
     let folder = section.folder;
-    let message = if !is_valid(folder) {
+    let message = if folder.is_empty() {
+        "empty folder path".to_owned()
+    } else if !is_valid(folder) {
         format!("invalid folder path `{folder}`")
-    } else if earlier.any(|earlier| earlier.folder == folder) {
+    } else if is_duplicate {
         format!("duplicate folder heading `{folder}`")
     } else {
         return None;
@@ -19,9 +18,9 @@ pub(super) fn error<'a>(
     ))
 }
 
-/// Relative to the repository root, without `.`, `..` or trailing `/`.
+/// Relative to the repository root, normalized.
 fn is_valid(folder: &str) -> bool {
     folder
         .split('/')
-        .all(|component| !matches!(component, "" | "." | ".."))
+        .all(|component| !matches!(component, "" | "." | "..") && !component.contains(['\\', ':']))
 }
