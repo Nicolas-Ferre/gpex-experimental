@@ -163,8 +163,7 @@ Check local code quality issues, such as:
 - inconsistent styling
 - bad practices
 - performance improvements
-- not followed rules defined in `AGENTS.md` files
-- not followed conventions defined in `doc/conventions/` files
+- not followed rules of `AGENTS.md` files and `doc/conventions/`
 - not up-to-date documentation
 - typos or weird formulations
 

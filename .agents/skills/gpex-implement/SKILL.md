@@ -16,7 +16,9 @@ Implement a change autonomously.
    `./tmp/implement-plan.md`.
 4. Apply the plan from `./tmp/implement-plan.md`.
 5. Simplify the applied change following `#### Simplification` of `gpex-review`.
-6. Check the applied change against `## Conventions` and fix every violation.
+6. Check the applied change against the settled sections (see `gpex-specify`) of the
+   specifications (see `## Change context`), if any, and the conventions of `doc/conventions/`,
+   except those waived in `## Decisions` of the specifications. Fix every violation.
 
 ## Change context
 
@@ -44,9 +46,3 @@ Skills resolve the change of a branch from the given text (arguments or conversa
    the scope: the change becomes the branch issue restricted to it.
 
 Each skill defines what it does when no change is found.
-
-## Conventions
-
-Respect the settled sections (see `gpex-specify`) of the specifications (see `## Change context`),
-if any. Always apply the conventions of `doc/conventions/`, except those waived in `## Decisions`
-of the specifications.

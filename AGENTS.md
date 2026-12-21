@@ -25,7 +25,8 @@ Here are relevant folders and files:
 
 ## Rules
 
-- Read and follow `doc/conventions/` before any change, documentation, comment or answer.
+- Read and follow `doc/conventions/writing.md` before any documentation, comment or answer, and
+  all `doc/conventions/` files before any change.
 - Some of the `gh` commands are interactive, so use `--json` when possible.
 - Run the following configured checks from the repository root and make them pass before
   finishing any change task:

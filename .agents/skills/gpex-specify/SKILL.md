@@ -211,10 +211,10 @@ Required algorithmic constraints, only for performance-sensitive changes:
 Each choice explicitly made by the user that a reviewer could challenge (rejected alternative, rule
 waiver, rejected library, ...), except reasons of chosen libraries given in `### Libraries`:
 
-| Decision                                                    | Reason                           |
-|-------------------------------------------------------------|----------------------------------|
-| Hand-written parser instead of a parser generator           | Full control over diagnostics    |
-| Debug script not tested (waives `changes.md` test rule)     | Developer tooling, never shipped |
+| Decision                                                                | Reason                           |
+|-------------------------------------------------------------------------|----------------------------------|
+| Hand-written parser instead of a parser generator                       | Full control over diagnostics    |
+| Debug script not tested (waives `doc/conventions/changes.md` test rule) | Developer tooling, never shipped |
 
 ## Accepted limitations
 
