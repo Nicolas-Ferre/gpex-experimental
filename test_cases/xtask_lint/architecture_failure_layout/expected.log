@@ -1,0 +1,23 @@
+✓ git-diff
+✓ editorconfig-checker
+── zizmor
+    No findings to report. Good job!
+✓ zizmor
+── architecture
+    doc/architecture/empty-title.md:1: expected # <title> line
+    doc/architecture/empty.md:1: expected # <title> line, found end of file
+    doc/architecture/heading-without-backticks.md:3: expected ## `<folder>` line
+    doc/architecture/level-3-heading.md:3: expected ## `<folder>` line
+    doc/architecture/list-item.md:10: expected ## `<folder>` line
+    doc/architecture/missing-closing-fence.md:7: expected ``` line, found end of file
+    doc/architecture/missing-section.md:1: expected blank line, found end of file
+    doc/architecture/missing-title.md:1: expected # <title> line
+    doc/architecture/paragraph.md:3: expected ## `<folder>` line
+    doc/architecture/text-after-closing-fence.md:9: expected blank line
+    doc/architecture/tilde-fence.md:5: expected ```mermaid line
+    doc/architecture/two-blank-lines.md:3: expected ## `<folder>` line
+    doc/architecture/two-errors.md:1: expected # <title> line
+    doc/architecture/uppercase-fence.md:5: expected ```mermaid line
+✗ architecture
+
+exit code: 1
