@@ -10,6 +10,11 @@ on:
 permissions:
   contents: read
 
+# Windows runners default to PowerShell.
+defaults:
+  run:
+    shell: bash
+
 concurrency:
   group: ci-${{ github.workflow }}-${{ github.ref }}
   cancel-in-progress: true
@@ -17,7 +22,11 @@ concurrency:
 jobs:
   lint:
     name: Lint
-    runs-on: ubuntu-24.04
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: &runners [ ubuntu-26.04, macos-26, windows-2025 ]
     timeout-minutes: 10
     steps:
       - name: Check out repository
@@ -52,7 +61,11 @@ jobs:
 
   test:
     name: Test
-    runs-on: ubuntu-24.04
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: *runners
     timeout-minutes: 10
     steps:
       - name: Check out repository
