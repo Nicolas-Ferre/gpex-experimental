@@ -25,9 +25,10 @@ Here are relevant folders and files:
 
 ## Rules
 
-- Follow `doc/conventions/` in any change, documentation, comment or answer.
+- Read and follow `doc/conventions/` before any change, documentation, comment or answer.
 - Some of the `gh` commands are interactive, so use `--json` when possible.
-- Run the following configured checks from the repository root before finishing any change task:
+- Run the following configured checks from the repository root and make them pass before
+  finishing any change task:
     - `cargo xtask lint`
     - `cargo fmt --check`
     - `cargo clippy --all-targets --locked -- -D warnings`

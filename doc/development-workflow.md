@@ -20,9 +20,9 @@ implemented directly (see "Implementation").
 
 ## Implementation
 
-Without `## Steps`, the change is one PR. Otherwise, each step is implemented in its own PR. Step
-PRs reference the issue without a closing keyword (e.g. `Part of #<id>`). The developer closes
-the issue after the last step.
+Without `## Steps`, the change is one PR. Otherwise, each step is implemented in its own PR. Each
+PR is assigned to its author, labeled (usually like its issue, depending on the step) and linked to
+its issue in the PR "Development" field. The developer closes the issue after the last step.
 
 `gpex-implement` and `gpex-review changes` resolve the change context as defined in
 `## Change context` of `gpex-implement`.

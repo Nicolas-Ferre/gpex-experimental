@@ -214,7 +214,7 @@ waiver, rejected library, ...), except reasons of chosen libraries given in `###
 | Decision                                                    | Reason                           |
 |-------------------------------------------------------------|----------------------------------|
 | Hand-written parser instead of a parser generator           | Full control over diagnostics    |
-| Debug script not tested (waives test rule)                  | Developer tooling, never shipped |
+| Debug script not tested (waives `changes.md` test rule)     | Developer tooling, never shipped |
 
 ## Accepted limitations
 

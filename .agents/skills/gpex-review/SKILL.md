@@ -153,7 +153,7 @@ Check for missing tests, for example related to:
 
 - An uncovered code branch
 - An uncovered case related to the current changes
-- An existing test that doesn't follow general conventions
+- An existing test that doesn't follow `doc/conventions/`
 
 #### Code quality check
 
@@ -163,6 +163,7 @@ Check local code quality issues, such as:
 - inconsistent styling
 - bad practices
 - performance improvements
+- not followed rules defined in `AGENTS.md` files
 - not followed conventions defined in `doc/conventions/` files
 - not up-to-date documentation
 - typos or weird formulations
@@ -224,8 +225,8 @@ finding must state what its class requires:
   wrong result: bug, crash, security hole, data loss/corruption, broken build or tests,
   legal/compliance breach.
   Must be fixed.
-- `REQUIRED`: the cited written rule that is violated (`doc/conventions/`, skill rules, API
-  contract, ...). The violation must be objectively checkable: citing a general principle
+- `REQUIRED`: the cited written rule that is violated (`AGENTS.md`, `doc/conventions/`, skill
+  rules, API contract, ...). The violation must be objectively checkable: citing a general principle
   (conciseness, simplicity, readability, style) gives at most `SUGGESTION`.
   Must be fixed, or the rule explicitly waived (refused with a reason naming the waiver, or
   waived in `## Decisions` of the specifications).
@@ -322,8 +323,8 @@ It refuses a finding when it is:
 - A finding adding a comment that restates the code. A comment that records a non-obvious
   constraint can be kept.
 - An edit to code the change does not need to touch.
-- A finding objecting that a convention change (`doc/conventions/`) is outside the change
-  scope: conventions can be improved in any branch.
+- A finding objecting that a convention change (`AGENTS.md`, `doc/conventions/`) is outside the
+  change scope: conventions can be improved in any branch.
 - A remedy whose only form is a new test runner, linter, or dependency.
 - `specs`: a finding adding or changing a choice that is not significant (see
   `## Significant choices` of `gpex-specify`).
