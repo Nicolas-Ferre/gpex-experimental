@@ -1,5 +1,6 @@
 # Test case conventions
 
+- Follow `doc/testing.md`.
 - Separate case folder name levels with `_`, and words inside a level with `-`.
 - Give every variant of a case folder name a suffix (e.g. `architecture_failure_not-folder`, no
   `architecture_failure`).

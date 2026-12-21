@@ -153,7 +153,7 @@ Check for missing tests, for example related to:
 
 - An uncovered code branch
 - An uncovered case related to the current changes
-- An existing test that doesn't follow general conventions
+- An existing test that doesn't follow `doc/conventions/`
 
 #### Code quality check
 
@@ -163,9 +163,7 @@ Check local code quality issues, such as:
 - inconsistent styling
 - bad practices
 - performance improvements
-- not followed conventions defined in `AGENTS.md` files
-- not followed conventions defined in `doc/conventions/` files
-- not followed conventions defined in `Conventions` section from `gpex-implement` skill
+- not followed rules of `AGENTS.md` files and `doc/conventions/`
 - not up-to-date documentation
 - typos or weird formulations
 
@@ -226,10 +224,9 @@ finding must state what its class requires:
   wrong result: bug, crash, security hole, data loss/corruption, broken build or tests,
   legal/compliance breach.
   Must be fixed.
-- `REQUIRED`: the cited written rule that is violated (`AGENTS.md`, `doc/conventions/`,
-  skill conventions such as `Conventions` of `gpex-implement`, API contract, ...). The violation
-  must be objectively checkable: citing a general principle (conciseness, simplicity, readability,
-  style) gives at most `SUGGESTION`.
+- `REQUIRED`: the cited written rule that is violated (`AGENTS.md`, `doc/conventions/`, skill
+  rules, API contract, ...). The violation must be objectively checkable: citing a general principle
+  (conciseness, simplicity, readability, style) gives at most `SUGGESTION`.
   Must be fixed, or the rule explicitly waived (refused with a reason naming the waiver, or
   waived in `## Decisions` of the specifications).
 - `SUGGESTION`: a concrete cost the fix avoids (duplication with file X, a function that will

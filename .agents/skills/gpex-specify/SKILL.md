@@ -41,7 +41,7 @@ Create functional and technical specifications for a given change.
 - Sections do not contradict each other.
 - Every choice in the specifications is significant.
 - Every behavior that cannot be covered by automated tests has a `## Decisions` row waiving the
-  `gpex-implement` test rule.
+  test rule of `doc/conventions/changes.md`.
 
 ## Significant choices
 
@@ -56,7 +56,7 @@ A choice is significant only if its options differ in at least one of:
 - PR split (see `## Steps`).
 - Hard-to-revert architecture (e.g. new module boundary, shared data structure).
 - Scope.
-- Waivers of `gpex-implement` conventions (e.g. an untested behavior).
+- Waivers of `doc/conventions/` rules (e.g. an untested behavior).
 
 ## Questions
 
@@ -211,10 +211,10 @@ Required algorithmic constraints, only for performance-sensitive changes:
 Each choice explicitly made by the user that a reviewer could challenge (rejected alternative, rule
 waiver, rejected library, ...), except reasons of chosen libraries given in `### Libraries`:
 
-| Decision                                                    | Reason                           |
-|-------------------------------------------------------------|----------------------------------|
-| Hand-written parser instead of a parser generator           | Full control over diagnostics    |
-| Debug script not tested (waives `gpex-implement` test rule) | Developer tooling, never shipped |
+| Decision                                                                | Reason                           |
+|-------------------------------------------------------------------------|----------------------------------|
+| Hand-written parser instead of a parser generator                       | Full control over diagnostics    |
+| Debug script not tested (waives `doc/conventions/changes.md` test rule) | Developer tooling, never shipped |
 
 ## Accepted limitations
 

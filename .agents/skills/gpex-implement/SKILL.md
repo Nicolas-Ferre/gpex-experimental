@@ -16,7 +16,10 @@ Implement a change autonomously.
    `./tmp/implement-plan.md`.
 4. Apply the plan from `./tmp/implement-plan.md`.
 5. Simplify the applied change following `#### Simplification` of `gpex-review`.
-6. Check the applied change against `## Conventions` and fix every violation.
+6. Check the applied change against the following and fix every violation:
+    - The settled sections (see `gpex-specify`) of the specifications (see `## Change context`),
+      if any.
+    - `doc/conventions/`, except rules waived in `## Decisions` of the specifications.
 
 ## Change context
 
@@ -44,20 +47,3 @@ Skills resolve the change of a branch from the given text (arguments or conversa
    the scope: the change becomes the branch issue restricted to it.
 
 Each skill defines what it does when no change is found.
-
-## Conventions
-
-Respect the settled sections (see `gpex-specify`) of the specifications (see `## Change context`),
-if any. Always apply the following conventions, except those waived in `## Decisions` of the
-specifications:
-
-- Always implement the simplest possible solution, don't over-engineer.
-- Follow existing coding style and naming in the repository.
-- Follow the conventions defined in `doc/conventions/` files.
-- Apply Single Responsibility Principle.
-- Add or update tests covering every new or changed behavior, including edge cases.
-- Update the documentation impacted by the change.
-- Make configured checks pass at the end of the implementation (see `./AGENTS.md`)
-- Add code comments only when strictly required: document only the "why" and details that cannot be
-  understood from the code only, never "what" the code is doing. Always favor code readability and
-  improvements over adding a comment. Only exception is for public interfaces such as libraries.
