@@ -32,8 +32,9 @@ pub(super) fn run_after<'a>(
 }
 
 /// Unlike `Command::new`, also finds `PATHEXT` programs (e.g. `*.cmd`) on Windows.
+/// On Windows, `which` accepts any symlink, even to a folder or a missing target.
 pub(super) fn resolve(tool: &str) -> Option<PathBuf> {
-    which::which(tool).ok().filter(|path| path.is_file())
+    which::which_all(tool).ok()?.find(|path| path.is_file())
 }
 
 pub(super) fn command(tool: &str) -> Command {

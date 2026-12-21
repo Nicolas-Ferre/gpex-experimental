@@ -2,7 +2,7 @@
 
 ## Tools
 
-Run the commands of your OS, then those of `All OS`, from the repository root.
+Run the commands of your OS from the repository root.
 
 ### macOS
 
@@ -11,6 +11,7 @@ curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh -s -- --default-t
 . "$HOME/.cargo/env"
 rustup toolchain install
 brew install editorconfig-checker
+brew install zizmor
 ```
 
 ### Linux (Debian, Ubuntu)
@@ -22,6 +23,7 @@ curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh -s -- --default-t
 . "$HOME/.cargo/env"
 rustup toolchain install
 curl --proto '=https' --tlsv1.2 -sSfL https://github.com/editorconfig-checker/editorconfig-checker/releases/download/v4.0.2/editorconfig-checker-linux-amd64.tar.gz | sudo tar -C /usr/local/bin -xz editorconfig-checker
+cargo install --locked zizmor
 ```
 
 ### Windows
@@ -42,11 +44,6 @@ Then, in a new PowerShell window:
 ```powershell
 rustup toolchain install
 go install github.com/editorconfig-checker/editorconfig-checker/v4/cmd/editorconfig-checker@latest
-```
-
-### All OS
-
-```shell
 cargo install --locked zizmor
 ```
 
