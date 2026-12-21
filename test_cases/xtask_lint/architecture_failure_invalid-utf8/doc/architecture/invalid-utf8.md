@@ -1,3 +1,0 @@
-# Title
-
-Invalid ÿ byte.

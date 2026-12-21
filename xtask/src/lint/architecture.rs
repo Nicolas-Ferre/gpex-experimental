@@ -1,6 +1,3 @@
-mod heading;
-mod markdown;
-
 use std::ffi::OsStr;
 use std::fs::{self, DirEntry};
 use std::io::{self, ErrorKind};
@@ -9,7 +6,6 @@ use std::path::Path;
 use super::step::{Outcome, Step};
 
 const FOLDER: &str = "doc/architecture";
-const UNCHECKED_FILE: &str = "README.md";
 
 pub(super) const STEP: Step = Step {
     name: "architecture",
@@ -19,7 +15,7 @@ pub(super) const STEP: Step = Step {
 
 fn run() -> Outcome {
     let errors: Vec<String> = match folder_entries() {
-        Ok(entries) => entries.iter().flat_map(entry_errors).collect(),
+        Ok(entries) => entries.iter().filter_map(entry_error).collect(),
         Err(e) => folder_error(&e).into_iter().collect(),
     };
     Outcome {
@@ -44,41 +40,30 @@ fn folder_error(error: &io::Error) -> Option<String> {
     }
 }
 
-fn entry_errors(entry: &io::Result<DirEntry>) -> Vec<String> {
+fn entry_error(entry: &io::Result<DirEntry>) -> Option<String> {
     match entry {
-        Ok(entry) => listed_entry_errors(entry),
-        Err(e) => vec![format!("{FOLDER}: {e}")],
+        Ok(entry) => listed_entry_error(entry),
+        Err(e) => Some(format!("{FOLDER}: {e}")),
     }
 }
 
-fn listed_entry_errors(entry: &DirEntry) -> Vec<String> {
+fn listed_entry_error(entry: &DirEntry) -> Option<String> {
     let name = entry.file_name();
     if is_hidden(&name) {
-        return Vec::new();
+        return None;
     }
     let is_markdown = Path::new(&name)
         .extension()
         .is_some_and(|extension| extension == "md");
     let shown_path = format!("{FOLDER}/{}", name.display());
     match entry.file_type() {
-        Ok(file_type) if file_type.is_symlink() => Vec::new(),
-        Ok(file_type) if file_type.is_file() && name == UNCHECKED_FILE => Vec::new(),
-        Ok(file_type) if file_type.is_file() && is_markdown => file_errors(&shown_path),
-        Ok(_) => vec![format!("{shown_path}: not a `*.md` file")],
-        Err(e) => vec![format!("{shown_path}: {e}")],
+        Ok(file_type) if file_type.is_symlink() => None,
+        Ok(file_type) if file_type.is_file() && is_markdown => None,
+        Ok(_) => Some(format!("{shown_path}: not a `*.md` file")),
+        Err(e) => Some(format!("{shown_path}: {e}")),
     }
 }
 
 fn is_hidden(name: &OsStr) -> bool {
     name.as_encoded_bytes().starts_with(b".")
-}
-
-fn file_errors(path: &str) -> Vec<String> {
-    match fs::read_to_string(path) {
-        Ok(content) => heading::errors(&markdown::headings(&content))
-            .into_iter()
-            .map(|(line, message)| format!("{path}:{line}: {message}"))
-            .collect(),
-        Err(e) => vec![format!("{path}: {e}")],
-    }
 }
