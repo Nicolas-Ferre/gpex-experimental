@@ -1,0 +1,25 @@
+✓ git-diff
+✓ editorconfig-checker
+── zizmor
+    No findings to report. Good job!
+✓ zizmor
+── architecture
+    doc/architecture/headings.md:1: heading with leading spaces
+    doc/architecture/headings.md:3: `##` heading is not a folder heading
+    doc/architecture/headings.md:5: `##` heading is not a folder heading
+    doc/architecture/headings.md:7: `##` heading is not a folder heading
+    doc/architecture/headings.md:9: `##` heading is not a folder heading
+    doc/architecture/headings.md:11: `##` heading is not a folder heading
+    doc/architecture/headings.md:13: `##` heading is not a folder heading
+    doc/architecture/headings.md:15: `##` heading is not a folder heading
+    doc/architecture/headings.md:17: `##` heading is not a folder heading
+    doc/architecture/headings.md:19: `##` heading is not a folder heading
+    doc/architecture/headings.md:21: `##` heading is not a folder heading
+    doc/architecture/headings.md:23: heading with closing `#`s
+    doc/architecture/headings.md:25: heading with closing `#`s
+    doc/architecture/headings.md:27: heading with leading spaces
+    doc/architecture/headings.md:30: setext heading
+    doc/architecture/headings.md:33: setext heading
+✗ architecture
+
+exit code: 1
