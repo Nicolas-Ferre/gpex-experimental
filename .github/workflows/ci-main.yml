@@ -21,7 +21,6 @@ concurrency:
 
 jobs:
   lint:
-    # Required by the `main` ruleset, so without image version.
     name: Lint (${{ matrix.os.name }})
     runs-on: ${{ matrix.os.image }}
     strategy:
