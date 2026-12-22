@@ -40,6 +40,7 @@ Create functional and technical specifications for a given change.
 - Each concept has a single name across the specifications.
 - Sections do not contradict each other.
 - Every choice in the specifications is significant.
+- No step can be split further (a change without `## Steps` counts as one step).
 - Every behavior that cannot be covered by automated tests has a `## Decisions` row waiving the
   test rule of `doc/conventions/changes.md`.
 
@@ -53,7 +54,7 @@ A choice is significant only if its options differ in at least one of:
 - Security, safety or resource limits.
 - Performance (targets, or significant complexity or resource-usage differences).
 - Libraries.
-- PR split (see `## Steps`).
+- Step split (see `## Steps`).
 - Hard-to-revert architecture (e.g. new module boundary, shared data structure).
 - Scope.
 - Waivers of `doc/conventions/` rules (e.g. an untested behavior).
@@ -63,6 +64,7 @@ A choice is significant only if its options differ in at least one of:
 Other choices are neither asked nor written in the specifications: `gpex-implement` takes them.
 A significant choice with a single reasonable option (e.g. dictated by existing code) is written
 without asking, except libraries, scope limits, accepted limitations and convention waivers.
+The step split is always written without asking.
 
 Scan the following topics for significant choices, skipping the ones not relevant to the change.
 
@@ -71,7 +73,6 @@ Scan the following topics for significant choices, skipping the ones not relevan
 - All edge cases.
 - Error handling.
 - Each section of the specification template below.
-- Whether the change needs several PRs (see `## Steps`).
 - Libraries, checked on their package registry (existence, latest stable version) against:
     - License compatibility with the project license (ask the user if the project has none).
     - Maintenance and popularity.
@@ -236,7 +237,7 @@ Related points left out of the change scope, not mentioned in the rest of the sp
 
 ## Steps
 
-Ordered PRs implementing the change, only when it needs several PRs:
+Ordered steps implementing the change, only when there are at least two:
 
 1. **Support `@` on scalars**: `@` on scalar variables
     - Interim: `@` on arrays is rejected until step 2
@@ -265,14 +266,15 @@ unnecessary verbosity without losing information.
 
 `## Steps` rules:
 
-- Format: `<N>. **<PR title>**: <scope>`, plus an optional nested `Interim:` bullet.
+- Format: `<N>. **<step title>**: <scope>`, plus an optional nested `Interim:` bullet.
 - `<scope>` is one short sentence identifying what the step delivers. It does not list design
   points or restate design details.
 - `Interim:` goes on the step introducing a behavior that differs from the design. It names the
   later step that removes the difference.
-- Each step is a PR as granular as possible that adds value (to the final user, or to the codebase
-  for technical changes) and is testable end to end.
-- A step may exceed the PR size limit of `.github/workflows/ci-pr-size.yml` when it cannot be
-  split further into steps that each add value and are testable end to end.
+- Each step adds value (to the final user, or to the codebase for technical changes) and is
+  testable end to end.
+- Split a step as long as each part respects the previous rule. When in doubt, split.
+- A scope listing several deliverables (e.g. joined by "and" or commas) is a sign that the step can
+  be split.
 - No step depends on a later step.
 - Together, steps cover the whole design.
