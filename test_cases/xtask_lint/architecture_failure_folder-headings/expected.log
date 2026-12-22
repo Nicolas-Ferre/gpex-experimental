@@ -1,0 +1,20 @@
+✓ git-diff
+✓ editorconfig-checker
+── zizmor
+    No findings to report. Good job!
+✓ zizmor
+── architecture
+    doc/architecture/duplicate-invalid-path.md:3: invalid folder path `src/`: expected a normalized path relative to the repository root
+    doc/architecture/duplicate-invalid-path.md:10: invalid folder path `src/`: expected a normalized path relative to the repository root
+    doc/architecture/duplicates.md:17: duplicate folder heading `src`
+    doc/architecture/invalid-paths.md:3: invalid folder path `../src`: expected a normalized path relative to the repository root
+    doc/architecture/invalid-paths.md:10: invalid folder path `./src`: expected a normalized path relative to the repository root
+    doc/architecture/invalid-paths.md:17: invalid folder path `src/./lint`: expected a normalized path relative to the repository root
+    doc/architecture/invalid-paths.md:24: invalid folder path `/src`: expected a normalized path relative to the repository root
+    doc/architecture/invalid-paths.md:31: invalid folder path `src//lint`: expected a normalized path relative to the repository root
+    doc/architecture/invalid-paths.md:38: invalid folder path ``: expected a normalized path relative to the repository root
+    doc/architecture/invalid-paths.md:45: invalid folder path `C:/src`: expected a normalized path relative to the repository root
+    doc/architecture/other-file-duplicate.md:3: duplicate folder heading `src/lint`
+✗ architecture
+
+exit code: 1
