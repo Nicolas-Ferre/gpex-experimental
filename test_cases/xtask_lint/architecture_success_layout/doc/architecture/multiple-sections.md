@@ -10,6 +10,8 @@ graph LR
 ## `.github/src/lint`
 
 ```mermaid
+graph LR
+  main
 ```
 
 ## `src/lint`
@@ -18,5 +20,5 @@ graph LR
 flowchart TD
   mod --> step
 
-  step
+  zizmor
 ```

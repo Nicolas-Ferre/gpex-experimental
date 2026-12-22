@@ -1,0 +1,45 @@
+✓ git-diff
+── editorconfig-checker
+    doc/architecture/syntax.md:
+    	48: wrong indent style found (tabs instead of spaces)
+
+    1 errors found
+✗ editorconfig-checker
+── zizmor
+    No findings to report. Good job!
+✓ zizmor
+── architecture
+    doc/architecture/repeated-modules.md:7: lone line for module `source` that has an edge
+    doc/architecture/repeated-modules.md:9: lone line for module `target` that has an edge
+    doc/architecture/repeated-modules.md:18: duplicate diagram line `source --> target`
+    doc/architecture/repeated-modules.md:19: duplicate diagram line `source --> target`
+    doc/architecture/repeated-modules.md:28: duplicate diagram line `main`
+    doc/architecture/repeated-modules.md:35: lone line for module `main` that has an edge
+    doc/architecture/repeated-modules.md:36: duplicate diagram line `main`
+    doc/architecture/syntax.md:7: expected `<module> --> <module>` or `<module>` line indented by two spaces
+    doc/architecture/syntax.md:8: expected `<module> --> <module>` or `<module>` line indented by two spaces
+    doc/architecture/syntax.md:9: expected `<module> --> <module>` or `<module>` line indented by two spaces
+    doc/architecture/syntax.md:10: expected `<module> --> <module>` or `<module>` line indented by two spaces
+    doc/architecture/syntax.md:11: expected `<module> --> <module>` or `<module>` line indented by two spaces
+    doc/architecture/syntax.md:12: expected `<module> --> <module>` or `<module>` line indented by two spaces
+    doc/architecture/syntax.md:13: expected `<module> --> <module>` or `<module>` line indented by two spaces
+    doc/architecture/syntax.md:14: expected `<module> --> <module>` or `<module>` line indented by two spaces
+    doc/architecture/syntax.md:15: expected `<module> --> <module>` or `<module>` line indented by two spaces
+    doc/architecture/syntax.md:16: expected `<module> --> <module>` or `<module>` line indented by two spaces
+    doc/architecture/syntax.md:17: expected `<module> --> <module>` or `<module>` line indented by two spaces
+    doc/architecture/syntax.md:18: expected `<module> --> <module>` or `<module>` line indented by two spaces
+    doc/architecture/syntax.md:25: expected `<module> --> <module>` or `<module>` line indented by two spaces
+    doc/architecture/syntax.md:26: expected `<module> --> <module>` or `<module>` line indented by two spaces
+    doc/architecture/syntax.md:27: expected `<module> --> <module>` or `<module>` line indented by two spaces
+    doc/architecture/syntax.md:28: expected `<module> --> <module>` or `<module>` line indented by two spaces
+    doc/architecture/syntax.md:29: expected `<module> --> <module>` or `<module>` line indented by two spaces
+    doc/architecture/syntax.md:36: expected `<module> --> <module>` or `<module>` line indented by two spaces
+    doc/architecture/syntax.md:37: expected `<module> --> <module>` or `<module>` line indented by two spaces
+    doc/architecture/syntax.md:38: expected `<module> --> <module>` or `<module>` line indented by two spaces
+    doc/architecture/syntax.md:45: expected `<module> --> <module>` or `<module>` line indented by two spaces
+    doc/architecture/syntax.md:46: expected `<module> --> <module>` or `<module>` line indented by two spaces
+    doc/architecture/syntax.md:47: expected `<module> --> <module>` or `<module>` line indented by two spaces
+    doc/architecture/syntax.md:48: expected `<module> --> <module>` or `<module>` line indented by two spaces
+✗ architecture
+
+exit code: 1

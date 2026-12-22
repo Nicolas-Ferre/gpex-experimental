@@ -1,0 +1,22 @@
+✓ git-diff
+✓ editorconfig-checker
+── zizmor
+    No findings to report. Good job!
+✓ zizmor
+── architecture
+    doc/architecture/headers.md:5: expected `<type> <direction>` line after fence (type: graph or flowchart, direction: TB, TD, BT, RL, LR)
+    doc/architecture/headers.md:10: expected `<type> <direction>` line after fence (type: graph or flowchart, direction: TB, TD, BT, RL, LR)
+    doc/architecture/headers.md:12: expected `<module> --> <module>` or `<module>` line indented by two spaces
+    doc/architecture/headers.md:18: expected `<type> <direction>` line after fence (type: graph or flowchart, direction: TB, TD, BT, RL, LR)
+    doc/architecture/headers.md:24: expected `<type> <direction>` line after fence (type: graph or flowchart, direction: TB, TD, BT, RL, LR)
+    doc/architecture/headers.md:31: expected `<type> <direction>` line after fence (type: graph or flowchart, direction: TB, TD, BT, RL, LR)
+    doc/architecture/headers.md:38: expected `<type> <direction>` line after fence (type: graph or flowchart, direction: TB, TD, BT, RL, LR)
+    doc/architecture/headers.md:45: expected `<type> <direction>` line after fence (type: graph or flowchart, direction: TB, TD, BT, RL, LR)
+    doc/architecture/headers.md:52: expected `<type> <direction>` line after fence (type: graph or flowchart, direction: TB, TD, BT, RL, LR)
+    doc/architecture/headers.md:59: expected `<type> <direction>` line after fence (type: graph or flowchart, direction: TB, TD, BT, RL, LR)
+    doc/architecture/headers.md:66: expected `<type> <direction>` line after fence (type: graph or flowchart, direction: TB, TD, BT, RL, LR)
+    doc/architecture/headers.md:73: expected `<type> <direction>` line after fence (type: graph or flowchart, direction: TB, TD, BT, RL, LR)
+    doc/architecture/headers.md:75: expected `<module> --> <module>` or `<module>` line indented by two spaces
+✗ architecture
+
+exit code: 1

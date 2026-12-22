@@ -1,10 +1,26 @@
 const FENCE: &str = "```mermaid";
 const CLOSING_FENCE: &str = "```";
+const HEADING_TO_FENCE_LINES: usize = 2;
 
 pub(super) struct Section<'a> {
     pub(super) path: &'a str,
     pub(super) heading_line: usize,
     pub(super) folder: &'a str,
+    content: &'a str,
+}
+
+impl<'a> Section<'a> {
+    pub(super) fn fence_line(&self) -> usize {
+        self.heading_line + HEADING_TO_FENCE_LINES
+    }
+
+    /// With their line number in the file.
+    pub(super) fn diagram_lines(&self) -> impl Iterator<Item = (usize, &'a str)> {
+        (1..)
+            .zip(self.content.lines())
+            .skip(self.fence_line())
+            .take_while(|(_, line)| *line != CLOSING_FENCE)
+    }
 }
 
 #[derive(Clone, Copy, PartialEq)]
@@ -60,6 +76,7 @@ pub(super) fn sections<'a>(path: &'a str, content: &'a str) -> Result<Vec<Sectio
                 path,
                 heading_line: number,
                 folder,
+                content,
             });
         }
         last_line = number;
