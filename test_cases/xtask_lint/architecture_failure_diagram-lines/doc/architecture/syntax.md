@@ -26,6 +26,8 @@ graph LR
   a b
   a;
   a-
+  -a
+  a--b
   a.b
 ```
 
@@ -46,4 +48,21 @@ a --> b
  a --> b
    a --> b
 	a --> b
+```
+
+## `trailing-spaces`
+
+```mermaid
+graph LR
+  a --> b 
+  c 
+  
+```
+
+## `duplicates`
+
+```mermaid
+graph LR
+  a;
+  a;
 ```

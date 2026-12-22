@@ -47,6 +47,13 @@ graph lr
   main
 ```
 
+## `uppercase-type`
+
+```mermaid
+Graph LR
+  main
+```
+
 ## `unknown-type`
 
 ```mermaid
@@ -73,4 +80,19 @@ graph LR;
 ```mermaid
 graph
 main
+```
+
+## `trailing-space`
+
+```mermaid
+graph LR 
+  main
+```
+
+## `missing-header-repeated-modules`
+
+```mermaid
+  a --> b
+  a --> b
+  a
 ```

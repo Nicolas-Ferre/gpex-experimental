@@ -5,6 +5,7 @@ use super::layout::Section;
 const GRAPH_TYPES: &[&str] = &["graph", "flowchart"];
 const DIRECTIONS: &[&str] = &["TB", "TD", "BT", "RL", "LR"];
 
+#[derive(Clone, Copy)]
 enum Statement<'a> {
     Edge(&'a str, &'a str),
     Lone(&'a str),
@@ -22,21 +23,41 @@ impl<'a> Statement<'a> {
     }
 }
 
+struct Line<'a> {
+    number: usize,
+    text: &'a str,
+    statement: Option<Statement<'a>>,
+}
+
 pub(super) fn errors(section: &Section<'_>) -> Vec<String> {
-    let mut lines = section.diagram_lines();
-    let has_header = lines.next().is_some_and(|(_, line)| is_header(line));
-    let lines: Vec<_> = lines.filter(|(_, line)| !line.is_empty()).collect();
+    let mut lines = lines(section).into_iter().peekable();
+    let has_header = lines
+        .next_if(|line| line.statement.is_none())
+        .is_some_and(|line| is_header(line.text));
+    let lines: Vec<_> = lines.filter(|line| !line.text.is_empty()).collect();
     let linked_modules = linked_modules(&lines);
     let mut previous_lines = HashSet::new();
     let header_error = (!has_header).then(|| (section.fence_line(), header_error()));
-    let line_errors = lines.iter().filter_map(|&(number, line)| {
-        let is_duplicate = !previous_lines.insert(line);
-        Some((number, line_error(line, is_duplicate, &linked_modules)?))
+    let line_errors = lines.iter().filter_map(|line| {
+        let is_duplicate = !previous_lines.insert(line.text);
+        let message = line_error(line, is_duplicate, &linked_modules)?;
+        Some((line.number, message))
     });
     header_error
         .into_iter()
         .chain(line_errors)
         .map(|(number, message)| format!("{}:{number}: {message}", section.path))
+        .collect()
+}
+
+fn lines<'a>(section: &Section<'a>) -> Vec<Line<'a>> {
+    section
+        .diagram_lines()
+        .map(|(number, text)| Line {
+            number,
+            text,
+            statement: Statement::parse(text),
+        })
         .collect()
 }
 
@@ -48,18 +69,16 @@ fn is_header(line: &str) -> bool {
 
 /// Repeated `-` are rejected because `a---b` is a Mermaid link.
 fn is_module_name(name: &str) -> bool {
-    name.split('-').all(|part| {
-        !part.is_empty()
-            && part
-                .chars()
-                .all(|char| char.is_alphanumeric() || char == '_')
-    })
+    name.split('-').all(|part| !part.is_empty())
+        && name
+            .chars()
+            .all(|char| char.is_alphanumeric() || "-_".contains(char))
 }
 
-fn linked_modules<'a>(lines: &[(usize, &'a str)]) -> HashSet<&'a str> {
+fn linked_modules<'a>(lines: &[Line<'a>]) -> HashSet<&'a str> {
     lines
         .iter()
-        .filter_map(|(_, line)| match Statement::parse(line)? {
+        .filter_map(|line| match line.statement? {
             Statement::Edge(from, to) => Some([from, to]),
             Statement::Lone(_) => None,
         })
@@ -69,18 +88,25 @@ fn linked_modules<'a>(lines: &[(usize, &'a str)]) -> HashSet<&'a str> {
 
 fn header_error() -> String {
     format!(
-        "expected `<type> <direction>` line after fence (type: {}, direction: {})",
+        "expected non-indented `<type> <direction>` line after fence (type: {}, direction: {})",
         GRAPH_TYPES.join(" or "),
         DIRECTIONS.join(", ")
     )
 }
 
-fn line_error(line: &str, is_duplicate: bool, linked_modules: &HashSet<&str>) -> Option<String> {
-    match Statement::parse(line) {
+fn line_error(
+    line: &Line<'_>,
+    is_duplicate: bool,
+    linked_modules: &HashSet<&str>,
+) -> Option<String> {
+    match line.statement {
         None => Some(
             "expected `<module> --> <module>` or `<module>` line indented by two spaces".to_owned(),
         ),
-        Some(_) if is_duplicate => Some(format!("duplicate diagram line `{}`", line.trim_start())),
+        Some(_) if is_duplicate => Some(format!(
+            "duplicate diagram line `{}`",
+            line.text.trim_start()
+        )),
         Some(Statement::Lone(module)) if linked_modules.contains(module) => {
             Some(format!("lone line for module `{module}` that has an edge"))
         }
