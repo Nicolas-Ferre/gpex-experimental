@@ -12,7 +12,7 @@
     doc/architecture/invalid-paths.md:17: invalid folder path `src/./lint`: expected a normalized path relative to the repository root
     doc/architecture/invalid-paths.md:24: invalid folder path `/src`: expected a normalized path relative to the repository root
     doc/architecture/invalid-paths.md:31: invalid folder path `src//lint`: expected a normalized path relative to the repository root
-    doc/architecture/invalid-paths.md:38: empty folder path
+    doc/architecture/invalid-paths.md:38: invalid folder path ``: expected a normalized path relative to the repository root
     doc/architecture/invalid-paths.md:45: invalid folder path `C:/src`: expected a normalized path relative to the repository root
     doc/architecture/other-file-duplicate.md:3: duplicate folder heading `src/lint`
 ✗ architecture

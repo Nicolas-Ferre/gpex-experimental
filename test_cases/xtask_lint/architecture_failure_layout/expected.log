@@ -16,8 +16,10 @@
 ── architecture
     doc/architecture/empty-title.md:1: expected # <title> line
     doc/architecture/empty.md:1: expected # <title> line, found end of file
+    doc/architecture/fence-with-extra-text.md:5: expected ```mermaid line
     doc/architecture/heading-without-backticks.md:3: expected ## `<folder>` line
     doc/architecture/heading-without-closing-backtick.md:3: expected ## `<folder>` line
+    doc/architecture/inexact-closing-fences.md:9: expected ``` line, found end of file
     doc/architecture/level-3-heading.md:3: expected ## `<folder>` line
     doc/architecture/list-item.md:10: expected ## `<folder>` line
     doc/architecture/missing-blank-after-heading-at-end.md:3: expected blank line, found end of file
