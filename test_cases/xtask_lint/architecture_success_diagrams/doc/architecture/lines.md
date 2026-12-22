@@ -11,6 +11,8 @@ graph LR
   lint --> main
   snake_case2 --> kebab-case
   éà --> main
+  UpperCase --> _private
+  2d --> main
   lone
 
 ```

@@ -30,9 +30,9 @@ struct Line<'a> {
 }
 
 pub(super) fn errors(section: &Section<'_>) -> Vec<String> {
-    let mut lines = lines(section).into_iter().peekable();
+    let mut lines = lines(section).peekable();
     let has_header = lines
-        .next_if(|line| line.statement.is_none())
+        .next_if(|line| is_header_attempt(line.text))
         .is_some_and(|line| is_header(line.text));
     let lines: Vec<_> = lines.filter(|line| !line.text.is_empty()).collect();
     let linked_modules = linked_modules(&lines);
@@ -50,15 +50,17 @@ pub(super) fn errors(section: &Section<'_>) -> Vec<String> {
         .collect()
 }
 
-fn lines<'a>(section: &Section<'a>) -> Vec<Line<'a>> {
-    section
-        .diagram_lines()
-        .map(|(number, text)| Line {
-            number,
-            text,
-            statement: Statement::parse(text),
-        })
-        .collect()
+fn lines<'a>(section: &Section<'a>) -> impl Iterator<Item = Line<'a>> {
+    section.diagram_lines().map(|(number, text)| Line {
+        number,
+        text,
+        statement: Statement::parse(text),
+    })
+}
+
+fn is_header_attempt(line: &str) -> bool {
+    let unindented_line = line.trim_start();
+    unindented_line == line || is_header(unindented_line)
 }
 
 fn is_header(line: &str) -> bool {
@@ -101,7 +103,7 @@ fn line_error(
 ) -> Option<String> {
     match line.statement {
         None => Some(
-            "expected `<module> --> <module>` or `<module>` line indented by two spaces".to_owned(),
+            "expected `<module> --> <module>` or `<module>` line indented by two spaces (module: letters, digits, `_` and single inner `-`)".to_owned(),
         ),
         Some(_) if is_duplicate => Some(format!(
             "duplicate diagram line `{}`",

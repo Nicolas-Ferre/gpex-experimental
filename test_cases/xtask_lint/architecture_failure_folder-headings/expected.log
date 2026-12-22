@@ -9,7 +9,7 @@
     doc/architecture/duplicates.md:17: duplicate folder heading `src`
     doc/architecture/invalid-diagram.md:3: invalid folder path `src/`: expected a normalized path relative to the repository root
     doc/architecture/invalid-diagram.md:5: expected non-indented `<type> <direction>` line after fence (type: graph or flowchart, direction: TB, TD, BT, RL, LR)
-    doc/architecture/invalid-diagram.md:7: expected `<module> --> <module>` or `<module>` line indented by two spaces
+    doc/architecture/invalid-diagram.md:7: expected `<module> --> <module>` or `<module>` line indented by two spaces (module: letters, digits, `_` and single inner `-`)
     doc/architecture/invalid-paths.md:3: invalid folder path `../src`: expected a normalized path relative to the repository root
     doc/architecture/invalid-paths.md:10: invalid folder path `./src`: expected a normalized path relative to the repository root
     doc/architecture/invalid-paths.md:17: invalid folder path `src/./lint`: expected a normalized path relative to the repository root

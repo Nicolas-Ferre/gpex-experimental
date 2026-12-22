@@ -96,3 +96,17 @@ graph LR
   a --> b
   a
 ```
+
+## `missing-header-lone-module`
+
+```mermaid
+  main
+  main
+```
+
+## `missing-header-invalid-line`
+
+```mermaid
+  main -> lint
+  lint
+```
