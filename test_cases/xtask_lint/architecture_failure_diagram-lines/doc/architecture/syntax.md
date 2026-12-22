@@ -59,7 +59,7 @@ graph LR
   
 ```
 
-## `duplicates`
+## `duplicate-invalid-lines`
 
 ```mermaid
 graph LR

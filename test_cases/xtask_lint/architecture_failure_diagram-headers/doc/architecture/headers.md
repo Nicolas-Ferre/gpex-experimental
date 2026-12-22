@@ -110,3 +110,17 @@ graph LR
   main -> lint
   lint
 ```
+
+## `missing-header-unindented-edge`
+
+```mermaid
+main --> lint
+  main
+```
+
+## `indented-by-four-spaces`
+
+```mermaid
+    graph LR
+  main
+```

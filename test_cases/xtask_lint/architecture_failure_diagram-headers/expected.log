@@ -34,6 +34,8 @@
     doc/architecture/headers.md:104: duplicate diagram line `main`
     doc/architecture/headers.md:109: expected non-indented `<type> <direction>` line after fence (type: graph or flowchart, direction: TB, TD, BT, RL, LR)
     doc/architecture/headers.md:110: expected `<module> --> <module>` or `<module>` line indented by two spaces (module: letters, digits, `_` and single inner `-`)
+    doc/architecture/headers.md:116: expected non-indented `<type> <direction>` line after fence (type: graph or flowchart, direction: TB, TD, BT, RL, LR)
+    doc/architecture/headers.md:123: expected non-indented `<type> <direction>` line after fence (type: graph or flowchart, direction: TB, TD, BT, RL, LR)
 ✗ architecture
 
 exit code: 1
