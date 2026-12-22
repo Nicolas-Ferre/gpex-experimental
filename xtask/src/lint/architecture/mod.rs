@@ -1,3 +1,4 @@
+mod diagram;
 mod files;
 mod heading;
 mod layout;
@@ -27,10 +28,13 @@ fn check(files: &[Result<File, String>]) -> Vec<String> {
     let mut errors = Vec::new();
     for file in files {
         match sections(file) {
-            Ok(sections) => errors.extend(sections.iter().filter_map(|section| {
-                let is_duplicate = !folders.insert(section.folder);
-                heading::error(section, is_duplicate)
-            })),
+            Ok(sections) => {
+                for section in &sections {
+                    let is_duplicate = !folders.insert(section.folder);
+                    errors.extend(heading::error(section, is_duplicate));
+                    errors.extend(diagram::errors(section));
+                }
+            }
             Err(e) => errors.push(e),
         }
     }
