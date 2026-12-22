@@ -28,20 +28,21 @@ fn check(files: &[Result<File, String>]) -> Vec<String> {
         .iter()
         .flat_map(file_items)
         .filter_map(|item| match item {
-            Ok(section) => heading::error(&section, !folders.insert(section.folder)),
+            Ok(section) => {
+                let is_duplicate = !folders.insert(section.folder);
+                heading::error(&section, is_duplicate)
+            }
             Err(e) => Some(e),
         })
         .collect()
 }
 
-/// Only the first error of a file.
 fn file_items(file: &Result<File, String>) -> Vec<Result<Section<'_>, String>> {
-    let sections = file
-        .as_ref()
+    file.as_ref()
         .map_err(Clone::clone)
-        .and_then(|file| layout::sections(&file.path, &file.content));
-    match sections {
-        Ok(sections) => sections.into_iter().map(Ok).collect(),
-        Err(e) => vec![Err(e)],
-    }
+        .and_then(|file| layout::sections(&file.path, &file.content))
+        .map_or_else(
+            |e| vec![Err(e)],
+            |sections| sections.into_iter().map(Ok).collect(),
+        )
 }

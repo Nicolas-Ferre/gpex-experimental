@@ -45,18 +45,39 @@ graph LR
 
 ## Options
 
-- **Option 1 label** (recommended)
-  What this option leads to.
-  ```diff
+### <Option 1 label> (recommended)
+
+*Pros*
+
+- <Concrete advantage>
+- ...
+
+*Cons*
+
+- <Concrete disadvantage>
+- ...
+
+*Impacts*
+
+- <Concrete impact of the change, in terms of size (one-liner, big change, ...)>
+- <Concrete impact of the change, in terms of location (single place VS multi-file change, ...)>
+- <Concrete impact of the change, in terms of coupling (isolated/safe change, more introduced
+  coupling, ...)>
+
+```diff
   <snippet this option leads to, if relevant>
   ```
-    - <concrete advantage>
-    - ...
-- **Option 2 label**
-  What this option leads to.
-    - <concrete advantage>
-    - ...
-- **Refuse**
-  The finding moves to the refused file, with the reason its class requires.
-    - <concrete advantage>
-    - ...
+
+*Recommendation reasons*
+
+<!-- Only for the recommended option -->
+
+- <List of reasons why this option is recommended>
+
+### <Option X label>
+
+<Same sub-sections as above>
+
+### Refuse
+
+<Same sub-sections as above>

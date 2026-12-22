@@ -20,6 +20,7 @@
     doc/architecture/heading-without-closing-backtick.md:3: expected ## `<folder>` line
     doc/architecture/level-3-heading.md:3: expected ## `<folder>` line
     doc/architecture/list-item.md:10: expected ## `<folder>` line
+    doc/architecture/missing-blank-after-heading-at-end.md:3: expected blank line, found end of file
     doc/architecture/missing-blank-after-heading.md:4: expected blank line
     doc/architecture/missing-blank-after-title.md:2: expected blank line
     doc/architecture/missing-closing-fence.md:7: expected ``` line, found end of file

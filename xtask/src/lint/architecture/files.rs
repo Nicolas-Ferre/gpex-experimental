@@ -72,6 +72,9 @@ fn read(path: &Path, shown_path: String) -> Result<File, String> {
             path: shown_path,
             content,
         }),
+        Err(e) if e.kind() == ErrorKind::InvalidData => {
+            Err(format!("{shown_path}: not valid UTF-8"))
+        }
         Err(e) => Err(format!("{shown_path}: {e}")),
     }
 }

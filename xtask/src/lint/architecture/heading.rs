@@ -5,8 +5,10 @@ pub(super) fn error(section: &Section<'_>, is_duplicate: bool) -> Option<String>
     let folder = section.folder;
     let message = if folder.is_empty() {
         "empty folder path".to_owned()
-    } else if !is_valid(folder) {
-        format!("invalid folder path `{folder}`")
+    } else if !is_normalized_relative(folder) {
+        format!(
+            "invalid folder path `{folder}`: expected a normalized path relative to the repository root"
+        )
     } else if is_duplicate {
         format!("duplicate folder heading `{folder}`")
     } else {
@@ -18,9 +20,8 @@ pub(super) fn error(section: &Section<'_>, is_duplicate: bool) -> Option<String>
     ))
 }
 
-/// Relative to the repository root, normalized.
-fn is_valid(folder: &str) -> bool {
+fn is_normalized_relative(folder: &str) -> bool {
     folder
         .split('/')
-        .all(|component| !matches!(component, "" | "." | "..") && !component.contains(['\\', ':']))
+        .all(|component| !matches!(component, "" | "." | "..") && !component.contains(':'))
 }

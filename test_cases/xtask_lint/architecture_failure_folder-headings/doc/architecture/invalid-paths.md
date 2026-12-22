@@ -49,14 +49,14 @@ graph LR
   main
 ```
 
-## `..\src`
+## `C:/src`
 
 ```mermaid
 graph LR
   main
 ```
 
-## `C:/src`
+## `src/`
 
 ```mermaid
 graph LR

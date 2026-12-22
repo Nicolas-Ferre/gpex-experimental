@@ -9,7 +9,7 @@
     No findings to report. Good job!
 ✓ zizmor
 ── architecture
-    doc/architecture/invalid-utf8.md: stream did not contain valid UTF-8
+    doc/architecture/invalid-utf8.md: not valid UTF-8
 ✗ architecture
 
 exit code: 1
