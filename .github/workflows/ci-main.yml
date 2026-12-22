@@ -29,7 +29,7 @@ jobs:
       matrix:
         os: &runners
           - { name: Linux, image: ubuntu-26.04 }
-          - { name: macOS, image: macos-15 }
+          - { name: macOS, image: macos-26-intel }
           - { name: Windows, image: windows-2025 }
     timeout-minutes: 10
     steps:
