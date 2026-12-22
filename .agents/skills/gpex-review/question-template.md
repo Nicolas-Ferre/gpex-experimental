@@ -59,10 +59,9 @@ graph LR
 
 *Impacts*
 
-- <Concrete impact of the change, in terms of size (one-liner, big change, ...)>
-- <Concrete impact of the change, in terms of location (single place VS multi-file change, ...)>
-- <Concrete impact of the change, in terms of coupling (isolated/safe change, more introduced
-  coupling, ...)>
+- <Size: one-liner, big change, ...>
+- <Location: single place, multiple files, ...>
+- <Coupling: isolated change, more coupling, ...>
 
 ```diff
   <snippet this option leads to, if relevant>
@@ -72,7 +71,8 @@ graph LR
 
 <!-- Only for the recommended option -->
 
-- <List of reasons why this option is recommended>
+- <Concrete reason>
+- ...
 
 ### <Option X label>
 

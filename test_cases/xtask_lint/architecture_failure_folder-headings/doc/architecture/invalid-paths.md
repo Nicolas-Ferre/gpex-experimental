@@ -1,12 +1,5 @@
 # Invalid paths
 
-## `src/`
-
-```mermaid
-graph LR
-  main
-```
-
 ## `../src`
 
 ```mermaid
@@ -50,13 +43,6 @@ graph LR
 ```
 
 ## `C:/src`
-
-```mermaid
-graph LR
-  main
-```
-
-## `src/`
 
 ```mermaid
 graph LR
