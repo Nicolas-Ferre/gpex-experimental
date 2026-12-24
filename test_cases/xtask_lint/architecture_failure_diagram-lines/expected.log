@@ -24,6 +24,7 @@
     doc/architecture/repeated-modules.md:28: duplicate diagram line `main`
     doc/architecture/repeated-modules.md:35: lone line for module `main` that has an edge
     doc/architecture/repeated-modules.md:36: duplicate diagram line `main`
+    doc/architecture/syntax.md:3: missing module `a` in `links` diagram
     doc/architecture/syntax.md:7: expected `<module> --> <module>` or `<module>` line indented by two spaces (module: letters, digits, `_` and single inner `-`)
     doc/architecture/syntax.md:8: expected `<module> --> <module>` or `<module>` line indented by two spaces (module: letters, digits, `_` and single inner `-`)
     doc/architecture/syntax.md:9: expected `<module> --> <module>` or `<module>` line indented by two spaces (module: letters, digits, `_` and single inner `-`)
@@ -36,6 +37,7 @@
     doc/architecture/syntax.md:16: expected `<module> --> <module>` or `<module>` line indented by two spaces (module: letters, digits, `_` and single inner `-`)
     doc/architecture/syntax.md:17: expected `<module> --> <module>` or `<module>` line indented by two spaces (module: letters, digits, `_` and single inner `-`)
     doc/architecture/syntax.md:18: expected `<module> --> <module>` or `<module>` line indented by two spaces (module: letters, digits, `_` and single inner `-`)
+    doc/architecture/syntax.md:21: missing module `a` in `nodes` diagram
     doc/architecture/syntax.md:25: expected `<module> --> <module>` or `<module>` line indented by two spaces (module: letters, digits, `_` and single inner `-`)
     doc/architecture/syntax.md:26: expected `<module> --> <module>` or `<module>` line indented by two spaces (module: letters, digits, `_` and single inner `-`)
     doc/architecture/syntax.md:27: expected `<module> --> <module>` or `<module>` line indented by two spaces (module: letters, digits, `_` and single inner `-`)
@@ -43,16 +45,20 @@
     doc/architecture/syntax.md:29: expected `<module> --> <module>` or `<module>` line indented by two spaces (module: letters, digits, `_` and single inner `-`)
     doc/architecture/syntax.md:30: expected `<module> --> <module>` or `<module>` line indented by two spaces (module: letters, digits, `_` and single inner `-`)
     doc/architecture/syntax.md:31: expected `<module> --> <module>` or `<module>` line indented by two spaces (module: letters, digits, `_` and single inner `-`)
+    doc/architecture/syntax.md:34: missing module `a` in `other-statements` diagram
     doc/architecture/syntax.md:38: expected `<module> --> <module>` or `<module>` line indented by two spaces (module: letters, digits, `_` and single inner `-`)
     doc/architecture/syntax.md:39: expected `<module> --> <module>` or `<module>` line indented by two spaces (module: letters, digits, `_` and single inner `-`)
     doc/architecture/syntax.md:40: expected `<module> --> <module>` or `<module>` line indented by two spaces (module: letters, digits, `_` and single inner `-`)
+    doc/architecture/syntax.md:43: missing module `a` in `indentation` diagram
     doc/architecture/syntax.md:47: expected `<module> --> <module>` or `<module>` line indented by two spaces (module: letters, digits, `_` and single inner `-`)
     doc/architecture/syntax.md:48: expected `<module> --> <module>` or `<module>` line indented by two spaces (module: letters, digits, `_` and single inner `-`)
     doc/architecture/syntax.md:49: expected `<module> --> <module>` or `<module>` line indented by two spaces (module: letters, digits, `_` and single inner `-`)
     doc/architecture/syntax.md:50: expected `<module> --> <module>` or `<module>` line indented by two spaces (module: letters, digits, `_` and single inner `-`)
+    doc/architecture/syntax.md:53: missing module `a` in `trailing-spaces` diagram
     doc/architecture/syntax.md:57: expected `<module> --> <module>` or `<module>` line indented by two spaces (module: letters, digits, `_` and single inner `-`)
     doc/architecture/syntax.md:58: expected `<module> --> <module>` or `<module>` line indented by two spaces (module: letters, digits, `_` and single inner `-`)
     doc/architecture/syntax.md:59: expected `<module> --> <module>` or `<module>` line indented by two spaces (module: letters, digits, `_` and single inner `-`)
+    doc/architecture/syntax.md:62: missing module `a` in `duplicate-invalid-lines` diagram
     doc/architecture/syntax.md:66: expected `<module> --> <module>` or `<module>` line indented by two spaces (module: letters, digits, `_` and single inner `-`)
     doc/architecture/syntax.md:67: expected `<module> --> <module>` or `<module>` line indented by two spaces (module: letters, digits, `_` and single inner `-`)
 ✗ architecture

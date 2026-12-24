@@ -6,7 +6,8 @@
 ── architecture
     doc/architecture/duplicate-invalid-path.md:3: invalid folder path `src/`: expected a normalized path relative to the repository root
     doc/architecture/duplicate-invalid-path.md:10: invalid folder path `src/`: expected a normalized path relative to the repository root
-    doc/architecture/duplicates.md:17: duplicate folder heading `src`
+    doc/architecture/duplicates.md:18: duplicate folder heading `src`
+    doc/architecture/duplicates.md:24: node `unknown` is not a module of `src`
     doc/architecture/invalid-diagram.md:3: invalid folder path `src/`: expected a normalized path relative to the repository root
     doc/architecture/invalid-diagram.md:5: expected non-indented `<type> <direction>` line after fence (type: graph or flowchart, direction: TB, TD, BT, RL, LR)
     doc/architecture/invalid-diagram.md:7: expected `<module> --> <module>` or `<module>` line indented by two spaces (module: letters, digits, `_` and single inner `-`)
@@ -18,6 +19,13 @@
     doc/architecture/invalid-paths.md:38: invalid folder path ``: expected a normalized path relative to the repository root
     doc/architecture/invalid-paths.md:45: invalid folder path `C:/src`: expected a normalized path relative to the repository root
     doc/architecture/other-file-duplicate.md:3: duplicate folder heading `src/lint`
+    doc/architecture/without-module.md:3: folder `missing` not found
+    doc/architecture/without-module.md:10: duplicate folder heading `missing`
+    doc/architecture/without-module.md:10: folder `missing` not found
+    doc/architecture/without-module.md:17: folder `src/missing` not found
+    doc/architecture/without-module.md:24: folder `src/main.rs` not found
+    doc/architecture/without-module.md:31: folder `without-rust-file` has no module
+    doc/architecture/without-module.md:38: folder `hidden-rust-files` has no module
 ✗ architecture
 
 exit code: 1

@@ -12,6 +12,7 @@
     No findings to report. Good job!
 ✓ zizmor
 ── architecture
+    doc/architecture/headers.md:3: missing module `main` in `empty-diagram` diagram
     doc/architecture/headers.md:5: expected non-indented `<type> <direction>` line after fence (type: graph or flowchart, direction: TB, TD, BT, RL, LR)
     doc/architecture/headers.md:10: expected non-indented `<type> <direction>` line after fence (type: graph or flowchart, direction: TB, TD, BT, RL, LR)
     doc/architecture/headers.md:12: expected `<module> --> <module>` or `<module>` line indented by two spaces (module: letters, digits, `_` and single inner `-`)
@@ -24,6 +25,7 @@
     doc/architecture/headers.md:59: expected non-indented `<type> <direction>` line after fence (type: graph or flowchart, direction: TB, TD, BT, RL, LR)
     doc/architecture/headers.md:66: expected non-indented `<type> <direction>` line after fence (type: graph or flowchart, direction: TB, TD, BT, RL, LR)
     doc/architecture/headers.md:73: expected non-indented `<type> <direction>` line after fence (type: graph or flowchart, direction: TB, TD, BT, RL, LR)
+    doc/architecture/headers.md:78: missing module `main` in `invalid-next-line` diagram
     doc/architecture/headers.md:80: expected non-indented `<type> <direction>` line after fence (type: graph or flowchart, direction: TB, TD, BT, RL, LR)
     doc/architecture/headers.md:82: expected `<module> --> <module>` or `<module>` line indented by two spaces (module: letters, digits, `_` and single inner `-`)
     doc/architecture/headers.md:87: expected non-indented `<type> <direction>` line after fence (type: graph or flowchart, direction: TB, TD, BT, RL, LR)

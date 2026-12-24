@@ -46,8 +46,20 @@ pub(super) fn errors(section: &Section<'_>) -> Vec<String> {
     header_error
         .into_iter()
         .chain(line_errors)
-        .map(|(number, message)| format!("{}:{number}: {message}", section.path))
+        .map(|(number, message)| section.error(number, &message))
         .collect()
+}
+
+/// With their line number in the file, once per occurrence.
+pub(super) fn nodes<'a>(section: &Section<'a>) -> impl Iterator<Item = (usize, &'a str)> {
+    lines(section).flat_map(|line| {
+        let modules = match line.statement {
+            Some(Statement::Edge(from, to)) => vec![from, to],
+            Some(Statement::Lone(module)) => vec![module],
+            None => vec![],
+        };
+        modules.into_iter().map(move |module| (line.number, module))
+    })
 }
 
 fn lines<'a>(section: &Section<'a>) -> impl Iterator<Item = Line<'a>> {

@@ -3,8 +3,8 @@ const CLOSING_FENCE: &str = "```";
 const HEADING_TO_FENCE_LINES: usize = 2;
 
 pub(super) struct Section<'a> {
-    pub(super) path: &'a str,
-    pub(super) heading_line: usize,
+    path: &'a str,
+    heading_line: usize,
     pub(super) folder: &'a str,
     content: &'a str,
 }
@@ -20,6 +20,14 @@ impl<'a> Section<'a> {
             .zip(self.content.lines())
             .skip(self.fence_line())
             .take_while(|(_, line)| *line != CLOSING_FENCE)
+    }
+
+    pub(super) fn heading_error(&self, message: &str) -> String {
+        self.error(self.heading_line, message)
+    }
+
+    pub(super) fn error(&self, line: usize, message: &str) -> String {
+        format!("{}:{line}: {message}", self.path)
     }
 }
 
