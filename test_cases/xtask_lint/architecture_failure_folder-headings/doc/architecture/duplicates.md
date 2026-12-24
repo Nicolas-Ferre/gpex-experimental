@@ -5,6 +5,7 @@
 ```mermaid
 graph LR
   main
+  lint
 ```
 
 ## `src/lint`
@@ -19,4 +20,6 @@ graph LR
 ```mermaid
 graph LR
   main
+  lint
+  unknown
 ```

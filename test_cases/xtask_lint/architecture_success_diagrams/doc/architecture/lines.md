@@ -24,9 +24,3 @@ graph LR
   main --> lint
   lone
 ```
-
-## `without-module`
-
-```mermaid
-graph LR
-```
