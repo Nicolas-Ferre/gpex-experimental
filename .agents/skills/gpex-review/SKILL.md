@@ -87,10 +87,11 @@ the user that they can refine the specifications with `/gpex-specify`.
 
 ## Publishing
 
-1. If the branch issue (see `### Git` of `AGENTS.md`) exists (`gh issue view <id> --json number`),
-   it is the target issue: go to publishing step 3. If that command fails for another reason
-   than a missing issue, show its error. Then ask the choice of publishing step 2 without
-   recommending any option.
+1. If the current branch is not related to the specifications (see workflow step 2 of
+   `gpex-implement`), go to publishing step 2. Else, if the branch issue (see `### Git` of
+   `AGENTS.md`) exists (`gh issue view <id> --json number`), it is the target issue: go to
+   publishing step 3. If that command fails for another reason than a missing issue, show its
+   error. Then ask the choice of publishing step 2 without recommending any option.
 2. Ask the user to choose:
     - Create a new issue (recommended): propose an editable title derived from `## Description`
       of the reviewed file.
