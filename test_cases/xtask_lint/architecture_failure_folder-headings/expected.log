@@ -24,8 +24,8 @@
     doc/architecture/without-module.md:10: folder `missing` not found
     doc/architecture/without-module.md:17: folder `src/missing` not found
     doc/architecture/without-module.md:24: folder `src/main.rs` not found
-    doc/architecture/without-module.md:31: folder `without-rust-file` has no module
-    doc/architecture/without-module.md:38: folder `hidden-rust-files` has no module
+    doc/architecture/without-module.md:31: folder `src/without-rust-file` has no module
+    doc/architecture/without-module.md:38: folder `src/hidden-rust-files` has no module
 ✗ architecture
 
 exit code: 1

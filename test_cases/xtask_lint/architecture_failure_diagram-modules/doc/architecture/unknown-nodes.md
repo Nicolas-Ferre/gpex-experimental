@@ -1,6 +1,6 @@
 # Unknown nodes
 
-## `edges`
+## `src/edges`
 
 ```mermaid
 graph LR
@@ -10,7 +10,7 @@ graph LR
   both --> both
 ```
 
-## `lone-lines`
+## `src/lone-lines`
 
 ```mermaid
 graph LR
@@ -20,7 +20,7 @@ graph LR
   lone --> main
 ```
 
-## `ignored-entries`
+## `src/ignored-entries`
 
 ```mermaid
 graph LR

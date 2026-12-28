@@ -1,11 +1,11 @@
 # Headers
 
-## `empty-diagram`
+## `src/empty-diagram`
 
 ```mermaid
 ```
 
-## `blank-first-line`
+## `src/blank-first-line`
 
 ```mermaid
 
@@ -13,83 +13,83 @@ graph LR
   main
 ```
 
-## `missing-header`
+## `src/missing-header`
 
 ```mermaid
   main --> lint
 ```
 
-## `indented`
+## `src/indented`
 
 ```mermaid
   graph LR
   main
 ```
 
-## `missing-direction`
+## `src/missing-direction`
 
 ```mermaid
 graph
   main
 ```
 
-## `unknown-direction`
+## `src/unknown-direction`
 
 ```mermaid
 graph XY
   main
 ```
 
-## `lowercase-direction`
+## `src/lowercase-direction`
 
 ```mermaid
 graph lr
   main
 ```
 
-## `uppercase-type`
+## `src/uppercase-type`
 
 ```mermaid
 Graph LR
   main
 ```
 
-## `unknown-type`
+## `src/unknown-type`
 
 ```mermaid
 sequenceDiagram LR
   main
 ```
 
-## `two-spaces`
+## `src/two-spaces`
 
 ```mermaid
 graph  LR
   main
 ```
 
-## `extra-text`
+## `src/extra-text`
 
 ```mermaid
 graph LR;
   main
 ```
 
-## `invalid-next-line`
+## `src/invalid-next-line`
 
 ```mermaid
 graph
 main
 ```
 
-## `trailing-space`
+## `src/trailing-space`
 
 ```mermaid
 graph LR 
   main
 ```
 
-## `missing-header-repeated-modules`
+## `src/missing-header-repeated-modules`
 
 ```mermaid
   source --> target
@@ -97,28 +97,28 @@ graph LR
   source
 ```
 
-## `missing-header-lone-module`
+## `src/missing-header-lone-module`
 
 ```mermaid
   main
   main
 ```
 
-## `missing-header-invalid-line`
+## `src/missing-header-invalid-line`
 
 ```mermaid
   main -> lint
   lint
 ```
 
-## `missing-header-unindented-edge`
+## `src/missing-header-unindented-edge`
 
 ```mermaid
 main --> lint
   main
 ```
 
-## `indented-by-four-spaces`
+## `src/indented-by-four-spaces`
 
 ```mermaid
     graph LR

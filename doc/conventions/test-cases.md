@@ -6,6 +6,9 @@
   `architecture_failure`).
 - Name input files after their role in the test (e.g. `wrong-extension.txt`), not with placeholders
   (e.g. `foo.md`).
+- Keep few entries at the case folder root: group related input folders in a parent folder (e.g.
+  `src/` for Rust modules), unless the test requires another location.
 - Name hidden input entries `dot_<name>`.
 - Do not add `action.y[a]ml` or `dependabot.y[a]ml` input files: this repository's own zizmor run
   would collect them.
+M

@@ -1,6 +1,6 @@
 # Syntax
 
-## `links`
+## `src/links`
 
 ```mermaid
 graph LR
@@ -18,7 +18,7 @@ graph LR
   --> b
 ```
 
-## `nodes`
+## `src/nodes`
 
 ```mermaid
 graph LR
@@ -31,7 +31,7 @@ graph LR
   a.b
 ```
 
-## `other-statements`
+## `src/other-statements`
 
 ```mermaid
 graph LR
@@ -40,7 +40,7 @@ graph LR
 graph LR
 ```
 
-## `indentation`
+## `src/indentation`
 
 ```mermaid
 graph LR
@@ -50,7 +50,7 @@ a --> b
 	a --> b
 ```
 
-## `trailing-spaces`
+## `src/trailing-spaces`
 
 ```mermaid
 graph LR
@@ -59,7 +59,7 @@ graph LR
   
 ```
 
-## `duplicate-invalid-lines`
+## `src/duplicate-invalid-lines`
 
 ```mermaid
 graph LR

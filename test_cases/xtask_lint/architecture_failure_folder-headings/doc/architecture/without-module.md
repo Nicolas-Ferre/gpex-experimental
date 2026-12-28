@@ -28,14 +28,14 @@ graph LR
   main
 ```
 
-## `without-rust-file`
+## `src/without-rust-file`
 
 ```mermaid
 graph LR
   main
 ```
 
-## `hidden-rust-files`
+## `src/hidden-rust-files`
 
 ```mermaid
 graph LR

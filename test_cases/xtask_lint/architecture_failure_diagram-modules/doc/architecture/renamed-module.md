@@ -1,6 +1,6 @@
 # Renamed module
 
-## `renamed-module`
+## `src/renamed-module`
 
 ```mermaid
 graph LR

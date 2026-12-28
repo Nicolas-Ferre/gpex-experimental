@@ -4,22 +4,22 @@
     No findings to report. Good job!
 ✓ zizmor
 ── architecture
-    doc/architecture/missing-modules.md:3: missing module `file` in `missing-modules` diagram
-    doc/architecture/missing-modules.md:3: missing module `folder` in `missing-modules` diagram
-    doc/architecture/missing-modules.md:10: missing module `main` in `without-node` diagram
-    doc/architecture/renamed-module.md:3: missing module `new-name` in `renamed-module` diagram
-    doc/architecture/renamed-module.md:7: node `old-name` is not a module of `renamed-module`
-    doc/architecture/unknown-nodes.md:7: node `target` is not a module of `edges`
-    doc/architecture/unknown-nodes.md:8: node `source` is not a module of `edges`
-    doc/architecture/unknown-nodes.md:10: node `both` is not a module of `edges`
+    doc/architecture/missing-modules.md:3: missing module `file` in `src/missing-modules` diagram
+    doc/architecture/missing-modules.md:3: missing module `folder` in `src/missing-modules` diagram
+    doc/architecture/missing-modules.md:10: missing module `main` in `src/without-node` diagram
+    doc/architecture/renamed-module.md:3: missing module `new-name` in `src/renamed-module` diagram
+    doc/architecture/renamed-module.md:7: node `old-name` is not a module of `src/renamed-module`
+    doc/architecture/unknown-nodes.md:7: node `target` is not a module of `src/edges`
+    doc/architecture/unknown-nodes.md:8: node `source` is not a module of `src/edges`
+    doc/architecture/unknown-nodes.md:10: node `both` is not a module of `src/edges`
     doc/architecture/unknown-nodes.md:17: lone line for module `main` that has an edge
-    doc/architecture/unknown-nodes.md:18: node `lone` is not a module of `lone-lines`
+    doc/architecture/unknown-nodes.md:18: node `lone` is not a module of `src/lone-lines`
     doc/architecture/unknown-nodes.md:18: lone line for module `lone` that has an edge
     doc/architecture/unknown-nodes.md:19: duplicate diagram line `lone`
-    doc/architecture/unknown-nodes.md:28: node `notes` is not a module of `ignored-entries`
-    doc/architecture/unknown-nodes.md:29: node `without-rust-file` is not a module of `ignored-entries`
-    doc/architecture/unknown-nodes.md:30: node `hidden` is not a module of `ignored-entries`
-    doc/architecture/unknown-nodes.md:31: node `uppercase-extension` is not a module of `ignored-entries`
+    doc/architecture/unknown-nodes.md:28: node `notes` is not a module of `src/ignored-entries`
+    doc/architecture/unknown-nodes.md:29: node `without-rust-file` is not a module of `src/ignored-entries`
+    doc/architecture/unknown-nodes.md:30: node `hidden` is not a module of `src/ignored-entries`
+    doc/architecture/unknown-nodes.md:31: node `uppercase-extension` is not a module of `src/ignored-entries`
 ✗ architecture
 
 exit code: 1

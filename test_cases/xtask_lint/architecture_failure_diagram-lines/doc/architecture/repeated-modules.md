@@ -1,6 +1,6 @@
 # Repeated modules
 
-## `lone-with-edge`
+## `src/lone-with-edge`
 
 ```mermaid
 graph LR
@@ -9,7 +9,7 @@ graph LR
   target
 ```
 
-## `duplicate-edge`
+## `src/duplicate-edge`
 
 ```mermaid
 graph LR
@@ -20,7 +20,7 @@ graph LR
   target --> source
 ```
 
-## `duplicate-lone`
+## `src/duplicate-lone`
 
 ```mermaid
 graph LR
@@ -28,7 +28,7 @@ graph LR
   main
 ```
 
-## `duplicate-lone-with-edge`
+## `src/duplicate-lone-with-edge`
 
 ```mermaid
 graph LR

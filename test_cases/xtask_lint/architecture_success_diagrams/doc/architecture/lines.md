@@ -1,6 +1,6 @@
 # Lines
 
-## `first`
+## `src/first`
 
 ```mermaid
 graph LR
@@ -17,7 +17,7 @@ graph LR
 
 ```
 
-## `same-lines-in-other-section`
+## `src/same-lines-in-other-section`
 
 ```mermaid
 graph LR

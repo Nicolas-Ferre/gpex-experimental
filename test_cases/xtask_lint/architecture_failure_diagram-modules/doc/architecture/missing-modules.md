@@ -1,13 +1,13 @@
 # Missing modules
 
-## `missing-modules`
+## `src/missing-modules`
 
 ```mermaid
 graph LR
   main --> lint
 ```
 
-## `without-node`
+## `src/without-node`
 
 ```mermaid
 graph LR
