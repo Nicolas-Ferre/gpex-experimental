@@ -11,8 +11,9 @@ Implement a change autonomously.
 
 1. Resolve the change context (see `## Change context`). Stop and inform the user if no change is
    found.
-2. If the current branch is not related to the change (e.g. `main` or a detached HEAD for a new
-   change), switch to a related one. If a command fails, show its error and stop.
+2. Run `git fetch origin`. If the current branch is not related to the change (e.g. `main` or a
+   detached HEAD for a new change), switch to a related one. If a command fails, show its error
+   and stop.
 
    A branch is related if the change refines its changes (e.g. review findings, follow-up edit) or
    is its whole branch issue. It is also related if its name both has the issue ID of the change
@@ -20,15 +21,16 @@ Implement a change autonomously.
    (`gh pr list --head <name> --state merged --json number`) is not related, unless the change
    refines changes missing from `origin/main`.
 
-    1. Run `git fetch origin`. If another local or `origin` branch is related, ask the user whether
-       to use it instead of creating one.
+    1. If another local or `origin` branch is related, ask the user whether to use it instead of
+       creating one.
     2. If creating a branch while a covered step depends on an earlier step missing from
        `origin/main`, inform the user and stop.
     3. If `git status --porcelain` is not empty, ask the user whether to carry these changes over
        or stop.
     4. Run `git switch <name>`, or `git switch --no-track -c <name> origin/main` for a new branch
        (short kebab-case name following `### Git` of `AGENTS.md`).
-    5. Drop the constraints from the previous branch issue. Use those of the new one, if any.
+    5. Read `AGENTS.md` again, as it can differ between branches.
+    6. Drop the constraints from the previous branch issue. Use those of the new one, if any.
 3. Delete `./tmp/implement-plan.md` if existing.
 4. Explore the codebase and create a detailed plan of the requested change in
    `./tmp/implement-plan.md`.
