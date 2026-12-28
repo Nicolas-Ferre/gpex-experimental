@@ -12,8 +12,11 @@ Implement a change autonomously.
 1. Resolve the change context (see `## Change context`). Stop and inform the user if no change is
    found.
 2. Create the branch of the change, unless this skill is run by `gpex-review`:
-    - Only when the current branch is `main`, HEAD is detached, or the change is a GitHub issue
-      other than the branch issue.
+    - Only when the current branch is `main`, HEAD is detached, or the current branch is not related
+      to the change. A related branch matches the change with both:
+        - its issue ID, if the change has an issue.
+        - its name, which describes the change or its covered steps (e.g. `98-check-diagram-syntax`
+          is not related to a step of issue 98 checking modules).
     - Run `git fetch origin main`, then `git switch --no-track -c <name> origin/main`. `<name>` is a
       short kebab-case name following `### Git` of `AGENTS.md`.
     - If a command fails, show its error and stop.

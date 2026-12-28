@@ -30,8 +30,8 @@ The developer closes the issue after the last step.
 
 For the moment, the implementation workflow is flexible, but always uses the following skills:
 
-- `gpex-implement` skill. It creates the branch from `origin/main` if not yet done. Invocation
-  depends on the context:
+- `gpex-implement` skill. It creates a branch from `origin/main` if the current one is not related
+  to the change. Invocation depends on the context:
     - To implement the branch issue: `/gpex-implement`
     - To implement another issue: `/gpex-implement <issue URL>`
     - To implement from specification file: `/gpex-implement specifications from <file path>`
