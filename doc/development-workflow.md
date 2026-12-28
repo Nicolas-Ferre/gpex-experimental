@@ -11,7 +11,7 @@ implemented directly (see "Implementation").
     - Developer is interviewed by AI on the significant functional and technical choices.
     - If the change has several steps, the specifications end with a `## Steps` section.
 2. Run `/gpex-review specs` until the skill reports that the review cycle can stop. Each run
-   reviews `./tmp/specs.md`, confirms findings with the developer and applies them.
+   reviews `./tmp/specs.md`, confirms findings with the developer when needed and applies them.
     - When the cycle can stop, the skill publishes `./tmp/specs.md` to the branch issue (see
       `doc/conventions/git.md`), or to an issue chosen by the developer. It then deletes the file.
     - If the skill does not publish, the developer updates or creates the issue with the
@@ -43,10 +43,10 @@ For the moment, the implementation workflow is flexible, but always uses the fol
 In addition to generated code, the following files must be manually reviewed after each skill run
 if they still exist. They help improve development workflow, skills and quality checks:
 
-| File                                           | Description                                                                                                  | Producer skill                             |
-|------------------------------------------------|--------------------------------------------------------------------------------------------------------------|--------------------------------------------|
-| `./tmp/review-specs-findings-refused.md`       | Any specification review finding rejected for the specs file in its header (deleted on publish)              | `gpex-review specs`                        |
-| `./tmp/review-specs-findings-accepted.md`      | Any specification review finding accepted by the AI, then by the developer if confirmed (deleted on publish) | `gpex-review specs`                        |
-| `./tmp/review-changes-improvements-delayed.md` | Any deterministic check that could be enforced in the CI workflow                                            | `gpex-review changes`                      |
-| `./tmp/review-changes-findings-refused.md`     | Any review finding rejected on the branch named in its header                                                | `gpex-review changes`                      |
-| `./tmp/review-changes-findings-accepted.md`    | Any review finding accepted by the AI, then by the developer if confirmed                                    | `gpex-review changes`                      |
+| File                                           | Description                                                                                                        | Producer skill        |
+|------------------------------------------------|--------------------------------------------------------------------------------------------------------------------|-----------------------|
+| `./tmp/review-specs-findings-refused.md`       | Any specification review finding or alternative fix rejected for the specs file in its header (deleted on publish) | `gpex-review specs`   |
+| `./tmp/review-specs-findings-accepted.md`      | Any specification review finding accepted by the AI, then by the developer if confirmed (deleted on publish)       | `gpex-review specs`   |
+| `./tmp/review-changes-improvements-delayed.md` | Any deterministic check that could be enforced in the CI workflow                                                  | `gpex-review changes` |
+| `./tmp/review-changes-findings-refused.md`     | Any review finding or alternative fix rejected on the branch named in its header                                   | `gpex-review changes` |
+| `./tmp/review-changes-findings-accepted.md`    | Any review finding accepted by the AI, then by the developer if confirmed                                          | `gpex-review changes` |

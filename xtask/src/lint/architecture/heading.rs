@@ -1,21 +1,16 @@
-use super::layout::Section;
+use super::layout::{LineError, Section};
 
-/// `is_duplicate`: the folder has a heading earlier, in any checked file.
-pub(super) fn error(section: &Section<'_>, is_duplicate: bool) -> Option<String> {
+pub(super) fn path_error(section: &Section<'_>) -> Option<LineError> {
     let folder = section.folder;
-    let message = if !is_normalized_relative(folder) {
-        format!(
+    (!is_normalized_relative(folder)).then(|| {
+        section.heading_error(format!(
             "invalid folder path `{folder}`: expected a normalized path relative to the repository root"
-        )
-    } else if is_duplicate {
-        format!("duplicate folder heading `{folder}`")
-    } else {
-        return None;
-    };
-    Some(format!(
-        "{}:{}: {message}",
-        section.path, section.heading_line
-    ))
+        ))
+    })
+}
+
+pub(super) fn duplicate_error(section: &Section<'_>) -> LineError {
+    section.heading_error(format!("duplicate folder heading `{}`", section.folder))
 }
 
 fn is_normalized_relative(folder: &str) -> bool {

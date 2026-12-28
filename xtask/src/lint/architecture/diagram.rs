@@ -1,6 +1,6 @@
 use std::collections::HashSet;
 
-use super::layout::Section;
+use super::layout::{LineError, Section};
 
 const GRAPH_TYPES: &[&str] = &["graph", "flowchart"];
 const DIRECTIONS: &[&str] = &["TB", "TD", "BT", "RL", "LR"];
@@ -29,7 +29,12 @@ struct Line<'a> {
     statement: Option<Statement<'a>>,
 }
 
-pub(super) fn errors(section: &Section<'_>) -> Vec<String> {
+pub(super) struct Node<'a> {
+    pub(super) line: usize,
+    pub(super) module: &'a str,
+}
+
+pub(super) fn errors(section: &Section<'_>) -> Vec<LineError> {
     let mut lines = lines(section).peekable();
     let has_header = lines
         .next_if(|line| is_header_attempt(line.text))
@@ -37,24 +42,39 @@ pub(super) fn errors(section: &Section<'_>) -> Vec<String> {
     let lines: Vec<_> = lines.filter(|line| !line.text.is_empty()).collect();
     let linked_modules = linked_modules(&lines);
     let mut previous_lines = HashSet::new();
-    let header_error = (!has_header).then(|| (section.fence_line(), header_error()));
+    let header_error = (!has_header).then(|| LineError {
+        line: section.fence_line(),
+        message: header_error(),
+    });
     let line_errors = lines.iter().filter_map(|line| {
         let is_duplicate = !previous_lines.insert(line.text);
-        let message = line_error(line, is_duplicate, &linked_modules)?;
-        Some((line.number, message))
+        Some(LineError {
+            line: line.number,
+            message: line_error(line, is_duplicate, &linked_modules)?,
+        })
     });
-    header_error
-        .into_iter()
-        .chain(line_errors)
-        .map(|(number, message)| format!("{}:{number}: {message}", section.path))
-        .collect()
+    header_error.into_iter().chain(line_errors).collect()
+}
+
+pub(super) fn node_occurrences<'a>(section: &Section<'a>) -> impl Iterator<Item = Node<'a>> {
+    lines(section).flat_map(|line| {
+        let modules = match line.statement {
+            Some(Statement::Edge(from, to)) => vec![from, to],
+            Some(Statement::Lone(module)) => vec![module],
+            None => vec![],
+        };
+        modules.into_iter().map(move |module| Node {
+            line: line.number,
+            module,
+        })
+    })
 }
 
 fn lines<'a>(section: &Section<'a>) -> impl Iterator<Item = Line<'a>> {
-    section.diagram_lines().map(|(number, text)| Line {
-        number,
-        text,
-        statement: Statement::parse(text),
+    section.diagram_lines().map(|line| Line {
+        number: line.number,
+        text: line.text,
+        statement: Statement::parse(line.text),
     })
 }
 

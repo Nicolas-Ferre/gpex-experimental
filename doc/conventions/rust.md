@@ -14,6 +14,8 @@
 - Keep functions under 25 lines of code.
 - Do not both modify a `&mut` parameter and return a value in a function, unless the value is a
   `Result<(), E>`.
+- Do not return tuples from functions, even nested (e.g. `Vec<(A, B)>`): return a struct with named
+  fields instead.
 - Keep fallible items as `Result` until they are reported, instead of splitting successes and
   failures into separate collections.
 - Separate functions that load data from functions that check it, so loaded data stays reusable.

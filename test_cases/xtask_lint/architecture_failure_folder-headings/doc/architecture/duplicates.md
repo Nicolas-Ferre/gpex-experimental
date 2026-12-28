@@ -5,6 +5,8 @@
 ```mermaid
 graph LR
   main
+  lint
+  not-duplicate
 ```
 
 ## `src/lint`
@@ -19,4 +21,7 @@ graph LR
 ```mermaid
 graph LR
   main
+  lint
+  not-duplicate
+  unknown
 ```

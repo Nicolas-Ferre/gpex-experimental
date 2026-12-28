@@ -61,7 +61,7 @@ fn listed_checked_file(entry: &DirEntry) -> Option<Result<File, String>> {
     }
 }
 
-fn is_hidden(name: &OsStr) -> bool {
+pub(super) fn is_hidden(name: &OsStr) -> bool {
     name.as_encoded_bytes().starts_with(b".")
 }
 

@@ -1,69 +1,69 @@
 # Headers
 
-## `graph-tb`
+## `src/graph-tb`
 
 ```mermaid
 graph TB
   main
 ```
 
-## `graph-td`
+## `src/graph-td`
 
 ```mermaid
 graph TD
   main
 ```
 
-## `graph-bt`
+## `src/graph-bt`
 
 ```mermaid
 graph BT
   main
 ```
 
-## `graph-rl`
+## `src/graph-rl`
 
 ```mermaid
 graph RL
   main
 ```
 
-## `graph-lr`
+## `src/graph-lr`
 
 ```mermaid
 graph LR
   main
 ```
 
-## `flowchart-tb`
+## `src/flowchart-tb`
 
 ```mermaid
 flowchart TB
   main
 ```
 
-## `flowchart-td`
+## `src/flowchart-td`
 
 ```mermaid
 flowchart TD
   main
 ```
 
-## `flowchart-bt`
+## `src/flowchart-bt`
 
 ```mermaid
 flowchart BT
   main
 ```
 
-## `flowchart-rl`
+## `src/flowchart-rl`
 
 ```mermaid
 flowchart RL
   main
 ```
 
-## `flowchart-lr`
+## `src/flowchart-lr`
 
 ```mermaid
 flowchart LR
