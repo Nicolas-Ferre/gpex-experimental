@@ -12,9 +12,8 @@ implemented directly (see "Implementation").
     - If the change has several steps, the specifications end with a `## Steps` section.
 2. Run `/gpex-review specs` until the skill reports that the review cycle can stop. Each run
    reviews `./tmp/specs.md`, confirms findings with the developer when needed and applies them.
-    - When the cycle can stop, the skill publishes `./tmp/specs.md` to the branch issue (see
-      `### Git` of `AGENTS.md`) if the branch is related to the specifications, or to an issue
-      chosen by the developer. It then deletes the file.
+    - When the cycle can stop, the skill publishes `./tmp/specs.md` to an issue chosen by the
+      developer, then deletes the file.
     - If the skill does not publish, the developer updates or creates the issue with the
       reviewed file content as body.
 3. Create new GitHub issues from "Out of scope" section when relevant.
@@ -31,8 +30,8 @@ The developer closes the issue after the last step.
 
 For the moment, the implementation workflow is flexible, but always uses the following skills:
 
-- `gpex-implement` skill. It switches to a branch related to the change if needed. Invocation
-  depends on the context:
+- `gpex-implement` skill. If needed, it switches to a branch related to the change or creates it
+  from `origin/main`. Invocation depends on the context:
     - To implement the branch issue: `/gpex-implement`
     - To implement another issue (e.g. from `main`): `/gpex-implement <issue URL>`
     - To implement from specification file: `/gpex-implement specifications from <file path>`

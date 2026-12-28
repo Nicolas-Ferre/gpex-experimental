@@ -71,13 +71,13 @@ Run these steps in order:
 13. If no finding is left in the accepted file, inform the user that the review cycle can stop,
     and stop.
 14. Delete the question file, then apply the accepted findings:
-    - `changes`: if no question was asked in steps 10 to 12, first ask the user whether to modify
-      the repository or stop (keeping the accepted file). Give the number of findings per class,
-      link the accepted file, and remind them to review and commit the previous changes first.
-      Unless they stop, run `gpex-implement` with
-      `findings in ./tmp/review-changes-findings-accepted.md` as the change, and the
-      specifications (if any) as constraints only. Never apply a fix refused in the refused file.
-      Then continue with step 15.
+    - `changes`: first ask the user whether to modify the repository or stop (keeping the accepted
+      file). Give the number of findings per class and link the accepted file. Remind them to
+      review and commit the previous changes first. If they stop, tell them to run
+      `/gpex-implement findings in ./tmp/review-changes-findings-accepted.md` to apply the
+      findings later, and stop. Else, run `gpex-implement` with these findings as the change, and
+      the specifications (if any) as constraints only. Never apply a fix refused in the refused
+      file. Then continue with step 15.
     - `specs`: edit the reviewed file directly, following the template and self-check of
       `gpex-specify`.
 15. Tell the user whether the review cycle can stop (see cycle rule). If it cannot, ask them to run
@@ -91,23 +91,18 @@ the user that they can refine the specifications with `/gpex-specify`.
 
 ## Publishing
 
-1. If the current branch is related to the specifications (see workflow step 2 of
-   `gpex-implement`) and its branch issue (see `### Git` of `AGENTS.md`) exists
-   (`gh issue view <id> --json number`), it is the target issue: go to publishing step 3. If that
-   command fails for another reason than a missing issue, show its error. Then ask the choice of
-   publishing step 2 without recommending any option.
-2. Ask the user to choose:
+1. Ask the user to choose:
     - Create a new issue (recommended): propose an editable title derived from `## Description`
       of the reviewed file.
     - Update an existing issue: the user gives its number or URL, which is the target issue.
     - Do not publish: end the publishing without deleting any local file except the question
       file.
-3. Publish the full reviewed file content as issue body:
+2. Publish the full reviewed file content as issue body:
     - Target issue: `gh issue edit <id> --body-file <reviewed file>`.
     - New issue: `gh issue create --title <title> --body-file <reviewed file>`.
-4. If the `gh` command fails, show its error and go back to publishing step 2 without deleting
+3. If the `gh` command fails, show its error and go back to publishing step 1 without deleting
    any local file except the question file.
-5. Delete the reviewed file and `./tmp/review-specs-findings-*.md`, then give the issue URL.
+4. Delete the reviewed file and `./tmp/review-specs-findings-*.md`, then give the issue URL.
 
 ## Review sub-agents
 
