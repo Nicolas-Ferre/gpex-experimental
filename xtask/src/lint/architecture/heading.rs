@@ -1,18 +1,16 @@
 use super::layout::Section;
 
-pub(super) fn path_error(section: &Section<'_>) -> Option<String> {
+pub(super) fn path_error(section: &Section<'_>) -> Option<(usize, String)> {
     let folder = section.folder;
     (!is_normalized_relative(folder)).then(|| {
-        let message = format!(
+        section.heading_error(format!(
             "invalid folder path `{folder}`: expected a normalized path relative to the repository root"
-        );
-        section.heading_error(&message)
+        ))
     })
 }
 
-pub(super) fn duplicate_error(section: &Section<'_>) -> String {
-    let message = format!("duplicate folder heading `{}`", section.folder);
-    section.heading_error(&message)
+pub(super) fn duplicate_error(section: &Section<'_>) -> (usize, String) {
+    section.heading_error(format!("duplicate folder heading `{}`", section.folder))
 }
 
 fn is_normalized_relative(folder: &str) -> bool {

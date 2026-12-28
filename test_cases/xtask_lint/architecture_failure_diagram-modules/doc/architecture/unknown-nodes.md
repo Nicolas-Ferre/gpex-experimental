@@ -28,4 +28,5 @@ graph LR
   notes
   without-rust-file
   hidden
+  uppercase-extension
 ```

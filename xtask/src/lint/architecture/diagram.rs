@@ -29,7 +29,7 @@ struct Line<'a> {
     statement: Option<Statement<'a>>,
 }
 
-pub(super) fn errors(section: &Section<'_>) -> Vec<String> {
+pub(super) fn errors(section: &Section<'_>) -> Vec<(usize, String)> {
     let mut lines = lines(section).peekable();
     let has_header = lines
         .next_if(|line| is_header_attempt(line.text))
@@ -43,11 +43,7 @@ pub(super) fn errors(section: &Section<'_>) -> Vec<String> {
         let message = line_error(line, is_duplicate, &linked_modules)?;
         Some((line.number, message))
     });
-    header_error
-        .into_iter()
-        .chain(line_errors)
-        .map(|(number, message)| section.error(number, &message))
-        .collect()
+    header_error.into_iter().chain(line_errors).collect()
 }
 
 /// With their line number in the file, once per occurrence.

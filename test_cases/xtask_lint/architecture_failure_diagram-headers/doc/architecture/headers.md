@@ -92,9 +92,9 @@ graph LR
 ## `missing-header-repeated-modules`
 
 ```mermaid
-  a --> b
-  a --> b
-  a
+  source --> target
+  source --> target
+  source
 ```
 
 ## `missing-header-lone-module`

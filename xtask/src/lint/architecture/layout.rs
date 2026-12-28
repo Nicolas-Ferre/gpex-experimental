@@ -22,8 +22,8 @@ impl<'a> Section<'a> {
             .take_while(|(_, line)| *line != CLOSING_FENCE)
     }
 
-    pub(super) fn heading_error(&self, message: &str) -> String {
-        self.error(self.heading_line, message)
+    pub(super) fn heading_error(&self, message: String) -> (usize, String) {
+        (self.heading_line, message)
     }
 
     pub(super) fn error(&self, line: usize, message: &str) -> String {

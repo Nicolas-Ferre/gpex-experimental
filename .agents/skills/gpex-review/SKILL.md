@@ -68,13 +68,13 @@ Run these steps in order:
       linter, or dependency.
 10. If no accepted finding is left, inform the user that the reviewed changes or specifications
     look good and stop.
-11. If the accepted file has `QUESTION` findings, run confirmation step 1 on them only.
+11. If the accepted file has `QUESTION` findings, run the confirmation on them only.
 12. If no finding is left in the accepted file, inform the user that the review cycle can stop,
     and stop. If the review cycle can stop (see cycle rule), list the remaining findings and ask
     the user whether to stop or confirm them. Give the number of findings per class in the
     question (e.g. `1 SUGGESTION, 1 NITPICK`). Recommend stopping. If the user stops, stop. Point
     them to the kept accepted file unless the reviewed file was published.
-13. Run the confirmation (not in a sub-agent). Its step 1 skips the findings handled in step 11.
+13. Run the confirmation (not in a sub-agent). It skips the findings handled in step 11.
 14. If no finding is left in the accepted file, inform the user that the review cycle can stop,
     and stop.
 15. Delete the question file, then apply the accepted findings:
@@ -217,8 +217,8 @@ Template rule violations of an entry (e.g. missing reason) can still be reported
 ## Finding classes
 
 Each finding has exactly one class, listed from highest to lowest. `QUESTION` is outside this
-order: only merged with another `QUESTION`, and its class never changes. The `Reason:` of a
-finding must state what its class requires:
+order: only merged with another `QUESTION`, and its class never changes while it remains a question.
+The `Reason:` of a finding must state what its class requires:
 
 - `BLOCKER`: a concrete scenario (e.g. which input, in which state, after which steps) leading to a
   wrong result: bug, crash, security hole, data loss/corruption, broken build or tests,
@@ -231,7 +231,7 @@ finding must state what its class requires:
   waived in `## Decisions` of the specifications).
 - `SUGGESTION`: a concrete cost the fix avoids (duplication with file X, a function that will
   need to change in N places, a misleading name that caused a bug before, ...).
-  The user accepts, or refuses with a one-sentence reason.
+  Accepted, or refused with a one-sentence reason.
 - `NITPICK`: taste or style with no stated cost.
   Optional. Never blocks.
 - `QUESTION`: a request for information that neither the repository nor the change or the
@@ -287,8 +287,15 @@ Each finding is written as a numbered entry:
     - `Before:` and `After:` blocks when a diff would be unreadable (e.g. restructuring, diagrams).
     - Omitted when no snippet can illustrate the fix.
     - Snippet fences are longer than any backtick run inside the snippet.
-- Refused entry: same entry, plus a last `- Refusal: <refusal reason>` bullet. If the refused file
-  already has an entry for the same issue, update that entry instead of adding a duplicate.
+- Refused entry: same entry, plus a last `- Refusal: <refusal reason>` bullet.
+    - The reason starts with `User: ` only when the refusal or the selected solution comes from the
+      user.
+    - If the refused file already has an entry for the same issue (rejected alternatives excluded),
+      update that entry instead of adding a duplicate. Never replace a `User:` reason with one
+      without this prefix.
+- Rejected alternative: refused entry recording a fix not selected for an accepted finding. It has
+  this fix as `Fix:` and `<selected solution> selected instead: <its main advantage>` as refusal
+  reason. It is unique per issue and fix, and never updates another entry of the same issue.
 - The judgment step completes an incomplete entry or fixes a wrong location as a correction, and
   refuses the finding when no valid reason or fix can be stated (never only because of its
   location).
@@ -296,7 +303,8 @@ Each finding is written as a numbered entry:
   `BLOCKER` without a concrete scenario), once no refusal criterion applies.
 - The judgment step answers a `QUESTION` itself when the repository holds the answer: it replaces
   the entry with the resulting finding, or refuses it with `Answered: <answer>` as refusal
-  reason. Only questions needing the user are kept.
+  reason. It also replaces a `QUESTION` that is a non-functional choice, rather than missing
+  information, with a finding having a recommended fix. Only questions needing the user are kept.
 
 ## Judgment step
 
@@ -311,7 +319,9 @@ It refuses a finding when it is:
 
 - Already applied.
 - Incorrect.
-- Present in the refused file and its refusal reason still applies.
+- Present in the refused file and its refusal reason still applies. A rejected alternative only
+  refuses a finding that proposes the same fix or undoes the selected solution: another fix for the
+  same issue stays valid.
 - Covered by a settled section (see `gpex-specify`) of the specifications (see definitions)
   (refusal reason citing the entry), unless it is a `BLOCKER` whose concrete scenario holds and
   whose problem is not already covered by the entry's reason.
@@ -332,40 +342,51 @@ For `specs`, code-only refusal criteria are ignored.
 
 ## Confirmation
 
-1. For each finding in the accepted file:
-    1. Read the finding location and the related content.
-    2. If the finding is a `QUESTION`, ask the user, with the most likely answer as recommended
-       option, then replace the entry with the resulting finding (following the finding format and
-       the finding classes) and validate it as below. If no finding results, move it to the refused
-       file with `Answered: <answer>` as refusal reason.
-    3. If the finding modifies neither a settled section (see `gpex-specify`) nor an earlier
-       decision:
-        - Keep it without asking when its fix is objectively recommended, has no relevant
-          alternative and changes neither behavior nor design. This includes:
-            - a template, format or written-rule violation with a single possible fix.
-            - a duplication removed without changing meaning.
-            - a typo, line wrap, alignment or formatting fix.
-            - a wording made more precise when the rest of the reviewed content already implies
-              it.
-        - Keep it without asking when it is a `BLOCKER` whose fix is necessary, obvious and has no
-          relevant alternative.
-        - Keep it without asking when its fix is the only way to apply a settled section entry as
-          written, even if it changes behavior or design.
+For each finding in the accepted file:
 
-       If no rule above kept it, ask user which solution to apply: the finding solution, viable
-       alternatives, refusing the finding, or a solution they write themselves. For a `NITPICK`,
-       recommend refusing it when the review cycle can now stop (see cycle rule), else the finding
-       solution.
-        1. If the finding is refused, ask for the reason required by its finding class unless
-           the user already gave it, then move it to the refused file as a refused entry. A
-           `NITPICK` refused without reason gets `Not selected by user`.
-        2. If the finding is accepted, replace its `Fix:` and snippet in the accepted file with the
-           selected solution.
-    4. `specs` only: when the user's refusal, answer or selected solution settles a point a
-       reviewer could raise again, record it in the matching settled section of the reviewed
-       file, with its reason following the settled section rules of `gpex-specify`.
-2. List the findings kept without asking, with the reason or category applied, so the user can
-   still review them.
+1. Read the finding location and the related content.
+2. If the finding is a `QUESTION`, ask the user, then replace the entry with the resulting finding
+   (following the finding format and the finding classes) and validate it as below. If no finding
+   results, move it to the refused file with `User: Answered: <answer>` as refusal reason.
+3. Keep the finding as is when its fix is objectively recommended without relevant alternative,
+   contradicts no earlier decision of the user, does not add, change or remove a settled section row
+   (see `gpex-specify`), and either:
+    - changes neither behavior nor design.
+    - fixes a `BLOCKER`.
+    - is required to apply a settled section entry as written.
+
+   Else, write the question file and determine its recommended option (see `## Rules`). The options
+   are the finding solution, viable alternatives and refusing the finding.
+
+   Ask the user which option to apply, or to write their own solution, when at least one of the
+   following applies. Refusing a `BLOCKER` or `REQUIRED` does not count as an option when
+   checking whether options differ.
+    - The recommended option adds, changes or removes a settled section row (e.g. library,
+      convention waiver, accepted limitation).
+    - The finding or the recommended option contradicts an earlier decision of the user (`User:`
+      refusal, answer or selected solution).
+    - The recommended option refuses a `BLOCKER`, or refuses or waives a `REQUIRED`.
+    - The options differ in a functional aspect: user-observable behavior or public interfaces
+      (developer tooling included), breaking changes, platform support, user-observable limits
+      or performance, features or behaviors included in the change. Adding a test or
+      refactoring neighboring code is not functional.
+    - The options differ in another significant choice (see `## Significant choices` of
+      `gpex-specify`, except scope and step split) and the best one is not obvious: it depends
+      on a preference or on information only the user has, or the recommended option has a major
+      drawback that another one avoids.
+
+   Else, apply the recommended option without asking (automatic choice).
+
+   Then, for asked and automatic choices:
+    - Refused finding: move it to the refused file as a refused entry. For a user refusal, ask for
+      the reason required by its class unless already given (`Not selected` for a `NITPICK` without
+      reason). Else, take it from the recommendation reasons.
+    - Accepted finding: replace its `Fix:` and snippet with the selected solution, and add each
+      other fix of the question file to the refused file as a rejected alternative. Remove the
+      refused entries refusing the selected solution (`User:` ones only when the user selected it).
+4. `specs` only: when the user's refusal, answer or selected solution settles a point a
+   reviewer could raise again, record it in the matching settled section of the reviewed
+   file, with its reason following the settled section rules of `gpex-specify`.
 
 ## Rules
 
@@ -373,21 +394,37 @@ For `specs`, code-only refusal criteria are ignored.
   or the findings. Each question starts with the finding numbers and classes (e.g.
   `#3 [SUGGESTION]`) and uses simple terms and short sentences. The question file carries its
   details.
-- Each question includes a recommended option.
+- Each question includes a recommended option. For a `QUESTION`, it is the most likely answer.
+  Otherwise, for questions and automatic choices, determine it from the question file:
+    1. Write the file without any recommendation, describing all options with the same level of
+       detail.
+    2. Reread it and choose the most pragmatic option: the best ratio between concrete benefit today
+       and cost (size, complexity, maintenance).
+        - A real and likely problem outweighs a theoretical one.
+        - On a tie, choose the smallest change.
+        - Refusing is valid when the problem costs less than its fix. For a `BLOCKER` or `REQUIRED`,
+          choose among the real fixes: only recommend refusing or waiving when no fix is viable.
+    3. Mark the option as recommended, move it first and add its recommendation reasons, based only
+       on the pros, cons and impacts of the file. If a decisive argument is missing there, complete
+       the options and choose again.
 - Ask questions one at a time, waiting for each answer.
-- Just before each confirmation question (including one asked again), write the question file
-  (overwritten per question) following `.agents/skills/gpex-review/question-template.md`. Open it
-  in the harness file viewer (e.g. Claude Code file pane). Without such a viewer, display the file
+- Just before each confirmation question (including one asked again) or automatic choice, write the
+  question file (overwritten each time) following
+  `.agents/skills/gpex-review/question-template.md`. For a question only, open the completed file in
+  the harness file viewer (e.g. Claude Code file pane). Without such a viewer, display the file
   content in the discussion. A merged or grouped question gets one file covering all its
   findings. Keep it brief: nothing beyond what is needed to answer. Delete it when the run ends.
-- Merge questions when possible:
-    - Ask closely related findings (same root cause, location or decision) as one question
-      applying one solution to all of them.
-    - Group findings that each have a single fix with no alternative into one multi-select
-      question only when they touch the same code or decision. Use one option per finding, then
-      ask the reasons of all unselected ones in a single question.
+- Merge questions when possible, and automatic choices the same way. If one of the merged findings
+  must be asked, ask for all:
+    - Closely related findings (same root cause, location or decision): one question applying one
+      solution to all of them.
+    - Findings with a single fix each, touching the same code or decision: one multi-select question
+      with one option per finding, then a single question for the reasons of all unselected ones.
     - Never merge when it hides a finding's details, alternatives or recommended option.
-- Take earlier decisions into account, and flag findings they make obsolete or conflicting.
+- Take earlier decisions into account, automatic ones included, and flag findings they make obsolete
+  or conflicting.
+- When the user changes a choice after the run, update the result directly, then the refused file
+  (if it still exists) as if the user had made this choice during confirmation.
 - During review, judgment and confirmation, other skills are only referenced for their
   definitions: never run them.
 - During review and judgment, never modify the reviewed file.

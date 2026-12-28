@@ -30,8 +30,8 @@
     doc/architecture/headers.md:82: expected `<module> --> <module>` or `<module>` line indented by two spaces (module: letters, digits, `_` and single inner `-`)
     doc/architecture/headers.md:87: expected non-indented `<type> <direction>` line after fence (type: graph or flowchart, direction: TB, TD, BT, RL, LR)
     doc/architecture/headers.md:94: expected non-indented `<type> <direction>` line after fence (type: graph or flowchart, direction: TB, TD, BT, RL, LR)
-    doc/architecture/headers.md:96: duplicate diagram line `a --> b`
-    doc/architecture/headers.md:97: lone line for module `a` that has an edge
+    doc/architecture/headers.md:96: duplicate diagram line `source --> target`
+    doc/architecture/headers.md:97: lone line for module `source` that has an edge
     doc/architecture/headers.md:102: expected non-indented `<type> <direction>` line after fence (type: graph or flowchart, direction: TB, TD, BT, RL, LR)
     doc/architecture/headers.md:104: duplicate diagram line `main`
     doc/architecture/headers.md:109: expected non-indented `<type> <direction>` line after fence (type: graph or flowchart, direction: TB, TD, BT, RL, LR)

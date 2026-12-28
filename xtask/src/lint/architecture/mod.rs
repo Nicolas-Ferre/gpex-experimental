@@ -58,9 +58,13 @@ fn section_errors(section: &Section<'_>, is_duplicate: bool) -> Vec<String> {
         }
         match modules::load(section.folder) {
             Ok(modules) => errors.extend(nodes::errors(section, &modules)),
-            Err(e) => errors.push(section.heading_error(&e)),
+            Err(e) => errors.push(section.heading_error(e)),
         }
     }
     errors.extend(diagram::errors(section));
+    errors.sort_by_key(|(line, _)| *line);
     errors
+        .into_iter()
+        .map(|(line, message)| section.error(line, &message))
+        .collect()
 }
