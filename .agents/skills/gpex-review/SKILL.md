@@ -288,8 +288,8 @@ Each finding is written as a numbered entry:
     - Omitted when no snippet can illustrate the fix.
     - Snippet fences are longer than any backtick run inside the snippet.
 - Refused entry: same entry, plus a last `- Refusal: <refusal reason>` bullet.
-    - The reason starts with `User: ` only when the refusal or the selected solution comes from the
-      user.
+    - The reason starts with `User: ` if and only if the refusal or the selected solution comes from
+      the user.
     - If the refused file already has an entry for the same issue (rejected alternatives excluded),
       update that entry instead of adding a duplicate. Never replace a `User:` reason with one
       without this prefix.
@@ -348,12 +348,14 @@ For each finding in the accepted file:
 2. If the finding is a `QUESTION`, ask the user, then replace the entry with the resulting finding
    (following the finding format and the finding classes) and validate it as below. If no finding
    results, move it to the refused file with `User: Answered: <answer>` as refusal reason.
-3. Keep the finding as is when its fix is objectively recommended without relevant alternative,
-   contradicts no earlier decision of the user, does not add, change or remove a settled section row
-   (see `gpex-specify`), and either:
-    - changes neither behavior nor design.
-    - fixes a `BLOCKER`.
-    - is required to apply a settled section entry as written.
+3. Keep the finding as is when its fix meets all these conditions:
+    - It is objectively recommended without relevant alternative.
+    - It contradicts no earlier decision of the user.
+    - It does not add, change or remove a settled section row (see `gpex-specify`).
+    - It meets at least one of:
+        - It changes neither behavior nor design.
+        - It fixes a `BLOCKER`.
+        - It is required to apply a settled section entry as written.
 
    Else, write the question file and determine its recommended option (see `## Rules`). The options
    are the finding solution, viable alternatives and refusing the finding.

@@ -6,7 +6,7 @@ use super::layout::{LineError, Section};
 pub(super) fn errors(section: &Section<'_>, modules: &BTreeSet<String>) -> Vec<LineError> {
     let folder = section.folder;
     let mut nodes = HashSet::new();
-    let first_occurrences: Vec<_> = diagram::nodes(section)
+    let first_occurrences: Vec<_> = diagram::node_occurrences(section)
         .filter(|node| nodes.insert(node.module))
         .collect();
     let unknown_node_errors = first_occurrences

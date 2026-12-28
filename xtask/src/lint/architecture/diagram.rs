@@ -56,8 +56,7 @@ pub(super) fn errors(section: &Section<'_>) -> Vec<LineError> {
     header_error.into_iter().chain(line_errors).collect()
 }
 
-/// Once per occurrence.
-pub(super) fn nodes<'a>(section: &Section<'a>) -> impl Iterator<Item = Node<'a>> {
+pub(super) fn node_occurrences<'a>(section: &Section<'a>) -> impl Iterator<Item = Node<'a>> {
     lines(section).flat_map(|line| {
         let modules = match line.statement {
             Some(Statement::Edge(from, to)) => vec![from, to],
@@ -72,10 +71,10 @@ pub(super) fn nodes<'a>(section: &Section<'a>) -> impl Iterator<Item = Node<'a>>
 }
 
 fn lines<'a>(section: &Section<'a>) -> impl Iterator<Item = Line<'a>> {
-    section.diagram_lines().map(|(number, text)| Line {
-        number,
-        text,
-        statement: Statement::parse(text),
+    section.diagram_lines().map(|line| Line {
+        number: line.number,
+        text: line.text,
+        statement: Statement::parse(line.text),
     })
 }
 

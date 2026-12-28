@@ -10,3 +10,10 @@ graph LR
   folder --> nested-folder
   file-and-folder
 ```
+
+## `src/nested-folder`
+
+```mermaid
+graph LR
+  first
+```

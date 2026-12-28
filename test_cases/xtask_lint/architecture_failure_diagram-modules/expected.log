@@ -5,7 +5,9 @@
 ✓ zizmor
 ── architecture
     doc/architecture/missing-modules.md:3: missing module `file` in `src/missing-modules` diagram
+    doc/architecture/missing-modules.md:3: missing module `file-and-folder` in `src/missing-modules` diagram
     doc/architecture/missing-modules.md:3: missing module `folder` in `src/missing-modules` diagram
+    doc/architecture/missing-modules.md:3: missing module `with.dot` in `src/missing-modules` diagram
     doc/architecture/missing-modules.md:10: missing module `main` in `src/without-node` diagram
     doc/architecture/renamed-module.md:3: missing module `new-name` in `src/renamed-module` diagram
     doc/architecture/renamed-module.md:7: node `old-name` is not a module of `src/renamed-module`

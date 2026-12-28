@@ -7,7 +7,7 @@ graph LR
   main
 ```
 
-## `tests`
+## `src/not-duplicate`
 
 ```mermaid
 graph LR

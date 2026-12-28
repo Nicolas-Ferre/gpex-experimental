@@ -6,6 +6,7 @@
 graph LR
   main
   lint
+  not-duplicate
 ```
 
 ## `src/lint`
@@ -21,5 +22,6 @@ graph LR
 graph LR
   main
   lint
+  not-duplicate
   unknown
 ```

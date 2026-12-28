@@ -7,6 +7,11 @@ pub(super) struct LineError {
     pub(super) message: String,
 }
 
+pub(super) struct DiagramLine<'a> {
+    pub(super) number: usize,
+    pub(super) text: &'a str,
+}
+
 pub(super) struct Section<'a> {
     path: &'a str,
     heading_line: usize,
@@ -19,12 +24,12 @@ impl<'a> Section<'a> {
         self.heading_line + HEADING_TO_FENCE_LINES
     }
 
-    /// With their line number in the file.
-    pub(super) fn diagram_lines(&self) -> impl Iterator<Item = (usize, &'a str)> {
+    pub(super) fn diagram_lines(&self) -> impl Iterator<Item = DiagramLine<'a>> {
         (1..)
             .zip(self.content.lines())
             .skip(self.fence_line())
             .take_while(|(_, line)| *line != CLOSING_FENCE)
+            .map(|(number, text)| DiagramLine { number, text })
     }
 
     pub(super) fn heading_error(&self, message: String) -> LineError {
