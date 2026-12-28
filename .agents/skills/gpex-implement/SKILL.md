@@ -26,7 +26,8 @@ Implement a change autonomously.
     - Run `git switch --no-track -c <name> origin/main`. `<name>` is a short kebab-case name
       following `### Git` of `AGENTS.md`.
     - If a command fails, show its error and stop.
-    - After switching, drop the constraints taken from the previous branch issue.
+    - After switching, ignore the specifications resolved from the previous branch's issue (see
+      `## Change context`), if any.
 3. Delete `./tmp/implement-plan.md` if existing.
 4. Explore the codebase and create a detailed plan of the requested change in
    `./tmp/implement-plan.md`.
