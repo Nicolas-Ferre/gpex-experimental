@@ -30,13 +30,14 @@ The developer closes the issue after the last step.
 
 For the moment, the implementation workflow is flexible, but always uses the following skills:
 
-- `gpex-implement` skill. It creates a branch from `origin/main` if the current one is not related
-  to the change. Invocation depends on the context:
+- `gpex-implement` skill. If the current branch is not related to the change, it creates one from
+  `origin/main` or proposes an existing one. Invocation depends on the context:
     - To implement the branch issue: `/gpex-implement`
-    - To implement another issue: `/gpex-implement <issue URL>`
+    - To implement another issue, or start from `main`: `/gpex-implement <issue URL>`
     - To implement from specification file: `/gpex-implement specifications from <file path>`
     - To implement simple change: `/gpex-implement <description of the changes>`
-    - To implement given steps of the branch issue: `/gpex-implement steps 1 and 2`
+    - To implement given steps: `/gpex-implement steps 1 and 2` (branch issue) or
+      `/gpex-implement <issue URL> steps 1 and 2`
 - `gpex-review` skill, invoked as `/gpex-review changes` (covered steps can be given, e.g.
   `/gpex-review changes step 2`). To be run after any change until the skill reports that the
   review cycle can stop (same cycle as for specifications).

@@ -60,7 +60,7 @@ These conventions apply to any documentation, comment or answer:
 ### Git
 
 - Branch names start with the GitHub issue ID of the change, if any (e.g. `77-foo`): the branch
-  issue.
+  issue. Otherwise, they do not start with a number.
 - A detached HEAD or a branch without an issue ID prefix has no branch issue.
 - A branch covers the whole branch issue or a sub-part of it.
 
