@@ -11,4 +11,3 @@
 - Name hidden input entries `dot_<name>`.
 - Do not add `action.y[a]ml` or `dependabot.y[a]ml` input files: this repository's own zizmor run
   would collect them.
-M
