@@ -12,26 +12,21 @@ Implement a change autonomously.
 1. Resolve the change context (see `## Change context`). Stop and inform the user if no change is
    found.
 2. If the current branch is not related to the change (e.g. `main` or a detached HEAD), switch to
-   the branch of the change. If a command fails, show its error and stop.
+   a related one. If a command fails, show its error and stop.
 
-   A branch is related to the change when at least one of these conditions is met:
-    - The change refines its changes (e.g. review findings, follow-up edit).
-    - The change is its whole branch issue.
-    - Its name has the issue ID of the change (if any) and describes the change or its covered steps
-      (e.g. `98-check-diagram-syntax` is not related to a step of issue 98 checking modules).
+   A branch is related if the change refines its changes (e.g. review findings, follow-up edit) or
+   is its whole branch issue. It is also related if its name both has the issue ID of the change
+   (if any) and describes the change or its covered steps.
 
-   To switch:
-    1. Run `git fetch origin`. If another local or `origin` branch is related to the change, ask the
-       user whether to switch to it instead of creating one.
-    2. If a branch must be created and a covered step depends on an earlier step missing from
+    1. Run `git fetch origin`. If another local or `origin` branch is related, ask the user whether
+       to use it instead of creating one.
+    2. If creating a branch while a covered step depends on an earlier step missing from
        `origin/main`, inform the user and stop.
-    3. If `git status --porcelain` is not empty, ask the user whether to carry these changes to the
-       target branch or stop.
-    4. Run `git switch <name>` for an existing branch, else
-       `git switch --no-track -c <name> origin/main`. A new `<name>` is a short kebab-case name
-       following `### Git` of `AGENTS.md`.
-    5. Replace the constraints taken from the previous branch issue (see `## Change context`) with
-       those of the new one, if any.
+    3. If `git status --porcelain` is not empty, ask the user whether to carry these changes over
+       or stop.
+    4. Run `git switch <name>`, or `git switch --no-track -c <name> origin/main` for a new branch
+       (short kebab-case name following `### Git` of `AGENTS.md`).
+    5. Replace the constraints from the previous branch issue with those of the new one, if any.
 3. Delete `./tmp/implement-plan.md` if existing.
 4. Explore the codebase and create a detailed plan of the requested change in
    `./tmp/implement-plan.md`.

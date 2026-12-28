@@ -31,8 +31,8 @@ The developer closes the issue after the last step.
 
 For the moment, the implementation workflow is flexible, but always uses the following skills:
 
-- `gpex-implement` skill. If the current branch is not related to the change, it creates a branch
-  from `origin/main` or proposes an existing related one. Invocation depends on the context:
+- `gpex-implement` skill. It switches to a branch related to the change if needed. Invocation
+  depends on the context:
     - To implement the branch issue: `/gpex-implement`
     - To implement another issue (e.g. from `main`): `/gpex-implement <issue URL>`
     - To implement from specification file: `/gpex-implement specifications from <file path>`
@@ -47,7 +47,7 @@ In addition to generated code, the following `/gpex-review <type>` files must be
 after each skill run if they still exist (`specs` ones are deleted on publish). They help improve
 development workflow and skills:
 
-| File                                       | Description                                                                              |
-|--------------------------------------------|------------------------------------------------------------------------------------------|
-| `./tmp/review-<type>-findings-refused.md`  | Any finding or alternative fix rejected for the branch or specs file named in its header |
-| `./tmp/review-<type>-findings-accepted.md` | Any finding accepted by the AI, then by the developer if confirmed                       |
+- `./tmp/review-<type>-findings-refused.md`: findings and alternative fixes rejected for the branch
+  or specs file named in its header.
+- `./tmp/review-<type>-findings-accepted.md`: findings accepted by the AI, then by the developer if
+  confirmed.

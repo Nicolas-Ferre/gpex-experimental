@@ -71,10 +71,10 @@ Run these steps in order:
 13. If no finding is left in the accepted file, inform the user that the review cycle can stop,
     and stop.
 14. Delete the question file, then apply the accepted findings:
-    - `changes`: if no question was asked in steps 10 to 12, first ask the user whether to start
-      modifying the repository or stop. Give the number of findings per class, link the accepted
-      file, and remind them to review and commit the previous changes before answering. If the
-      user stops, stop and point them to the kept accepted file. Else, run `gpex-implement` with
+    - `changes`: if no question was asked in steps 10 to 12, first ask the user whether to modify
+      the repository or stop (keeping the accepted file). Give the number of findings per class,
+      link the accepted file, and remind them to review and commit the previous changes first.
+      Unless they stop, run `gpex-implement` with
       `findings in ./tmp/review-changes-findings-accepted.md` as the change, and the
       specifications (if any) as constraints only. Never apply a fix refused in the refused file.
       Then continue with step 15.
@@ -91,11 +91,11 @@ the user that they can refine the specifications with `/gpex-specify`.
 
 ## Publishing
 
-1. If the current branch is not related to the specifications (see workflow step 2 of
-   `gpex-implement`), go to publishing step 2. Else, if the branch issue (see `### Git` of
-   `AGENTS.md`) exists (`gh issue view <id> --json number`), it is the target issue: go to
-   publishing step 3. If that command fails for another reason than a missing issue, show its
-   error. Then ask the choice of publishing step 2 without recommending any option.
+1. If the current branch is related to the specifications (see workflow step 2 of
+   `gpex-implement`) and its branch issue (see `### Git` of `AGENTS.md`) exists
+   (`gh issue view <id> --json number`), it is the target issue: go to publishing step 3. If that
+   command fails for another reason than a missing issue, show its error. Then ask the choice of
+   publishing step 2 without recommending any option.
 2. Ask the user to choose:
     - Create a new issue (recommended): propose an editable title derived from `## Description`
       of the reviewed file.
