@@ -17,7 +17,8 @@ Implement a change autonomously.
    A branch is related if the change refines its changes (e.g. review findings, follow-up edit) or
    is its whole branch issue. It is also related if its name both has the issue ID of the change
    (if any) and describes the change or its covered steps. A branch with a merged PR
-   (`gh pr list --head <name> --state merged --json number`) is never related.
+   (`gh pr list --head <name> --state merged --json number`) is not related, unless the change
+   refines changes missing from `origin/main`.
 
     1. Run `git fetch origin`. If another local or `origin` branch is related, ask the user whether
        to use it instead of creating one.

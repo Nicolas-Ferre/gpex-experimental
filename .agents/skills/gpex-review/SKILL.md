@@ -71,13 +71,11 @@ Run these steps in order:
 13. If no finding is left in the accepted file, inform the user that the review cycle can stop,
     and stop.
 14. Delete the question file, then apply the accepted findings:
-    - `changes`: first ask the user whether to modify the repository or stop (keeping the accepted
-      file). Give the number of findings per class and link the accepted file. Remind them to
-      review and commit the previous changes first. If they stop, tell them to run
-      `/gpex-implement findings in ./tmp/review-changes-findings-accepted.md` to apply the
-      findings later, and stop. Else, run `gpex-implement` with these findings as the change, and
-      the specifications (if any) as constraints only. Never apply a fix refused in the refused
-      file. Then continue with step 15.
+    - `changes`: first wait for the user to confirm that they are ready for the repository to be
+      modified. Give the number of findings per class and link the accepted file. Remind them to
+      review and commit the previous changes first. Then run `gpex-implement` with these findings
+      as the change, and the specifications (if any) as constraints only. Never apply a fix
+      refused in the refused file. Then continue with step 15.
     - `specs`: edit the reviewed file directly, following the template and self-check of
       `gpex-specify`.
 15. Tell the user whether the review cycle can stop (see cycle rule). If it cannot, ask them to run
@@ -92,13 +90,13 @@ the user that they can refine the specifications with `/gpex-specify`.
 ## Publishing
 
 1. Ask the user to choose:
-    - Create a new issue (recommended): propose an editable title derived from `## Description`
-      of the reviewed file.
-    - Update an existing issue: the user gives its number or URL, which is the target issue.
+    - Create a new issue: propose an editable title derived from `## Description` of the reviewed
+      file.
+    - Update an existing issue: the user gives its number or URL.
     - Do not publish: end the publishing without deleting any local file except the question
       file.
 2. Publish the full reviewed file content as issue body:
-    - Target issue: `gh issue edit <id> --body-file <reviewed file>`.
+    - Existing issue: `gh issue edit <id> --body-file <reviewed file>`.
     - New issue: `gh issue create --title <title> --body-file <reviewed file>`.
 3. If the `gh` command fails, show its error and go back to publishing step 1 without deleting
    any local file except the question file.
