@@ -1,18 +1,21 @@
 use std::collections::{BTreeSet, HashSet};
 
 use super::diagram;
-use super::layout::Section;
+use super::layout::{LineError, Section};
 
-pub(super) fn errors(section: &Section<'_>, modules: &BTreeSet<String>) -> Vec<(usize, String)> {
+pub(super) fn errors(section: &Section<'_>, modules: &BTreeSet<String>) -> Vec<LineError> {
     let folder = section.folder;
     let mut nodes = HashSet::new();
     let first_occurrences: Vec<_> = diagram::nodes(section)
-        .filter(|(_, node)| nodes.insert(*node))
+        .filter(|node| nodes.insert(node.module))
         .collect();
     let unknown_node_errors = first_occurrences
         .into_iter()
-        .filter(|(_, node)| !modules.contains(*node))
-        .map(|(line, node)| (line, format!("node `{node}` is not a module of `{folder}`")));
+        .filter(|node| !modules.contains(node.module))
+        .map(|node| LineError {
+            line: node.line,
+            message: format!("node `{}` is not a module of `{folder}`", node.module),
+        });
     modules
         .iter()
         .filter(|module| !nodes.contains(module.as_str()))

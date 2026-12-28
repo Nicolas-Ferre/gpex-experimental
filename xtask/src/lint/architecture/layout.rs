@@ -2,6 +2,11 @@ const FENCE: &str = "```mermaid";
 const CLOSING_FENCE: &str = "```";
 const HEADING_TO_FENCE_LINES: usize = 2;
 
+pub(super) struct LineError {
+    pub(super) line: usize,
+    pub(super) message: String,
+}
+
 pub(super) struct Section<'a> {
     path: &'a str,
     heading_line: usize,
@@ -22,12 +27,15 @@ impl<'a> Section<'a> {
             .take_while(|(_, line)| *line != CLOSING_FENCE)
     }
 
-    pub(super) fn heading_error(&self, message: String) -> (usize, String) {
-        (self.heading_line, message)
+    pub(super) fn heading_error(&self, message: String) -> LineError {
+        LineError {
+            line: self.heading_line,
+            message,
+        }
     }
 
-    pub(super) fn error(&self, line: usize, message: &str) -> String {
-        format!("{}:{line}: {message}", self.path)
+    pub(super) fn error(&self, error: &LineError) -> String {
+        format!("{}:{}: {}", self.path, error.line, error.message)
     }
 }
 

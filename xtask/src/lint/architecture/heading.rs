@@ -1,6 +1,6 @@
-use super::layout::Section;
+use super::layout::{LineError, Section};
 
-pub(super) fn path_error(section: &Section<'_>) -> Option<(usize, String)> {
+pub(super) fn path_error(section: &Section<'_>) -> Option<LineError> {
     let folder = section.folder;
     (!is_normalized_relative(folder)).then(|| {
         section.heading_error(format!(
@@ -9,7 +9,7 @@ pub(super) fn path_error(section: &Section<'_>) -> Option<(usize, String)> {
     })
 }
 
-pub(super) fn duplicate_error(section: &Section<'_>) -> (usize, String) {
+pub(super) fn duplicate_error(section: &Section<'_>) -> LineError {
     section.heading_error(format!("duplicate folder heading `{}`", section.folder))
 }
 

@@ -62,9 +62,6 @@ fn section_errors(section: &Section<'_>, is_duplicate: bool) -> Vec<String> {
         }
     }
     errors.extend(diagram::errors(section));
-    errors.sort_by_key(|(line, _)| *line);
-    errors
-        .into_iter()
-        .map(|(line, message)| section.error(line, &message))
-        .collect()
+    errors.sort_by_key(|error| error.line);
+    errors.iter().map(|error| section.error(error)).collect()
 }
