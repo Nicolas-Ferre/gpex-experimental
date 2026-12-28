@@ -71,9 +71,13 @@ Run these steps in order:
 13. If no finding is left in the accepted file, inform the user that the review cycle can stop,
     and stop.
 14. Delete the question file, then apply the accepted findings:
-    - `changes`: run `gpex-implement` with `findings in ./tmp/review-changes-findings-accepted.md`
-      as the change, and the specifications (if any) as constraints only. Never apply a fix
-      refused in the refused file. Then continue with step 15.
+    - `changes`: if no question was asked in steps 10 to 12, first ask the user whether to start
+      modifying the repository or stop. Give the number of findings per class, link the accepted
+      file, and remind them to review and commit the previous changes before answering. If the
+      user stops, stop and point them to the kept accepted file. Else, run `gpex-implement` with
+      `findings in ./tmp/review-changes-findings-accepted.md` as the change, and the
+      specifications (if any) as constraints only. Never apply a fix refused in the refused file.
+      Then continue with step 15.
     - `specs`: edit the reviewed file directly, following the template and self-check of
       `gpex-specify`.
 15. Tell the user whether the review cycle can stop (see cycle rule). If it cannot, ask them to run
