@@ -11,15 +11,35 @@ Implement a change autonomously.
 
 1. Resolve the change context (see `## Change context`). Stop and inform the user if no change is
    found.
-2. Delete `./tmp/implement-plan.md` if existing.
-3. Explore the codebase and create a detailed plan of the requested change in
+2. Run `git fetch origin`. If the current branch is not related to the change (e.g. `main` or a
+   detached HEAD for a new change), switch to a related one. If a command fails, show its error
+   and stop.
+
+   A branch is related if the change refines its changes (e.g. review findings, follow-up edit) or
+   is its whole branch issue. It is also related if its name both has the issue ID of the change
+   (if any) and describes the change or its covered steps. A branch with a merged PR
+   (`gh pr list --head <name> --state merged --json number`) is not related, unless the change
+   refines changes missing from `origin/main`.
+
+    1. If another local or `origin` branch is related, ask the user whether to use it instead of
+       creating one.
+    2. If creating a branch while a covered step depends on an earlier step missing from
+       `origin/main`, inform the user and stop.
+    3. If `git status --porcelain` is not empty, ask the user whether to carry these changes over
+       or stop.
+    4. Run `git switch <name>`, or `git switch --no-track -c <name> origin/main` for a new branch
+       (short kebab-case name following `### Git` of `AGENTS.md`).
+    5. Read `AGENTS.md` again, as it can differ between branches.
+    6. Drop the constraints from the previous branch issue. Use those of the new one, if any.
+3. Delete `./tmp/implement-plan.md` if existing.
+4. Explore the codebase and create a detailed plan of the requested change in
    `./tmp/implement-plan.md`.
-4. Apply the plan from `./tmp/implement-plan.md`.
-5. Simplify the applied change following `#### Simplification` of `gpex-review`.
-6. Check the applied change against the following and fix every violation:
+5. Apply the plan from `./tmp/implement-plan.md`.
+6. Simplify the applied change following `#### Simplification` of `gpex-review`.
+7. Check the applied change against the following and fix every violation:
     - The settled sections (see `gpex-specify`) of the specifications (see `## Change context`),
       if any.
-    - `doc/conventions/`, except rules waived in `## Decisions` of the specifications.
+    - `AGENTS.md`, except rules waived in `## Decisions` of the specifications.
 
 ## Change context
 
@@ -27,7 +47,7 @@ Skills resolve the change of a branch from the given text (arguments or conversa
 
 1. Step references (e.g. `step 2`) are not a change: text given with them only refines it.
    A GitHub issue reference or specifications given with them are still the change.
-2. Change: the given text, else the branch issue (see `doc/conventions/git.md`,
+2. Change: the given text, else the branch issue (see `### Git` of `AGENTS.md`,
    `gh issue view <id> --json title,body`).
     - A GitHub issue reference given as the change is replaced by that issue's title and body.
       Other text given with it only refines it.

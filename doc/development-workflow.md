@@ -12,8 +12,8 @@ implemented directly (see "Implementation").
     - If the change has several steps, the specifications end with a `## Steps` section.
 2. Run `/gpex-review specs` until the skill reports that the review cycle can stop. Each run
    reviews `./tmp/specs.md`, confirms findings with the developer when needed and applies them.
-    - When the cycle can stop, the skill publishes `./tmp/specs.md` to the branch issue (see
-      `doc/conventions/git.md`), or to an issue chosen by the developer. It then deletes the file.
+    - When the cycle can stop, the skill publishes `./tmp/specs.md` to an issue chosen by the
+      developer, then deletes the file.
     - If the skill does not publish, the developer updates or creates the issue with the
       reviewed file content as body.
 3. Create new GitHub issues from "Out of scope" section when relevant.
@@ -30,23 +30,23 @@ The developer closes the issue after the last step.
 
 For the moment, the implementation workflow is flexible, but always uses the following skills:
 
-- `gpex-implement` skill. Invocation depends on the context:
+- `gpex-implement` skill. If needed, it switches to a branch related to the change or creates it
+  from `origin/main`. Invocation depends on the context:
     - To implement the branch issue: `/gpex-implement`
-    - To implement another issue: `/gpex-implement <issue URL>`
+    - To implement another issue (e.g. from `main`): `/gpex-implement <issue URL>`
     - To implement from specification file: `/gpex-implement specifications from <file path>`
     - To implement simple change: `/gpex-implement <description of the changes>`
-    - To implement given steps of the branch issue: `/gpex-implement steps 1 and 2`
+    - To implement given steps: `/gpex-implement steps 1 and 2` (branch issue) or
+      `/gpex-implement <issue URL> steps 1 and 2`
 - `gpex-review` skill, invoked as `/gpex-review changes` (covered steps can be given, e.g.
   `/gpex-review changes step 2`). To be run after any change until the skill reports that the
   review cycle can stop (same cycle as for specifications).
 
-In addition to generated code, the following files must be manually reviewed after each skill run
-if they still exist. They help improve development workflow, skills and quality checks:
+In addition to generated code, the following `/gpex-review <type>` files must be manually reviewed
+after each skill run if they still exist (`specs` ones are deleted on publish). They help improve
+development workflow and skills:
 
-| File                                           | Description                                                                                                        | Producer skill        |
-|------------------------------------------------|--------------------------------------------------------------------------------------------------------------------|-----------------------|
-| `./tmp/review-specs-findings-refused.md`       | Any specification review finding or alternative fix rejected for the specs file in its header (deleted on publish) | `gpex-review specs`   |
-| `./tmp/review-specs-findings-accepted.md`      | Any specification review finding accepted by the AI, then by the developer if confirmed (deleted on publish)       | `gpex-review specs`   |
-| `./tmp/review-changes-improvements-delayed.md` | Any deterministic check that could be enforced in the CI workflow                                                  | `gpex-review changes` |
-| `./tmp/review-changes-findings-refused.md`     | Any review finding or alternative fix rejected on the branch named in its header                                   | `gpex-review changes` |
-| `./tmp/review-changes-findings-accepted.md`    | Any review finding accepted by the AI, then by the developer if confirmed                                          | `gpex-review changes` |
+- `./tmp/review-<type>-findings-refused.md`: findings and alternative fixes rejected for the branch
+  or specs file named in its header.
+- `./tmp/review-<type>-findings-accepted.md`: findings accepted by the AI, then by the developer if
+  confirmed.
