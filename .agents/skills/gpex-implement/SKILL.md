@@ -11,15 +11,21 @@ Implement a change autonomously.
 
 1. Resolve the change context (see `## Change context`). Stop and inform the user if no change is
    found.
-2. Delete `./tmp/implement-plan.md` if existing.
-3. Explore the codebase and create a detailed plan of the requested change in
+2. Create the branch of the change, unless this skill is run by `gpex-review`:
+    - Only when the current branch is `main`, HEAD is detached, or the change is a GitHub issue
+      other than the branch issue.
+    - Run `git fetch origin main`, then `git switch --no-track -c <name> origin/main`. `<name>` is a
+      short kebab-case name following `### Git` of `AGENTS.md`.
+    - If a command fails, show its error and stop.
+3. Delete `./tmp/implement-plan.md` if existing.
+4. Explore the codebase and create a detailed plan of the requested change in
    `./tmp/implement-plan.md`.
-4. Apply the plan from `./tmp/implement-plan.md`.
-5. Simplify the applied change following `#### Simplification` of `gpex-review`.
-6. Check the applied change against the following and fix every violation:
+5. Apply the plan from `./tmp/implement-plan.md`.
+6. Simplify the applied change following `#### Simplification` of `gpex-review`.
+7. Check the applied change against the following and fix every violation:
     - The settled sections (see `gpex-specify`) of the specifications (see `## Change context`),
       if any.
-    - `doc/conventions/`, except rules waived in `## Decisions` of the specifications.
+    - `AGENTS.md`, except rules waived in `## Decisions` of the specifications.
 
 ## Change context
 
@@ -27,7 +33,7 @@ Skills resolve the change of a branch from the given text (arguments or conversa
 
 1. Step references (e.g. `step 2`) are not a change: text given with them only refines it.
    A GitHub issue reference or specifications given with them are still the change.
-2. Change: the given text, else the branch issue (see `doc/conventions/git.md`,
+2. Change: the given text, else the branch issue (see `### Git` of `AGENTS.md`,
    `gh issue view <id> --json title,body`).
     - A GitHub issue reference given as the change is replaced by that issue's title and body.
       Other text given with it only refines it.

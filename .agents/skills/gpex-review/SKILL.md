@@ -59,42 +59,35 @@ Run these steps in order:
 7. Once all sub-agents are done, write in the accepted file only the found issues, following the
    finding format.
 8. Run the judgment step (not in a sub-agent).
-9. `changes`: append in `./tmp/review-changes-improvements-delayed.md` (if not already present):
-    - all missing deterministic checkers that could have prevented the accepted issues. These
-      checkers must:
-        - be fully deterministic and not rely on AI.
-        - generalize well (they are not put in place for specific edge cases).
-    - the remedies of findings refused in step 8 because their only form is a new test runner,
-      linter, or dependency.
-10. If no accepted finding is left, inform the user that the reviewed changes or specifications
-    look good and stop.
-11. If the accepted file has `QUESTION` findings, run the confirmation on them only.
-12. If no finding is left in the accepted file, inform the user that the review cycle can stop,
+9. If no accepted finding is left, inform the user that the reviewed changes or specifications
+   look good and stop.
+10. If the accepted file has `QUESTION` findings, run the confirmation on them only.
+11. If no finding is left in the accepted file, inform the user that the review cycle can stop,
     and stop. If the review cycle can stop (see cycle rule), list the remaining findings and ask
     the user whether to stop or confirm them. Give the number of findings per class in the
     question (e.g. `1 SUGGESTION, 1 NITPICK`). Recommend stopping. If the user stops, stop. Point
     them to the kept accepted file unless the reviewed file was published.
-13. Run the confirmation (not in a sub-agent). It skips the findings handled in step 11.
-14. If no finding is left in the accepted file, inform the user that the review cycle can stop,
+12. Run the confirmation (not in a sub-agent). It skips the findings handled in step 10.
+13. If no finding is left in the accepted file, inform the user that the review cycle can stop,
     and stop.
-15. Delete the question file, then apply the accepted findings:
+14. Delete the question file, then apply the accepted findings:
     - `changes`: run `gpex-implement` with `findings in ./tmp/review-changes-findings-accepted.md`
       as the change, and the specifications (if any) as constraints only. Never apply a fix
-      refused in the refused file. Then continue with step 16.
+      refused in the refused file. Then continue with step 15.
     - `specs`: edit the reviewed file directly, following the template and self-check of
       `gpex-specify`.
-16. Tell the user whether the review cycle can stop (see cycle rule). If it cannot, ask them to run
+15. Tell the user whether the review cycle can stop (see cycle rule). If it cannot, ask them to run
     `/gpex-review <type> <arguments>` again. `<arguments>` holds the inputs resolved by this run:
     the specs path (`specs`), or the covered steps and the text or scope given by the user in
     step 5, with issue references kept as is (`changes`). A scope restricting the branch issue
     is preceded by its reference (e.g. `#80 parser only`). Each input is stated once.
 
-When a `specs` run on `./tmp/specs.md` stops at a step after step 10 without publishing, also tell
+When a `specs` run on `./tmp/specs.md` stops at a step after step 9 without publishing, also tell
 the user that they can refine the specifications with `/gpex-specify`.
 
 ## Publishing
 
-1. If the branch issue (see `doc/conventions/git.md`) exists (`gh issue view <id> --json number`),
+1. If the branch issue (see `### Git` of `AGENTS.md`) exists (`gh issue view <id> --json number`),
    it is the target issue: go to publishing step 3. If that command fails for another reason
    than a missing issue, show its error. Then ask the choice of publishing step 2 without
    recommending any option.
@@ -153,7 +146,7 @@ Check for missing tests, for example related to:
 
 - An uncovered code branch
 - An uncovered case related to the current changes
-- An existing test that doesn't follow `doc/conventions/`
+- An existing test that doesn't follow `AGENTS.md`
 
 #### Code quality check
 
@@ -163,7 +156,7 @@ Check local code quality issues, such as:
 - inconsistent styling
 - bad practices
 - performance improvements
-- not followed rules of `AGENTS.md` files and `doc/conventions/`
+- not followed rules of `AGENTS.md`
 - not up-to-date documentation
 - typos or weird formulations
 
@@ -224,9 +217,9 @@ The `Reason:` of a finding must state what its class requires:
   wrong result: bug, crash, security hole, data loss/corruption, broken build or tests,
   legal/compliance breach.
   Must be fixed.
-- `REQUIRED`: the cited written rule that is violated (`AGENTS.md`, `doc/conventions/`, skill
-  rules, API contract, ...). The violation must be objectively checkable: citing a general principle
-  (conciseness, simplicity, readability, style) gives at most `SUGGESTION`.
+- `REQUIRED`: the cited written rule that is violated (`AGENTS.md`, skill rules, API contract,
+  ...). The violation must be objectively checkable: citing a general principle (conciseness,
+  simplicity, readability, style) gives at most `SUGGESTION`.
   Must be fixed, or the rule explicitly waived (refused with a reason naming the waiver, or
   waived in `## Decisions` of the specifications).
 - `SUGGESTION`: a concrete cost the fix avoids (duplication with file X, a function that will
@@ -332,8 +325,8 @@ It refuses a finding when it is:
 - A finding adding a comment that restates the code. A comment that records a non-obvious
   constraint can be kept.
 - An edit to code the change does not need to touch.
-- A finding objecting that a convention change (`AGENTS.md`, `doc/conventions/`) is outside the
-  change scope: conventions can be improved in any branch.
+- A finding objecting that a convention change (`AGENTS.md`) is outside the change scope:
+  conventions can be improved in any branch.
 - A remedy whose only form is a new test runner, linter, or dependency.
 - `specs`: a finding adding or changing a choice that is not significant (see
   `## Significant choices` of `gpex-specify`).
