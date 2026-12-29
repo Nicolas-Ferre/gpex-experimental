@@ -47,9 +47,7 @@ fn listed_checked_file(entry: &DirEntry) -> Option<Result<File, String>> {
     if is_hidden(&name) {
         return None;
     }
-    let is_markdown = Path::new(&name)
-        .extension()
-        .is_some_and(|extension| extension == "md");
+    let is_markdown = has_extension(Path::new(&name), "md");
     let shown_path = format!("{FOLDER}/{}", name.display());
     match entry.file_type() {
         Ok(file_type) if file_type.is_symlink() => None,
@@ -65,8 +63,12 @@ pub(super) fn is_hidden(name: &OsStr) -> bool {
     name.as_encoded_bytes().starts_with(b".")
 }
 
+pub(super) fn has_extension(path: &Path, extension: &str) -> bool {
+    path.extension().is_some_and(|actual| actual == extension)
+}
+
 /// `shown_path` only for display: `path` keeps non-UTF-8 names readable.
-fn read(path: &Path, shown_path: String) -> Result<File, String> {
+pub(super) fn read(path: &Path, shown_path: String) -> Result<File, String> {
     match fs::read_to_string(path) {
         Ok(content) => Ok(File {
             path: shown_path,

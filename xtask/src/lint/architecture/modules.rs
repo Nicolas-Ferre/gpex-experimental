@@ -31,7 +31,7 @@ fn name(entry: &DirEntry) -> io::Result<Option<String>> {
     }
     let path = entry.path();
     let file_type = entry.file_type()?;
-    let is_rust = path.extension().is_some_and(|extension| extension == "rs");
+    let is_rust = files::has_extension(&path, "rs");
     let name = if file_type.is_file() && is_rust {
         path.file_stem()
     } else if file_type.is_dir() && !names(&path)?.is_empty() {

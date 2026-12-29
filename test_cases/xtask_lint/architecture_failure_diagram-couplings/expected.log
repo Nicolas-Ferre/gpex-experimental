@@ -1,0 +1,48 @@
+✓ git-diff
+✓ editorconfig-checker
+── zizmor
+    No findings to report. Good job!
+✓ zizmor
+── architecture
+    doc/architecture/modules.md:3: missing edge `source --> target` in `src/modules/nested-files` diagram
+    doc/architecture/modules.md:12: missing edge `source --> target` in `src/modules/crate-root-outside-folder/inner` diagram
+    doc/architecture/modules.md:21: missing edge `source --> target` in `src/modules/path-attribute` diagram
+    doc/architecture/modules.md:30: missing edge `source --> target` in `src/modules/path-attribute-outside-folder` diagram
+    doc/architecture/modules.md:38: missing edge `inline --> target` in `src/modules/inline-module-folders` diagram
+    doc/architecture/modules.md:38: missing edge `renamed --> target` in `src/modules/inline-module-folders` diagram
+    doc/architecture/modules.md:48: missing edge `source --> unix` in `src/modules/same-module-name` diagram
+    doc/architecture/modules.md:48: missing edge `source --> windows` in `src/modules/same-module-name` diagram
+    doc/architecture/modules.md:58: missing edge `second --> target` in `src/modules/several-crate-roots` diagram
+    doc/architecture/modules.md:58: missing edge `shared --> target` in `src/modules/several-crate-roots` diagram
+    doc/architecture/modules.md:68: missing edge `main --> re_export` in `src/modules/re-export` diagram
+    doc/architecture/modules.md:68: missing edge `re_export --> origin` in `src/modules/re-export` diagram
+    doc/architecture/modules.md:77: missing edge `main --> target` in `src/modules/reverse-edge` diagram
+    doc/architecture/modules.md:84: missing edge `main --> target` in `src/modules/repeated-coupling` diagram
+    doc/architecture/modules.md:92: missing edge `parent --> target` in `src/modules/inline-module-folders-in-file` diagram
+    doc/architecture/modules.md:92: missing edge `renamed --> target` in `src/modules/inline-module-folders-in-file` diagram
+    doc/architecture/modules.md:102: missing edge `source --> target` in `src/modules/path-attribute-in-file` diagram
+    doc/architecture/modules.md:112: missing edge `shared --> first` in `src/modules/several-parents` diagram
+    doc/architecture/modules.md:112: missing edge `shared --> second` in `src/modules/several-parents` diagram
+    doc/architecture/modules.md:122: missing edge `main --> target` in `src/modules/other-edges` diagram
+    doc/architecture/use-forms.md:3: missing edge `main --> target` in `src/use-forms/child` diagram
+    doc/architecture/use-forms.md:11: missing edge `main --> target` in `src/use-forms/crate-path` diagram
+    doc/architecture/use-forms.md:19: missing edge `main --> target` in `src/use-forms/glob` diagram
+    doc/architecture/use-forms.md:27: missing edge `main --> target` in `src/use-forms/group` diagram
+    doc/architecture/use-forms.md:35: missing edge `main --> target` in `src/use-forms/in-function` diagram
+    doc/architecture/use-forms.md:43: missing edge `main --> target` in `src/use-forms/in-inline-module` diagram
+    doc/architecture/use-forms.md:51: missing edge `main --> target` in `src/use-forms/module-only` diagram
+    doc/architecture/use-forms.md:59: missing edge `main --> target` in `src/use-forms/nested-group` diagram
+    doc/architecture/use-forms.md:67: missing edge `main --> target` in `src/use-forms/public` diagram
+    doc/architecture/use-forms.md:75: missing edge `main --> enum` in `src/use-forms/raw-identifier` diagram
+    doc/architecture/use-forms.md:75: missing edge `main --> struct` in `src/use-forms/raw-identifier` diagram
+    doc/architecture/use-forms.md:75: missing edge `main --> type` in `src/use-forms/raw-identifier` diagram
+    doc/architecture/use-forms.md:85: missing edge `main --> target` in `src/use-forms/rename` diagram
+    doc/architecture/use-forms.md:93: missing edge `main --> target` in `src/use-forms/self-path` diagram
+    doc/architecture/use-forms.md:101: missing edge `main --> target` in `src/use-forms/nested-inline-module` diagram
+    doc/architecture/use-forms.md:109: missing edge `source --> target` in `src/use-forms/imported-name/inner` diagram
+    doc/architecture/use-forms.md:117: missing edge `source --> target` in `src/use-forms/imported-self/inner` diagram
+    doc/architecture/use-forms.md:125: missing edge `source --> target` in `src/use-forms/imported-glob` diagram
+    doc/architecture/use-forms.md:133: missing edge `source --> target` in `src/use-forms/imported-renames` diagram
+✗ architecture
+
+exit code: 1

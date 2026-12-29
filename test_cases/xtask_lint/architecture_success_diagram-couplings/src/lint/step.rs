@@ -1,0 +1,12 @@
+pub(super) struct Step;
+pub(in crate::lint) struct RestrictedVisibility;
+
+mod inline {
+    use super::Step;
+}
+
+use self::inline::Any;
+use super::super::other::Item;
+use crate::other::Item as OutsideFolder;
+use std::fs;
+use Step as LocalItem;

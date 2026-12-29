@@ -5,7 +5,7 @@ use super::layout::{LineError, Section};
 const GRAPH_TYPES: &[&str] = &["graph", "flowchart"];
 const DIRECTIONS: &[&str] = &["TB", "TD", "BT", "RL", "LR"];
 
-#[derive(Clone, Copy)]
+#[derive(Clone, Copy, PartialEq)]
 enum Statement<'a> {
     Edge(&'a str, &'a str),
     Lone(&'a str),
@@ -68,6 +68,10 @@ pub(super) fn node_occurrences<'a>(section: &Section<'a>) -> impl Iterator<Item 
             module,
         })
     })
+}
+
+pub(super) fn has_edge(section: &Section<'_>, from: &str, to: &str) -> bool {
+    lines(section).any(|line| line.statement == Some(Statement::Edge(from, to)))
 }
 
 fn lines<'a>(section: &Section<'a>) -> impl Iterator<Item = Line<'a>> {

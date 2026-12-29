@@ -1,0 +1,24 @@
+✓ git-diff
+── editorconfig-checker
+    src/encoding/invalid-utf8.rs:
+    	wrong character encoding ("ISO-8859-1" instead of "utf-8")
+
+    1 errors found
+✗ editorconfig-checker
+── zizmor
+    No findings to report. Good job!
+✓ zizmor
+── architecture
+    doc/architecture/rust-files.md:30: missing edge `source --> invalid` in `src/referenced` diagram
+    doc/architecture/rust-files.md:39: missing edge `source --> main` in `src/circular` diagram
+    src/encoding/invalid-utf8.rs: not valid UTF-8
+    src/referenced/invalid.rs:1:8: expected `!`
+    src/syntax/first-character.rs:1:1: cannot parse string into token stream
+    src/syntax/main.rs:4:9: expected one of: identifier, `::`, `<`, `_`, literal, `const`, `ref`, `mut`, `&`, parentheses, square brackets, `..`, `const`
+    src/syntax/mismatched-delimiter.rs:2:6: cannot parse string into token stream
+    src/syntax/nested/mod.rs:5:18: expected an expression
+    src/syntax/unclosed-brace.rs:1:11: cannot parse string into token stream
+    src/syntax/unexpected-end.rs:3:7: unexpected end of input, expected curly braces
+✗ architecture
+
+exit code: 1
