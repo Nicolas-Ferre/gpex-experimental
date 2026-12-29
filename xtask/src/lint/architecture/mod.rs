@@ -8,6 +8,7 @@ mod layout;
 mod module_tree;
 mod modules;
 mod nodes;
+mod resolution;
 mod scope;
 mod sources;
 
@@ -17,7 +18,6 @@ use super::step::{Outcome, Step};
 use files::File;
 use layout::Section;
 use module_tree::ModuleTree;
-use sources::Sources;
 
 pub(super) const STEP: Step = Step {
     name: "architecture",
@@ -29,7 +29,9 @@ fn run() -> Outcome {
     let files = files::load();
     let sections: Vec<_> = files.iter().map(sections).collect();
     let folders = valid_folders(&sections);
-    let errors = check(&sections, &folders, &sources::load(&folders));
+    let sources = sources::load(&folders);
+    let mut errors = check(&sections, &module_tree::all(&sources));
+    errors.extend(sources::errors(&sources, &folders));
     Outcome {
         logs: errors.join("\n"),
         exit_code: u8::from(!errors.is_empty()),
@@ -51,12 +53,7 @@ fn valid_folders<'a>(sections: &[Result<Vec<Section<'a>>, String>]) -> Vec<&'a s
         .collect()
 }
 
-fn check(
-    sections: &[Result<Vec<Section<'_>>, String>],
-    valid_folders: &[&str],
-    sources: &Sources,
-) -> Vec<String> {
-    let trees = module_tree::all(sources);
+fn check(sections: &[Result<Vec<Section<'_>>, String>], trees: &[ModuleTree<'_>]) -> Vec<String> {
     let mut folders = HashSet::new();
     let mut errors = Vec::new();
     for file_sections in sections {
@@ -64,13 +61,12 @@ fn check(
             Ok(sections) => {
                 for section in sections {
                     let is_duplicate = !folders.insert(section.folder);
-                    errors.extend(section_errors(section, is_duplicate, &trees));
+                    errors.extend(section_errors(section, is_duplicate, trees));
                 }
             }
             Err(e) => errors.push(e.clone()),
         }
     }
-    errors.extend(sources::errors(sources, valid_folders));
     errors
 }
 

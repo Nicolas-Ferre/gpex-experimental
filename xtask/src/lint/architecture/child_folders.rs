@@ -21,8 +21,10 @@ impl ChildFolders {
     }
 
     pub(super) fn of_inline_module(&self, module: &Child) -> Self {
-        let name = module.path_attribute.as_ref().unwrap_or(&module.name);
-        let folder = join(&self.by_name, name);
+        let folder = match &module.path_attribute {
+            Some(path) => join(&self.by_path_attribute, path),
+            None => join(&self.by_name, &module.name),
+        };
         Self {
             by_name: folder.clone(),
             by_path_attribute: folder,

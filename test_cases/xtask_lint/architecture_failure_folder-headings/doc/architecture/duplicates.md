@@ -4,8 +4,7 @@
 
 ```mermaid
 graph LR
-  main
-  lint
+  main --> lint
   not-duplicate
 ```
 

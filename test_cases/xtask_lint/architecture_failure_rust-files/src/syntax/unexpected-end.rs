@@ -1,3 +1,3 @@
 struct Item;
 
-fn main()
+fn é()

@@ -21,7 +21,6 @@ pub(super) fn load(folders: &[&str]) -> Sources {
         .collect()
 }
 
-/// Errors of the files in at least one of `folders`.
 pub(super) fn errors(sources: &Sources, folders: &[&str]) -> impl Iterator<Item = String> {
     sources
         .iter()
@@ -33,15 +32,17 @@ pub(super) fn errors(sources: &Sources, folders: &[&str]) -> impl Iterator<Item 
         .filter_map(|(_, source)| source.as_ref().err().cloned())
 }
 
-/// Unreadable folders are ignored: `modules::load` reports them.
+/// Unreadable folders are ignored: `modules::load` reports the ones inside folder headings.
 fn load_folder(folder: &Path, shown_folder: &str) -> Sources {
     let mut sources = Sources::new();
     for entry in fs::read_dir(folder).into_iter().flatten().flatten() {
         let name = entry.file_name();
+        if files::is_hidden(&name) {
+            continue;
+        }
         let path = entry.path();
         let shown_path = format!("{shown_folder}/{}", name.display());
         match entry.file_type() {
-            _ if files::is_hidden(&name) => {}
             Ok(file_type) if file_type.is_dir() => sources.extend(load_folder(&path, &shown_path)),
             Ok(file_type) if file_type.is_file() && files::has_extension(&path, "rs") => {
                 sources.insert(shown_path.clone(), load_file(&path, shown_path));
@@ -60,10 +61,10 @@ fn load_file(path: &Path, shown_path: String) -> Result<Scope, String> {
     })
 }
 
-/// `syn` gives an empty span at the start of the file for an unexpected end of file.
+/// `syn` gives a span without source for an unexpected end of file.
 fn error_start(error: &syn::Error, content: &str) -> LineColumn {
     let span = error.span();
-    if span.byte_range().is_empty() {
+    if span.source_text().is_none() {
         LineColumn {
             line: content.lines().count(),
             column: content.lines().last().unwrap_or_default().chars().count(),

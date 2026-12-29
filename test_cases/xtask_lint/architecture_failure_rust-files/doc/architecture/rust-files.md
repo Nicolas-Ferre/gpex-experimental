@@ -6,6 +6,8 @@
 graph LR
   main
   nested
+  first-character
+  mismatched-delimiter
   unclosed-brace
   unexpected-end
 ```

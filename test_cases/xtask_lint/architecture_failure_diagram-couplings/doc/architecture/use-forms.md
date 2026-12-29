@@ -77,6 +77,8 @@ graph LR
 ```mermaid
 graph LR
   main
+  enum
+  struct
   type
 ```
 
@@ -93,5 +95,45 @@ graph LR
 ```mermaid
 graph LR
   main
+  target
+```
+
+## `src/use-forms/nested-inline-module`
+
+```mermaid
+graph LR
+  main
+  target
+```
+
+## `src/use-forms/imported-name/inner`
+
+```mermaid
+graph LR
+  source --> mod
+  target
+```
+
+## `src/use-forms/imported-self/inner`
+
+```mermaid
+graph LR
+  source --> mod
+  target
+```
+
+## `src/use-forms/imported-glob`
+
+```mermaid
+graph LR
+  source --> main
+  target
+```
+
+## `src/use-forms/imported-renames`
+
+```mermaid
+graph LR
+  source --> main
   target
 ```

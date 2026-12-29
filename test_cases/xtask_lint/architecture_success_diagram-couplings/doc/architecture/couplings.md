@@ -6,6 +6,7 @@
 graph LR
   main --> lint
   lint --> other
+  lint_other --> lint
 ```
 
 ## `src/lint`

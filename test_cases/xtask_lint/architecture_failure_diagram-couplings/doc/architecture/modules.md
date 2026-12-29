@@ -88,3 +88,41 @@ graph LR
   main
   target
 ```
+
+## `src/modules/inline-module-folders-in-file`
+
+```mermaid
+graph LR
+  main
+  parent
+  renamed
+  target
+```
+
+## `src/modules/path-attribute-in-file`
+
+```mermaid
+graph LR
+  main
+  parent
+  source
+  target
+```
+
+## `src/modules/several-parents`
+
+```mermaid
+graph LR
+  main
+  first
+  second
+  shared
+```
+
+## `src/modules/other-edges`
+
+```mermaid
+graph LR
+  main --> other
+  other --> target
+```

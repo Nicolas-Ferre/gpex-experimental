@@ -48,3 +48,10 @@ graph LR
 graph LR
   main
 ```
+
+## `invalid-rust-file/`
+
+```mermaid
+graph LR
+  main
+```

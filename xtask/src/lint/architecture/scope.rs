@@ -1,20 +1,23 @@
 use syn::ext::IdentExt;
-use syn::visit::Visit;
-use syn::{Attribute, Expr, ExprLit, ItemMod, ItemUse, Lit, Meta, UseTree};
+use syn::visit::{self, Visit};
+use syn::{Attribute, Expr, ExprLit, Ident, ItemMod, ItemUse, Lit, UseTree};
 
-pub(super) type UsePath = Vec<String>;
+pub(super) struct Use {
+    pub(super) path: Vec<String>,
+    /// Name brought into scope, `None` for a glob.
+    pub(super) name: Option<String>,
+}
 
 /// Content of a module, from a file or an inline `mod`.
 #[derive(Default)]
 pub(super) struct Scope {
-    pub(super) uses: Vec<UsePath>,
+    pub(super) uses: Vec<Use>,
     pub(super) children: Vec<Child>,
 }
 
 pub(super) struct Child {
     pub(super) name: String,
     pub(super) path_attribute: Option<String>,
-    /// `None` when the content is in another file.
     pub(super) inline_scope: Option<Scope>,
 }
 
@@ -28,11 +31,9 @@ impl Scope {
 
 impl Visit<'_> for Scope {
     fn visit_item_mod(&mut self, item: &ItemMod) {
-        let inline_scope = item.content.as_ref().map(|(_, items)| {
+        let inline_scope = item.content.is_some().then(|| {
             let mut scope = Self::default();
-            for item in items {
-                scope.visit_item(item);
-            }
+            visit::visit_item_mod(&mut scope, item);
             scope
         });
         self.children.push(Child {
@@ -45,36 +46,52 @@ impl Visit<'_> for Scope {
     fn visit_item_use(&mut self, item: &ItemUse) {
         // A leading `::` always targets an external crate.
         if item.leading_colon.is_none() {
-            self.uses.extend(use_paths(&item.tree));
+            self.uses.extend(uses(&item.tree));
         }
     }
 }
 
 fn path_attribute(attribute: &Attribute) -> Option<String> {
-    match &attribute.meta {
-        Meta::NameValue(meta) if meta.path.is_ident("path") => match &meta.value {
-            Expr::Lit(ExprLit {
-                lit: Lit::Str(path),
-                ..
-            }) => Some(path.value()),
-            _ => None,
-        },
+    let meta = attribute.meta.require_name_value().ok()?;
+    match &meta.value {
+        Expr::Lit(ExprLit {
+            lit: Lit::Str(path),
+            ..
+        }) if meta.path.is_ident("path") => Some(path.value()),
         _ => None,
     }
 }
 
-fn use_paths(tree: &UseTree) -> Vec<UsePath> {
+fn uses(tree: &UseTree) -> Vec<Use> {
     match tree {
-        UseTree::Path(path) => use_paths(&path.tree)
+        UseTree::Path(path) => uses(&path.tree)
             .into_iter()
-            .map(|mut segments| {
-                segments.insert(0, path.ident.unraw().to_string());
-                segments
-            })
+            .map(|item| prefixed(&path.ident, item))
             .collect(),
-        UseTree::Name(name) => vec![vec![name.ident.unraw().to_string()]],
-        UseTree::Rename(rename) => vec![vec![rename.ident.unraw().to_string()]],
-        UseTree::Glob(_) => vec![vec![]],
-        UseTree::Group(group) => group.items.iter().flat_map(use_paths).collect(),
+        UseTree::Name(name) => vec![named(&name.ident, &name.ident)],
+        UseTree::Rename(rename) => vec![named(&rename.ident, &rename.rename)],
+        UseTree::Glob(_) => vec![Use {
+            path: Vec::new(),
+            name: None,
+        }],
+        UseTree::Group(group) => group.items.iter().flat_map(uses).collect(),
+    }
+}
+
+fn named(segment: &Ident, name: &Ident) -> Use {
+    Use {
+        path: vec![segment.unraw().to_string()],
+        name: Some(name.unraw().to_string()),
+    }
+}
+
+fn prefixed(segment: &Ident, item: Use) -> Use {
+    let segment = segment.unraw().to_string();
+    Use {
+        path: [vec![segment.clone()], item.path].concat(),
+        // `a::{self}` brings `a` into scope.
+        name: item
+            .name
+            .map(|name| if name == "self" { segment } else { name }),
     }
 }
