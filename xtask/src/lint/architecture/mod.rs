@@ -1,15 +1,23 @@
+mod child_folders;
+mod couplings;
 mod diagram;
+mod edges;
 mod files;
 mod heading;
 mod layout;
+mod module_tree;
 mod modules;
 mod nodes;
+mod scope;
+mod sources;
 
 use std::collections::HashSet;
 
 use super::step::{Outcome, Step};
 use files::File;
 use layout::Section;
+use module_tree::ModuleTree;
+use sources::Sources;
 
 pub(super) const STEP: Step = Step {
     name: "architecture",
@@ -18,28 +26,14 @@ pub(super) const STEP: Step = Step {
 };
 
 fn run() -> Outcome {
-    let errors = check(&files::load());
+    let files = files::load();
+    let sections: Vec<_> = files.iter().map(sections).collect();
+    let folders = valid_folders(&sections);
+    let errors = check(&sections, &folders, &sources::load(&folders));
     Outcome {
         logs: errors.join("\n"),
         exit_code: u8::from(!errors.is_empty()),
     }
-}
-
-fn check(files: &[Result<File, String>]) -> Vec<String> {
-    let mut folders = HashSet::new();
-    let mut errors = Vec::new();
-    for file in files {
-        match sections(file) {
-            Ok(sections) => {
-                for section in &sections {
-                    let is_duplicate = !folders.insert(section.folder);
-                    errors.extend(section_errors(section, is_duplicate));
-                }
-            }
-            Err(e) => errors.push(e),
-        }
-    }
-    errors
 }
 
 fn sections(file: &Result<File, String>) -> Result<Vec<Section<'_>>, String> {
@@ -47,8 +41,45 @@ fn sections(file: &Result<File, String>) -> Result<Vec<Section<'_>>, String> {
     layout::sections(&file.path, &file.content)
 }
 
+fn valid_folders<'a>(sections: &[Result<Vec<Section<'a>>, String>]) -> Vec<&'a str> {
+    sections
+        .iter()
+        .flatten()
+        .flatten()
+        .filter(|section| heading::path_error(section).is_none())
+        .map(|section| section.folder)
+        .collect()
+}
+
+fn check(
+    sections: &[Result<Vec<Section<'_>>, String>],
+    valid_folders: &[&str],
+    sources: &Sources,
+) -> Vec<String> {
+    let trees = module_tree::all(sources);
+    let mut folders = HashSet::new();
+    let mut errors = Vec::new();
+    for file_sections in sections {
+        match file_sections {
+            Ok(sections) => {
+                for section in sections {
+                    let is_duplicate = !folders.insert(section.folder);
+                    errors.extend(section_errors(section, is_duplicate, &trees));
+                }
+            }
+            Err(e) => errors.push(e.clone()),
+        }
+    }
+    errors.extend(sources::errors(sources, valid_folders));
+    errors
+}
+
 /// `is_duplicate`: the folder has a heading earlier, in any checked file.
-fn section_errors(section: &Section<'_>, is_duplicate: bool) -> Vec<String> {
+fn section_errors(
+    section: &Section<'_>,
+    is_duplicate: bool,
+    trees: &[ModuleTree<'_>],
+) -> Vec<String> {
     let mut errors = Vec::new();
     if let Some(error) = heading::path_error(section) {
         errors.push(error);
@@ -57,7 +88,10 @@ fn section_errors(section: &Section<'_>, is_duplicate: bool) -> Vec<String> {
             errors.push(heading::duplicate_error(section));
         }
         match modules::load(section.folder) {
-            Ok(modules) => errors.extend(nodes::errors(section, &modules)),
+            Ok(modules) => {
+                errors.extend(nodes::errors(section, &modules));
+                errors.extend(edges::errors(section, trees));
+            }
             Err(e) => errors.push(section.heading_error(e)),
         }
     }
